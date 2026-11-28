@@ -189,7 +189,8 @@ function snake(){
  stage.innerHTML='<div class="ghud"><span>Mele <b id="sc">0</b></span><span>Record <b id="rec">'+(+localStorage.snake_best||0)+'</b></span><button class="mute" id="mute" aria-label="Audio"></button></div><canvas id="cv" width="400" height="400" aria-label="Snake"></canvas><div class="pad"><button class="u" data-d="0,-1">↑</button><button class="l" data-d="-1,0">←</button><button class="d" data-d="0,1">↓</button><button class="r" data-d="1,0">→</button></div><button class="btn sm" id="go">Gioca</button><p class="gmsg"></p>'
   +'<div class="wpick"><div class="wpick-h"><b>Personalizza</b><span class="muted small" id="wnote">Skin sbloccate col tuo record di mele</span></div><div class="wlist" id="wlist"></div></div>';
  const cv=q('#cv'),c=cv.getContext('2d'),N=20,S=20,RMo=matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('still');
- let sn,old,dir,nd,ap,score,timer=null,run=false,last=0,iv=130,raf=0,parts=[],flashT=-1e9,dead=0,eatT=-1e9,apT=-1e9,trail=[];
+ const TEST=/[?&]testsnake\b/.test(location.search);
+ let sn,old,dir,queue,ap,score,run=false,last=0,iv=130,raf=0,acc=0,prevT=0,parts=[],flashT=-1e9,dead=0,eatT=-1e9,apT=-1e9,trail=[];
  let best=0,bestKnown=false,equipped=localStorage.snake_skin||'verde',crossed=new Set();
  const mb=q('#mute'),setM=()=>{mb.textContent=muted()?'🔇':'🔊';mb.title=muted()?'Audio disattivato':'Audio attivo'};setM();
  mb.onclick=()=>{localStorage.snake_mute=muted()?'0':'1';setM();if(!muted()){audio();beep(990,.05)}};
@@ -227,28 +228,34 @@ function snake(){
     const wave=(now-flashT)/28-i;c.fillStyle=wave>0&&wave<2.5?(k.c?'#ffffff':mu):segCol(k,i,pos.length,now,fg);c.globalAlpha=i?Math.max(.55,1-i/40):1;
     c.beginPath();c.roundRect(x+pad,y+pad,S-2*pad,S-2*pad,i?5:7);c.fill()}
    c.globalAlpha=1;c.shadowBlur=0;
-   const h=pos[0],d=run||!dead?nd:dir,cx=h.x+S/2+d.x*4,cy=h.y+S/2+d.y*4,ox=d.y*4,oy=d.x*4;c.fillStyle=k.c?'#111':bg;
+   const h=pos[0],d=queue[0]||dir,cx=h.x+S/2+d.x*4,cy=h.y+S/2+d.y*4,ox=d.y*4,oy=d.x*4;c.fillStyle=k.c?'#111':bg;
    [1,-1].forEach(s=>{c.beginPath();c.arc(cx+ox*s,cy+oy*s,dead?1.2:2,0,7);c.fill()})}
   parts=parts.filter(p=>(p.l-=1)>0);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.92;p.vy*=.92;c.globalAlpha=p.l/24;c.fillStyle=p.c||fg;c.fillRect(p.x-1.5,p.y-1.5,3,3)});c.globalAlpha=1;
   const er=(now-eatT)/300;if(!RMo&&er<1&&sn[0]){c.strokeStyle=k.c||mu;c.globalAlpha=1-er;c.lineWidth=2;c.beginPath();c.arc(sn[0].x*S+S/2,sn[0].y*S+S/2,S/2+er*16,0,7);c.stroke();c.globalAlpha=1}}
- function loop(now){draw(now);raf=requestAnimationFrame(loop)}
- function reset(){sn=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];old=sn.map(p=>({...p}));dir={x:1,y:0};nd=dir;score=0;dead=0;parts=[];trail=[];crossed=new Set();q('#sc').textContent=0;place()}
- function step(){dir=nd;const h={x:sn[0].x+dir.x,y:sn[0].y+dir.y};
+ function loop(now){
+  if(run){if(!prevT)prevT=now;let dt=now-prevT;prevT=now;if(dt>200)dt=200;acc+=dt;if(acc>iv*3)acc=iv*3;
+   while(run&&acc>=iv){const used=iv;step();acc-=used}last=now-acc}
+  else{prevT=0;acc=0}
+  draw(now);raf=requestAnimationFrame(loop)}
+ function reset(){sn=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];old=sn.map(p=>({...p}));dir={x:1,y:0};queue=[];score=0;dead=0;parts=[];trail=[];crossed=new Set();acc=0;prevT=0;q('#sc').textContent=0;place()}
+ function step(){if(queue.length)dir=queue.shift();const h={x:sn[0].x+dir.x,y:sn[0].y+dir.y};
   if(h.x<0||h.y<0||h.x>=N||h.y>=N||sn.some(p=>p.x===h.x&&p.y===h.y))return end();
   old=sn.map(p=>({...p}));sn.unshift(h);last=performance.now();
   if(h.x===ap.x&&h.y===ap.y){score++;SFX.eat();flashT=last;eatT=last;
    if(!RMo)for(let i=0;i<10;i++){const a=Math.random()*7,v=1.5+Math.random()*2.5;parts.push({x:ap.x*S+S/2,y:ap.y*S+S/2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:24,c:'#ff4545'})}
    const t=SKINS.find(k=>k.min===score);if(t&&t.min>0&&bestKnown&&t.min>best&&!crossed.has(t.id)){crossed.add(t.id);toastMsg(`Skin sbloccata! ${t.n} 🐍`);[784,988,1175,1568].forEach((f,i)=>beep(f,.08,i*.08,.04))}
    const s=q('#sc');s.textContent=score;s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop');if(sn.length>=N*N)return end();place()}else{sn.pop();if(TICK)SFX.tick()}
-  iv=Math.max(70,130-score*2);timer=setTimeout(step,iv)}
- function end(){run=false;clearTimeout(timer);old=sn.map(p=>({...p}));SFX.over();
+  iv=Math.max(70,130-score*2)}
+ function end(){run=false;acc=0;prevT=0;old=sn.map(p=>({...p}));SFX.over();
   if(!RMo){dead=performance.now();cv.classList.remove('shake');void cv.offsetWidth;cv.classList.add('shake')}
   setTimeout(()=>{dead=0},RMo?0:900);
   const g=q('#go');g.textContent='Rigioca';setTimeout(()=>{g.hidden=false},RMo?0:700);
   if(score>(+localStorage.snake_best||0)){localStorage.snake_best=score;const r=q('#rec');r.textContent=score;SFX.best();r.classList.remove('pop');void r.offsetWidth;r.classList.add('pop');msg(`Nuovo record! ${score} mele.`)}
   else msg(`Fine! Hai mangiato ${score} mele.`);if(score>0)save('snake',score)}
- function turn(x,y){if(!run)return;if(x===-dir.x&&y===-dir.y)return;nd={x,y}}
- q('#go').onclick=()=>{if(!user)return;audio();reset();run=true;last=performance.now()+170;iv=130;q('#go').hidden=true;msg('');SFX.start();timer=setTimeout(step,300)};
+ function turn(x,y){if(!run)return;const n={x,y},base=queue.length?queue[queue.length-1]:dir;
+  if((n.x===base.x&&n.y===base.y)||(n.x===-base.x&&n.y===-base.y))return;
+  if(queue.length>=2)queue[1]=n;else queue.push(n)}
+ q('#go').onclick=()=>{if(!user&&!TEST)return;audio();reset();run=true;iv=130;acc=0;prevT=0;last=performance.now();q('#go').hidden=true;msg('');SFX.start()};
  qa('.pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();const [x,y]=b.dataset.d.split(',').map(Number);turn(x,y)}));
  const K={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
  const key=e=>{const k=K[e.key.length===1?e.key.toLowerCase():e.key];if(k&&run){e.preventDefault();turn(...k)}};addEventListener('keydown',key);
@@ -257,7 +264,8 @@ function snake(){
  cv.addEventListener('touchend',e=>{if(!t0)return;const t=e.changedTouches[0],dx=t.clientX-t0.clientX,dy=t.clientY-t0.clientY;t0=null;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;Math.abs(dx)>Math.abs(dy)?turn(Math.sign(dx),0):turn(0,Math.sign(dy))});
  GAMES.snake.onSaved=s=>{if(s>best){best=s;renderPicker()}};
  GAMES.snake.onUser=()=>{best=0;bestKnown=false;loadSkins()};
- reset();renderPicker();loadSkins();raf=requestAnimationFrame(loop);return()=>{clearTimeout(timer);cancelAnimationFrame(raf);run=false;removeEventListener('keydown',key)}}
+ if(TEST)window.__snake=()=>({dir:{...dir},queue:queue.map(d=>({...d})),sn:sn.map(p=>({...p})),run,iv,acc,last});
+ reset();renderPicker();loadSkins();raf=requestAnimationFrame(loop);return()=>{cancelAnimationFrame(raf);run=false;removeEventListener('keydown',key);if(TEST)delete window.__snake}}
 
 /* ---------- Tempo di reazione ---------- */
 /* update 4: 5 tentativi validi; sotto i 125 ms = anticipo (non vale, si ripete il tentativo) */
