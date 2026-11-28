@@ -149,7 +149,7 @@ function pageHTML(u,ctx){
   ${searchHTML()}
   <div class="card side-card"><h3>Minigiochi</h3><p class="muted small">Record personali e posizione in classifica</p>
    ${u.rec.length?`<ol class="recs">${[...u.rec.filter(r=>!S.NO_POINTS.has(r.game)),...u.rec.filter(r=>S.NO_POINTS.has(r.game))].map(r=>`<li>${S.NO_POINTS.has(r.game)?'<span class="rk">·</span>':`<span class="rk${r.rank<=3?' top':''}">${r.rank===1?'👑':'#'+r.rank}</span>`}<span class="rg">${E(S.GAME_NAMES[r.game]||r.game)}</span><b>${fmt(r.score)}</b></li>`).join('')}</ol>`:`<p class="muted small">${u.isMe?'Non hai ancora giocato. <a href="giochi.html">Vai ai giochi</a>':'Non ha ancora giocato.'}</p>`}
-   <p class="muted tiny">Punti: 10 per gioco, bonus podio e top 10, +5 per giorno di streak. Gli scacchi (Elo) contano come due giochi. Wordle, Clicker veloce e Higher or Lower non danno punti.</p></div>
+   <p class="muted tiny">Punti: 10 per gioco, bonus podio e top 10, +5 per giorno di streak. Gli scacchi (Elo) contano come due giochi. Wordle e Higher or Lower non danno punti.</p></div>
   <div class="card side-card pf-chess" id="pfchess"><h3>♟️ Scacchi</h3><p class="muted small">Elo e ultime partite</p><div class="pfc-body"><p class="muted tiny">Carico…</p></div>
    ${!u.isMe&&!A.DEMO?`<a class="btn sm" href="scacchi.html?sfida=${encodeURIComponent(u.did)}">Sfida a scacchi</a>`:`<a class="btn sm ghost" href="scacchi.html">Vai agli scacchi</a>`}</div>
   <a class="card side-card side-link" href="classifica.html?${A.DEMO?'demo=1&':''}tab=punti"><h3>Classifica punti →</h3><p class="muted small">Chi ha più punti nei minigiochi, con podio e badge.</p></a>

@@ -24,10 +24,10 @@ MAP_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kings.json"
 TOKEN = os.environ.get("STASKYS_BOT_TOKEN") or os.environ.get("STASKYS_DISCORD_BOT_TOKEN") or sys.exit("Imposta la variabile STASKYS_BOT_TOKEN")
 
 # gioco: (nome ruolo, colore, più basso è meglio?)
+# Clicker veloce è stato tolto dal sito: il ruolo King Clicker resta su Discord, questo script non lo assegna più. I punteggi restano nel database.
 GAMES = {
     "2048":     ("King 2048",     0xEDC22E, False),
     "breakout": ("King Breakout", 0xE74C3C, False),
-    "clicker":  ("King Clicker",  0xF39C12, False),
     "dino":     ("King Dino",     0x7F8C8D, False),
     "flappy":   ("King Flappy",   0x2ECC71, False),
     "mines":    ("King Mines",    0x95A5A6, True),   # tempo in secondi, solo vittorie

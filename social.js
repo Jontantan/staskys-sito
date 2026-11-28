@@ -138,16 +138,17 @@ async function loadRanking(kind){
 /* ---------- minigiochi: record, posizioni, streak e PUNTI ---------- */
 /* PUNTI (provvisorio): 10 per ogni minigioco giocato, +50/+30/+20 per 1°/2°/3° posto, +5 se sei in top 10, +5 per ogni giorno di streak */
 const ASC=new Set(['reaction','mines','wordle']); /* giochi dove vince il punteggio più basso */
-const GAME_NAMES={snake:'Snake',reaction:'Riflessi',clicker:'Clicker veloce',flappy:'Flappy',tetris:'Tetris',dino:'Dino runner',quiz:'Quiz anime',wordle:'Wordle',2048:'2048',breakout:'Breakout',stack:'Stack',suika:'Suika',mines:'Prato fiorito',typing:'Battitura',hol:'Higher or Lower'};
-/* UPDATE 4: Wordle e Clicker veloce (4.2: anche Higher or Lower) non danno più punti né primi posti/podi (si possono ancora giocare, con la loro classifica) */
+const GAME_NAMES={snake:'Snake',reaction:'Riflessi',flappy:'Flappy',tetris:'Tetris',dino:'Dino runner',quiz:'Quiz anime',wordle:'Wordle',2048:'2048',breakout:'Breakout',stack:'Stack',suika:'Suika',mines:'Prato fiorito',typing:'Battitura',hol:'Higher or Lower'};
+/* UPDATE 4: Wordle (4.2: anche Higher or Lower) non danno punti né primi posti/podi. Clicker veloce è stato tolto dal sito: i record restano nel database, non si vedono più. */
+const HIDDEN_GAMES=new Set(['clicker']);
 const NO_POINTS=new Set(['wordle','clicker','hol']);
-const counts=r=>!NO_POINTS.has(r.game);
+const counts=r=>!NO_POINTS.has(r.game)&&!HIDDEN_GAMES.has(r.game);
 function chessPoints(c){return c?Object.values(c).reduce((s,r)=>s+10+(r.rank===1?50:r.rank===2?30:r.rank===3?20:r.rank<=10?5:0),0):0}
 function points(rec,streak){return rec.filter(counts).reduce((s,r)=>s+10+(r.rank===1?50:r.rank===2?30:r.rank===3?20:r.rank<=10?5:0),0)+(streak||0)*5}
 function demoGames(){/* partite finte, solo per la DEMO */
  const P=[['demo-demo','Membro demo',2,{snake:41,wordle:3,tetris:2210,flappy:27,2048:1388},7,12],['demo-aki','Demo Aki',1,{snake:55,tetris:3100,quiz:9,typing:88,suika:2400,stack:31},12,20],['demo-rin','Demo Rin',3,{wordle:2,reaction:212,mines:48,flappy:19},3,5],
-  ['demo-kai','Demo Kai',4,{snake:38,flappy:44,dino:1810,breakout:930,clicker:118,2048:2048,tetris:1500},21,30],['demo-yuki','Demo Yuki',5,{quiz:10,reaction:188,typing:102},0,4],['demo-sora','Demo Sora',0,{dino:2400,stack:40,suika:3300,mines:61},5,9],
-  ['demo-x1','Neko',1,{snake:22,tetris:900},1,2],['demo-x2','Hiro',3,{flappy:12,wordle:4,dino:700},0,3],['demo-x3','Mika',5,{clicker:140,breakout:400},2,6]];
+  ['demo-kai','Demo Kai',4,{snake:38,flappy:44,dino:1810,breakout:930,2048:2048,tetris:1500},21,30],['demo-yuki','Demo Yuki',5,{quiz:10,reaction:188,typing:102},0,4],['demo-sora','Demo Sora',0,{dino:2400,stack:40,suika:3300,mines:61},5,9],
+  ['demo-x1','Neko',1,{snake:22,tetris:900},1,2],['demo-x2','Hiro',3,{flappy:12,wordle:4,dino:700},0,3],['demo-x3','Mika',5,{breakout:400},2,6]];
  const lb=[],st=[];P.forEach(([did,name,av,games,streak,best])=>{Object.entries(games).forEach(([game,score])=>lb.push({game,user_id:did,discord_id:did,username:name,avatar_url:`https://cdn.discordapp.com/embed/avatars/${av}.png`,score}));st.push({user_id:did,streak,best,last_day:new Date().toISOString().slice(0,10),username:name,avatar_url:`https://cdn.discordapp.com/embed/avatars/${av}.png`})});
  return{lb,st}}
 let gcache=null;
@@ -162,10 +163,10 @@ async function loadGames(){if(gcache)return gcache;
    /* avatar e nomi più recenti dai voti del catalogo (se non già caricati) */
    cache?null:paged(()=>A.sb.from('media_ratings').select('discord_id,username,avatar_url,updated_at').order('updated_at',{ascending:false}).order('id')).then(r=>{(r.data||[]).forEach(x=>{A.addAv(x.discord_id,x.avatar_url,2);const d=String(x.discord_id||'');if(d&&x.username&&!rname[d])rname[d]=x.username})},()=>{})]);
   lb=a.data||[];st=b.data||[];if(cache)byUser(cache).forEach((L,d)=>rname[d]=lastName(L))}
- const byGame={};lb.forEach(r=>(byGame[r.game]=byGame[r.game]||[]).push(r));
+ const byGame={};lb.forEach(r=>{if(HIDDEN_GAMES.has(r.game))return;(byGame[r.game]=byGame[r.game]||[]).push(r)});
  Object.entries(byGame).forEach(([g,L])=>L.sort((x,y)=>ASC.has(g)?x.score-y.score:y.score-x.score).forEach((r,i)=>r.rank=i+1));
  const users=new Map(),uid2did={};
- lb.forEach(r=>{const did=String(r.discord_id||'');if(!did)return;uid2did[r.user_id]=did;const u=users.get(did)||{did,uid:r.user_id,name:r.username,avatar:r.avatar_url,rec:[],streak:0,bestStreak:0};u.rec.push({game:r.game,score:r.score,rank:r.rank});users.set(did,u)});
+ lb.forEach(r=>{if(HIDDEN_GAMES.has(r.game))return;const did=String(r.discord_id||'');if(!did)return;uid2did[r.user_id]=did;const u=users.get(did)||{did,uid:r.user_id,name:r.username,avatar:r.avatar_url,rec:[],streak:0,bestStreak:0};u.rec.push({game:r.game,score:r.score,rank:r.rank});users.set(did,u)});
  st.forEach(r=>{const did=uid2did[r.user_id];if(!did)return;const u=users.get(did);const d=(Date.now()-new Date(r.last_day+'T00:00:00'))/864e5;u.streak=d<2?(r.streak||0):0;u.bestStreak=Math.max(u.streak,+(r.best||r.best_streak||r.max_streak||0)||0,r.streak||0)});
  /* streak (prio 3) e punteggi (prio 4): indirizzi salvati quando si è giocato, possono essere vecchi */
  st.forEach(r=>A.addAv(uid2did[r.user_id],r.avatar_url,3));lb.forEach(r=>A.addAv(r.discord_id,r.avatar_url,4));
@@ -290,5 +291,5 @@ async function setCommentsOff(off){const did=A.DEMO?'demo-demo':(A.user?A.profil
  const {error}=await A.sb.from('site_profiles').upsert({comments_off:!!off},{onConflict:'user_id'});
  if(!error&&pcache){const cur=pcache.get(did)||{};pcache.set(did,{...cur,comments_off:!!off})}return error}
 window.STASKYS_SOCIAL={MIN_VOTES,WEIGHT_M,loadAll,reset:()=>{cache=null;pcache=null;staffP=null;xcache=null;gcache=null;rolesP=null;modP=null},top10,saveTop10,compare,label,similar,byUser,ranking,loadRanking,DEMO_ME:'demo-demo',
- ASC,GAME_NAMES,points,chessPoints,loadGames,loadProfiles,saveProfile,members,searchMembers,catStats,cleanCovers,saveCovers,isStaff,COVER_OK,NO_POINTS,loadExtra,toggleLike,statsFor,saveMeta,styled,siteRoles,canModerate,loadComments,addComment,deleteComment,setCommentsOff};
+ ASC,GAME_NAMES,points,chessPoints,loadGames,loadProfiles,saveProfile,members,searchMembers,catStats,cleanCovers,saveCovers,isStaff,COVER_OK,NO_POINTS,HIDDEN_GAMES,loadExtra,toggleLike,statsFor,saveMeta,styled,siteRoles,canModerate,loadComments,addComment,deleteComment,setCommentsOff};
 })();

@@ -1,4 +1,4 @@
-/* Staskys — minigiochi (Snake, Reazione, Clicker + Flappy, Dino, Tetris, Quiz anime in giochi-*.js) con classifiche Supabase */
+/* Staskys — minigiochi (Snake, Reazione, Flappy, Dino, Tetris, Quiz anime in giochi-*.js) con classifiche Supabase */
 (function(){
 const q=(s,r=document)=>r.querySelector(s),qa=(s,r=document)=>[...r.querySelectorAll(s)];
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -7,8 +7,7 @@ const READY=!!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&!/INCOLLA_QUI/.test(CFG.
 const sb=READY&&window.STASKYS_SP&&window.STASKYS_SP.makeClient?window.STASKYS_SP.makeClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY):READY?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true,storage:window.localStorage,storageKey:'sb-otxtpwojvuyxksrsfpdl-auth-token'}}):null;
 const GAMES={
  snake:{t:'Snake',k:'King Snake',d:'Mangia più mele possibile senza sbattere. Frecce/WASD su PC, scorri o usa i tasti su telefono.',unit:'mele',asc:false},
- reaction:{t:'Riflessi',k:'King Reazione',d:'Tocca appena lo schermo diventa scuro. 5 tentativi validi: conta la media. Sotto i 125 ms è un anticipo e quel tentativo non vale. Meno è meglio.',unit:'ms',asc:true,lbDesc:'tempo medio più basso',fmt:v=>v+' ms'},
- clicker:{t:'Clicker veloce',k:'King Clicker',d:'Quanti clic riesci a fare in 10 secondi? Il tempo parte al primo clic.',unit:'clic',asc:false}
+ reaction:{t:'Riflessi',k:'King Reazione',d:'Tocca appena lo schermo diventa scuro. 5 tentativi validi: conta la media. Sotto i 125 ms è un anticipo e quel tentativo non vale. Meno è meglio.',unit:'ms',asc:true,lbDesc:'tempo medio più basso',fmt:v=>v+' ms'}
 };
 let inited=false,user=null,cur='snake',stop=()=>{};
 /* UPDATE 5: SPAREGGIO SCACCHI (giochi.html?duello=ID&gioco=snake). La prima partita salvata vale per lo spareggio e anche per la classifica. */
@@ -291,38 +290,8 @@ function reaction(){
  z.addEventListener('pointerdown',hit);z.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')hit(e)});
  return()=>clearTimeout(to)}
 
-/* ---------- Clicker veloce (anti-autoclicker) ----------
-   Contano solo i clic veri (event.isTrusted). Gli intervalli tra i clic (ms, performance.now) vengono analizzati
-   su una finestra mobile: se il ritmo è troppo regolare (coefficiente di variazione bassissimo, tipico dei programmi
-   autoclicker) la partita viene annullata. Soglie larghe: il drag-click umano (25-30+ CPS, a raffiche) passa. */
-const CLK={MAX:400,WIN:24,CV:.045,FAST:125,HITS:6};
-function clickCheck(iv){ // iv = intervalli in ms; ritorna true se la finestra finale è "da robot"
- if(iv.length<CLK.WIN)return false;const w=iv.slice(-CLK.WIN),m=w.reduce((a,b)=>a+b,0)/w.length;if(m>CLK.FAST)return false;
- const sd=Math.sqrt(w.reduce((a,b)=>a+(b-m)*(b-m),0)/w.length),cv=sd/m;
- const med=[...w].sort((a,b)=>a-b)[w.length>>1],near=w.filter(x=>Math.abs(x-med)<=1.5).length/w.length;
- return cv<CLK.CV||near>=.85}
-function clicker(){
- stage.innerHTML='<div class="ghud"><span>Tempo <b id="tm">10.0</b>s</span><span>Record <b id="rec">'+(+localStorage.clicker_best||0)+'</b></span></div><div class="czone" id="z"><span class="big" id="n">0</span><span id="h">Clicca qui per iniziare</span></div><p class="gmsg"></p>';
- const z=q('#z');let n=0,st='idle',end=0,raf=0,cool=0,lastT=0,iv=[],hits=0,bad='';
- function finish(){st='done';cancelAnimationFrame(raf);z.classList.remove('on');cool=performance.now()+1200;
-  if(bad){q('#h').textContent=`Partita non valida — tocca per rigiocare`;msg(bad);return}
-  q('#h').textContent=`Fine! ${n} clic — tocca per rigiocare`;
-  if(n>CLK.MAX){msg(`Più di ${CLK.MAX} clic in 10 secondi? Sospetto: punteggio non salvato.`);return}
-  if(n>(+localStorage.clicker_best||0)){localStorage.clicker_best=n;q('#rec').textContent=n}
-  if(n>0)save('clicker',n)}
- function tick(){const left=Math.max(0,end-performance.now());q('#tm').textContent=(left/1000).toFixed(1);if(left>0){raf=requestAnimationFrame(tick);return}finish()}
- function invalid(t){bad=t;SFX.over();finish()}
- z.addEventListener('pointerdown',e=>{e.preventDefault();if(!user)return;
-  if(!e.isTrusted){if(st==='run')invalid('Clic non validi rilevati (generati da uno script): partita annullata, punteggio non salvato.');return}
-  const now=performance.now();
-  if(st!=='run'){if(now<cool)return;n=0;iv=[];hits=0;bad='';lastT=now;st='run';end=now+10000;z.classList.add('on');q('#h').textContent='Vai, vai, vai!';msg('');raf=requestAnimationFrame(tick)}
-  else{iv.push(now-lastT);lastT=now;if(clickCheck(iv)&&++hits>=CLK.HITS)return invalid('Ritmo troppo regolare, sembra un autoclicker: partita annullata, punteggio non salvato.')}
-  n++;audio();tone('triangle',300+Math.min(n,120)*9,.04,0,.025);const el=q('#n');el.textContent=n;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')});
- return()=>cancelAnimationFrame(raf)}
-window.__clickCheck=clickCheck;
-
 /* ---------- giochi extra (giochi-*.js, caricati prima di questo file) ---------- */
-const MAKE={snake,reaction,clicker};
+const MAKE={snake,reaction};
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('still');
 const API={duel:DUEL,q,qa,E,stage,msg,save,begin,audio,beep,tone,noise,muted,RM,myBest,profile,get AC(){return AC},celebrate,best:g=>BEST[g],sb,get user(){return user},get cur(){return cur},
  muteBtn(el){const set=()=>{el.textContent=muted()?'🔇':'🔊';el.title=muted()?'Audio disattivato':'Audio attivo'};set();
