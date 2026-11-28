@@ -11,9 +11,9 @@ const seenKey='staskys_inv_later';
 const later=()=>{try{return JSON.parse(sessionStorage[seenKey]||'[]')}catch(e){return[]}};
 function cfg(){return window.GIOCHI_CONFIG&&window.GIOCHI_CONFIG.SUPABASE_URL?window.GIOCHI_CONFIG:null}
 function loadCfg(){return cfg()?Promise.resolve(cfg()):new Promise(r=>{const s=document.createElement('script');s.src='giochi-config.js?v=3';s.onload=()=>r(cfg());s.onerror=()=>r(null);document.head.appendChild(s)})}
+/* non chiama getSession: in supabase-js 2.118 rinnova il token e, se due schede lo fanno insieme, cancella l'accesso */
 async function session(){
- const A=window.STASKYS;if(A&&A.sb){try{const {data}=await A.sb.auth.getSession();if(data&&data.session)return data.session}catch(e){}}
- try{const s=JSON.parse(localStorage[KEY]||'null');if(s&&s.access_token&&s.user&&(!s.expires_at||s.expires_at*1000>Date.now()+5000))return s}catch(e){}
+ try{const s=JSON.parse(localStorage[KEY]||'null');if(s&&s.access_token&&s.user&&s.expires_at&&s.expires_at*1000>Date.now()+5000)return s}catch(e){}
  return null}
 async function nameOf(did){
  const A=window.STASKYS;if(A&&A.nameOf){const n=A.nameOf(did);if(n)return n}

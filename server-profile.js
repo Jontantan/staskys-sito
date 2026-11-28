@@ -83,5 +83,21 @@ function session(sb){if(!sb)return Promise.resolve(null);
   const kick=()=>{if(document.visibilityState!=='hidden')attempt()};
   addEventListener('online',kick);document.addEventListener('visibilitychange',kick);attempt()})}
 
-window.STASKYS_SP={GUILD:G,SCOPES:'identify email guilds.members.read',clean,defAv,fromDc,dcFromMember,load,reset,avatars,remember,cached,syncSelf,session,savedSession};
+
+/* un solo client per pagina, e un lucchetto tra le schede: così due pagine aperte non rinnovano
+   il token insieme e non cancellano l'accesso (supabase-js 2.118, senza lock, lo fa) */
+function navLock(name,ms,fn){
+  if(!(navigator.locks&&navigator.locks.request))return fn();
+  if(ms===0)return navigator.locks.request(name,{mode:'exclusive',ifAvailable:true},lk=>{if(!lk){const e=new Error('lock');e.name='LockBusy';throw e}return fn()});
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),Math.max(ms,1));
+  return navigator.locks.request(name,{mode:'exclusive',signal:ac.signal},()=>{clearTimeout(t);return fn()})
+   .catch(e=>{clearTimeout(t);if(e&&e.name==='AbortError')return navigator.locks.request(name,{mode:'exclusive'},fn);throw e})}
+function makeClient(url,key){
+  if(window.__staskysSb)return window.__staskysSb;
+  const auth={flowType:'pkce',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true,storage:window.localStorage,storageKey:AUTH_KEY};
+  if(navigator.locks&&navigator.locks.request)auth.lock=navLock;
+  return window.__staskysSb=window.supabase.createClient(url,key,{auth})}
+
+window.STASKYS_SP={GUILD:G,SCOPES:'identify email guilds.members.read',clean,defAv,fromDc,dcFromMember,load,reset,avatars,remember,cached,syncSelf,session,savedSession,makeClient,AUTH_KEY};
+
 })();
