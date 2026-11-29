@@ -27,7 +27,7 @@ async function titles(box,my){
 const NO_ST={rec:[],points:0,firsts:0,podiums:0,streak:0,bestStreak:0,best:{},pos:null};
 /* update 4: stesse statistiche del profilo (like, primo accesso, streak migliore, notte…) */
 const unlOf=(u,M,c)=>D.unlocked(S.statsFor(u.did,c.g,M.get(u.did)||[],c.profiles,c.X,u));
-function badges(u,profiles,M,c){const pf=profiles.get(u.did)||{},unl=unlOf(u,M,c),L=LB?LB.resolve(pf,'',unl):null,eq=(L?L.badges:[]).filter(id=>D.byId[id]&&D.byId[id].tipo==='badge').slice(0,D.MAX_BADGE);
+function badges(u,profiles,M,c){const pf=profiles.get(u.did)||{},unl=unlOf(u,M,c),eq=(pf.equipped&&Array.isArray(pf.equipped.badges)?pf.equipped.badges:[]).filter(id=>unl.includes(id)&&D.byId[id]&&D.byId[id].tipo==='badge').slice(0,D.MAX_BADGE);
  return eq.map(id=>{const d=D.byId[id];return`<span class="dbadge sm ${D.badgeCls(d)}" title="${E(d.nome)}">${d.icona}</span>`}).join('')}
 /* FIX-04: look scelto in "Come ti vedono in classifica" sulle righe (banner, cornice, effetto nome, badge); si controlla che siano sbloccati davvero */
 function lookRows(box,list,profiles,M,c,own){if(!LB)return;const by=new Map(list.map(u=>[u.did,u]));

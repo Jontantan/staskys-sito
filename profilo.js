@@ -210,9 +210,9 @@ const LB=window.STASKYS_LB;
 function cleanLbLook(v,unl){v=v&&typeof v==='object'?v:{};if(v.mode!=='custom')return{mode:'main'};
  const ok=(id,t)=>id&&unl.includes(id)&&D.byId[id]&&D.byId[id].tipo===t;
  return{mode:'custom',banner:v.banner==='discord'||D.BANNER[v.banner]?v.banner:'none',frame:ok(v.frame,'frame')?v.frame:'',effect:ok(v.effect,'effect')?v.effect:'',
-  badges:[...new Set(Array.isArray(v.badges)?v.badges:[])].filter(id=>ok(id,'badge')).slice(0,D.MAX_BADGE),accent:/^#[0-9a-f]{6}$/i.test(v.accent||'')?v.accent:''}}
+  badges:[],accent:/^#[0-9a-f]{6}$/i.test(v.accent||'')?v.accent:''}}
 /* il punto di partenza di "personalizzato": quello che ha il passaporto adesso */
-function lbFromMain(u){return{mode:'custom',banner:banOf(u),frame:u.equipped.frame||'',effect:u.equipped.effect||'',badges:[...(u.equipped.badges||[])],accent:u.theme.accent||''}}
+function lbFromMain(u){return{mode:'custom',banner:banOf(u),frame:u.equipped.frame||'',effect:u.equipped.effect||'',badges:[],accent:u.theme.accent||''}}
 function lbSummary(u){return u.lbLook&&u.lbLook.mode==='custom'?'Look personalizzato solo per le classifiche':'Uso quelli del passaporto principale'}
 function openLbLook(u,onDone){
  let look=JSON.parse(JSON.stringify(u.lbLook||{mode:'main'})),dirty=false;
@@ -220,14 +220,14 @@ function openLbLook(u,onDone){
  const own=t=>D.sortR(D.DECO.filter(d=>d.tipo===t&&u.unlocked.includes(d.id)));
  const pick=(k,d,on)=>`<button class="czo lbp${on?' on':''}" data-k="${k}" data-v="${E(d.id)}" aria-pressed="${!!on}"><span class="dprev">${decoPreview(d,u)}</span><span>${E(d.nome)}</span></button>`;
  const none=(k,on,txt)=>`<button class="czo lbp none${on?' on':''}" data-k="${k}" data-v="" aria-pressed="${!!on}"><i></i><span>${txt||'Nessuna'}</span></button>`;
- const draw=()=>{const cu=look.mode==='custom',L=cu?look:null,fr=own('frame'),fx=own('effect'),bd=own('badge');
+ const draw=()=>{const cu=look.mode==='custom',L=cu?look:null,fr=own('frame'),fx=own('effect');
   const rowName=E(u.nick||u.name||'Tu');
   box.innerHTML=`<button class="cx" aria-label="Chiudi">×</button><p class="label">Il tuo passaporto</p><h3 class="cz-h">Come ti vedono in classifica</h3>
-  <p class="muted small">È l'aspetto della tua riga nelle classifiche (minigiochi, punti, badge, scacchi). Cliccando sul tuo nome, chiunque apre comunque il tuo passaporto vero.</p>
+  <p class="muted small">È l'aspetto della tua riga nelle classifiche (minigiochi, punti, scacchi). Cliccando sul tuo nome, chiunque apre comunque il tuo passaporto vero.</p>
   <div class="lbprev"><p class="label">Come si vede la tua riga</p><ul class="lb" id="lbprev"><li data-did="${E(u.did)}"><img ${A.avAttr(u.did,u.avatar)} alt=""><span class="n">${rowName}</span><span class="s">1.234</span></li></ul></div>
   <div class="lbopts" role="radiogroup" aria-label="Look in classifica">
-   <button class="lbopt${cu?'':' on'}" role="radio" aria-checked="${!cu}" data-m="main"><i></i><span><b>Usa quelli del passaporto principale</b><small>Stesso banner, icone, cornice ed effetto che hai nel passaporto. Se li cambi lì, cambiano anche qui.</small></span></button>
-   <button class="lbopt${cu?' on':''}" role="radio" aria-checked="${cu}" data-m="custom"><i></i><span><b>Scelgo io (solo per la classifica)</b><small>Banner, cornice, effetto e badge diversi dal passaporto, tra quelli che hai sbloccato.</small></span></button></div>
+   <button class="lbopt${cu?'':' on'}" role="radio" aria-checked="${!cu}" data-m="main"><i></i><span><b>Usa quelli del passaporto principale</b><small>Stesso banner, cornice ed effetto che hai nel passaporto. Se li cambi lì, cambiano anche qui.</small></span></button>
+   <button class="lbopt${cu?' on':''}" role="radio" aria-checked="${cu}" data-m="custom"><i></i><span><b>Scelgo io (solo per la classifica)</b><small>Banner, cornice ed effetto diversi dal passaporto, tra quelli che hai sbloccato.</small></span></button></div>
   ${cu?`<div class="cz">
    <p class="label">Banner della riga</p><div class="czgrid">
     ${u.banner?`<button class="czo lbp ban-discord${L.banner==='discord'?' on':''}" data-k="banner" data-v="discord"><i class="ban-discord" style="background-image:url('${E(u.banner)}')"></i><span>Discord</span></button>`:''}
@@ -236,14 +236,13 @@ function openLbLook(u,onDone){
    ${fr.length?'':'<p class="lbnote">Non hai ancora sbloccato cornici.</p>'}
    <p class="label">Effetto nome</p><div class="czgrid">${none('effect',!L.effect)}${fx.map(d=>pick('effect',d,L.effect===d.id)).join('')}</div>
    ${fx.length?'':'<p class="lbnote">Non hai ancora sbloccato effetti.</p>'}
-   <p class="label">Badge accanto al nome <span class="muted">${L.badges.length}/${D.MAX_BADGE}</span></p><div class="czgrid">${bd.map(d=>pick('badge',d,L.badges.includes(d.id))).join('')||'<p class="lbnote">Non hai ancora sbloccato badge.</p>'}</div>
    <p class="label">Colore (per l'effetto luminoso)</p><div class="czpal">${D.PALETTE.map(c=>`<button class="czc lbc${L.accent===c?' on':''}" data-c="${c}" style="--sw:${c}" aria-label="${c}"></button>`).join('')}<button class="czauto lbc${L.accent?'':' on'}" data-c="">Come il passaporto</button></div>
    <p class="lbnote">Qui compare solo quello che hai sbloccato: il resto resta nelle decorazioni del passaporto.</p></div>`:''}
   <div class="cs-act cz-act"><button class="btn" id="lbsave">Salva</button><button class="btn ghost" id="lbcancel">Annulla</button></div><p class="muted small" id="lbmsg"></p>`;
   q('.cx',box).onclick=close;q('#lbcancel',box).onclick=close;
   qa('.lbopt',box).forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m==='main')look={mode:'main'};else if(look.mode!=='custom')look=cleanLbLook(lbFromMain(u),u.unlocked);dirty=true;draw()});
   qa('.lbp',box).forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;dirty=true;
-   if(k==='badge'){const i=look.badges.indexOf(v);if(i>=0)look.badges.splice(i,1);else if(look.badges.length<D.MAX_BADGE)look.badges.push(v)}else look[k]=v;draw()});
+   look[k]=v;draw()});
   qa('.lbc',box).forEach(b=>b.onclick=()=>{look.accent=b.dataset.c;dirty=true;draw()});
   /* anteprima: stessa funzione che disegna le righe vere */
   if(LB){const pf=new Map([[u.did,{theme:u.theme,equipped:u.equipped,lb_look:look}]]);

@@ -1,4 +1,4 @@
-/* Staskys — FIX-04: "Come ti vedono in classifica" + righe cliccabili (apre il passaporto).
+/* Staskys — FIX-04 (i badge NON si mostrano nelle righe delle classifiche: righe compatte): "Come ti vedono in classifica" + righe cliccabili (apre il passaporto).
    Funziona in tutte le classifiche: basta che la riga abbia data-did="<ID Discord>".
    Look della riga = quello del passaporto principale (predefinito) oppure quello scelto apposta (site_profiles.lb_look).
    Gli stili pesanti delle decorazioni (fase3.css/update4.css, deco-fx.js…) si caricano solo se una riga ne ha davvero bisogno. */
@@ -53,13 +53,12 @@ function resolve(pf,disc,owned){
  const lk=pf.lb_look&&typeof pf.lb_look==='object'?pf.lb_look:{},t=pf.theme||{},e=pf.equipped||{};
  let L;
  if(lk.mode==='custom'){
-  const b=lk.banner;L={banner:b==='discord'?(disc?'discord':'none'):BANNERS.includes(b)?b:'none',frame:lk.frame||'',effect:lk.effect||'',badges:arr(lk.badges),accent:HEX.test(lk.accent||'')?lk.accent:''}}
- else L={banner:themeBanner(t,disc),frame:e.frame||'',effect:e.effect||'',badges:arr(e.badges),accent:HEX.test(t.accent||'')?t.accent:''};
+  const b=lk.banner;L={banner:b==='discord'?(disc?'discord':'none'):BANNERS.includes(b)?b:'none',frame:lk.frame||'',effect:lk.effect||'',badges:[],accent:HEX.test(lk.accent||'')?lk.accent:''}}
+ else L={banner:themeBanner(t,disc),frame:e.frame||'',effect:e.effect||'',badges:[],accent:HEX.test(t.accent||'')?t.accent:''};
  const ok=id=>!!id&&(!owned||owned.includes(id));
  L.frame=ok(L.frame)&&/^fr_[a-z0-9_]+$/.test(L.frame)?L.frame:'';
  L.effect=ok(L.effect)&&/^fx_[a-z0-9_]+$/.test(L.effect)?L.effect:'';
- L.badges=[...new Set(L.badges)].filter(id=>ok(id)&&/^b_[a-z0-9_]+$/.test(id)).slice(0,MAXB);
- return L}
+  return L}
 const empty=L=>!L||(L.banner==='none'&&!L.frame&&!L.effect&&!L.badges.length&&!L.accent);
 
 /* ---- disegno ---- */
@@ -83,11 +82,8 @@ function apply(row,L,D,disc,opt){
  const nm=row.querySelector(sel.name||'.n,b');
  /* il nome è il primo testo dentro l'elemento; effetto e badge si attaccano subito dopo il nome (prima di serie/streak) */
  let anchor=nm&&[...nm.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());
- if((L.effect||L.badges.length)&&anchor){
+ if(L.effect&&anchor){
   const s=document.createElement('span');s.className='lbname'+(L.effect?' fx '+L.effect:'');s.dataset.text=anchor.textContent.trim();s.textContent=anchor.textContent;nm.replaceChild(s,anchor);anchor=s;nm.classList.add('lbflex')}
- if(L.badges.length&&anchor&&D){
-  const h=L.badges.map(id=>badgeHTML(id,D)).join('');
-  if(h){const s=document.createElement('span');s.className='dbadges lbbad';s.innerHTML=h;anchor.after(s)}}
 }
 const label=nm=>{const t=nm&&[...nm.childNodes].map(n=>n.nodeType===3?n.textContent:n.classList&&n.classList.contains('fx')?n.textContent:'').join('').trim();return 'Apri il passaporto di '+(t||'questo membro')};
 function linkify(row,did){
