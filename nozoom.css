@@ -1,0 +1,12 @@
+/* Staskys — niente zoom da telefono nelle pagine dei giochi (giochi.html, scacchi.html).
+   touch-action:manipulation = niente zoom col doppio tocco, ma si scorre la pagina normalmente.
+   La scacchiera ha touch-action:none (trascini i pezzi); i giochi già bloccano lo scorrimento solo mentre si gioca. */
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.cbwrap{touch-action:none}
+button,a,[role=button],label,select,summary{touch-action:manipulation}
+@media(pointer:coarse){
+ input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]):not([type=button]):not([type=submit]),select,textarea{font-size:max(16px,1em)!important}
+}
+/* senza zoom non si può "rimpicciolire" la pagina: niente scorrimento laterale involontario */
+.ghero>*,.wrap>*{min-width:0}
+@media(max-width:820px){.ggrid{grid-template-columns:minmax(0,1fr)}.gcard{min-width:0}}
