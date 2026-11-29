@@ -18,6 +18,14 @@ const av=(did)=>`<img class="cav" ${A.avAttr(did,'')} alt="">`;
 const now=()=>Date.now()+off;
 const toast=(t,bad)=>{let el=q('#ctoast');if(!el){el=document.createElement('div');el.id='ctoast';document.body.appendChild(el)}el.textContent=t;el.className=bad?'bad on':'on';clearTimeout(toast.t);toast.t=setTimeout(()=>el.className='',bad?Math.max(6000,t.length*70):3800)};
 const errMsg=e=>{const m=String(e&&e.message||e||'');return/fetch|network|Failed/i.test(m)?'Connessione assente, riprova.':m.replace(/^.*?ERROR:\s*/,'')||'Qualcosa è andato storto.'};
+/* PATCH 5.1.6: sfida inviabile con un link. ?sfida=<uuid> è il link; ?sfida=<id Discord> resta la precompilazione dal passaporto. */
+const SFIDA_ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const isSfidaId=x=>SFIDA_ID.test(x||'');
+const linkUrl=id=>location.origin+'/scacchi.html?sfida='+id;
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;left:-9999px';document.body.appendChild(a);a.select();try{return document.execCommand('copy')}finally{a.remove()}}}
+async function copyLink(id){const u=linkUrl(id);const ok=await copyText(u);toast(ok?'Link copiato! Mandalo a chi vuoi.':'Copia questo link: '+u,!ok);return u}
+async function shareOrCopy(id){const u=await copyLink(id);if(navigator.share)try{await navigator.share({title:'Sfida a scacchi · Staskys',text:'Ti sfido a scacchi su Staskys!',url:u})}catch(e){}}
+
 async function rpc(fn,args){const t0=Date.now();const r=await A.sb.rpc(fn,args);if(r.error)throw r.error;const d=r.data;
  if(d&&d.now){const t1=Date.now();off=Date.parse(d.now)-(t0+t1)/2}return d}
 
@@ -52,13 +60,13 @@ async function loadFlags(){const b=q('#cflags'),SO=window.STASKYS_SOCIAL;if(!b||
 function renderNew(){const b=q('#cnew');if(!b)return;
  if(!A.READY){b.innerHTML='<h3>Scacchi in arrivo</h3><p class="muted">Il database non è collegato.</p>';return}
  if(!me){b.innerHTML='<h3>Gioca a scacchi</h3><p class="muted">Accedi con Discord per sfidare gli altri membri.</p><button class="btn sm" id="clog">Accedi con Discord</button>';q('#clog').onclick=()=>A.login();return}
- const pre=P.get('sfida')||'';
+ const pre=isSfidaId(P.get('sfida'))?'':(P.get('sfida')||'');
  b.innerHTML=`<h3>Nuova sfida</h3>
   <label class="clab">Chi sfidi?</label><div class="cpick"><input id="copp" placeholder="Cerca un membro…" autocomplete="off"><div class="csugg" id="csugg"></div></div>
   <div class="cseg" id="cmode"><button data-v="live" class="on">⏱️ Dal vivo</button><button data-v="corr">✉️ Per corrispondenza</button></div>
   <div class="cseg" id="ctype"><button data-v="0" class="on">🤝 Amichevole</button><button data-v="1">🏆 Ranked</button></div>
   <p class="muted tiny" id="chint"></p>
-  <button class="btn sm" id="csend" disabled>Invia la sfida</button><p class="cerr" id="cerr" role="alert" hidden></p>
+  <div class="csendrow"><button class="btn sm" id="csend" disabled>Invia la sfida</button><button type="button" class="btn sm ghost" id="clink" title="Crea un link da mandare a chi vuoi">Copia link sfida</button></div><p class="cerr" id="cerr" role="alert" hidden></p>
   <div class="conline"><h4>Online ora <span class="muted" id="cocount"></span></h4><div id="conl" class="conl"><span class="muted small">Nessuno sulla pagina scacchi.</span></div></div>`;
  let opp=pre;const inp=q('#copp'),sug=q('#csugg');
  const hint=()=>{const m=q('#cmode .on').dataset.v,r=q('#ctype .on').dataset.v==='1';q('#chint').textContent=(m==='live'?'Prima di iniziare votate il tempo: 10 min, 10|4, 15 min o 15|4. ':'Niente orologio: hai 3 giorni per ogni mossa. ')+(r?'Conta per la classifica ELO '+(m==='live'?'dal vivo':'per corrispondenza')+'.':'Amichevole: l\'ELO non cambia'+(m==='live'?'; se non siete d\'accordo sul tempo potete fare testa o croce o uno spareggio a un minigioco.':'.'))};
@@ -72,6 +80,8 @@ function renderNew(){const b=q('#cnew');if(!b)return;
  q('#csend').onclick=async()=>{const btn=q('#csend');btn.disabled=true;
   try{const g=await rpc('chess_challenge',{p_did:opp,p_mode:q('#cmode .on').dataset.v,p_ranked:q('#ctype .on').dataset.v==='1'});toast('Sfida inviata a '+nameOf(opp)+' ✓');
    pingInvite(opp,g.id);setOpp('');if(g.mode==='live'){openGame(g.id);return}loadMine()}catch(e){console.error('chess_challenge',opp,e);const m=errMsg(e);toast(m,true);const er=q('#cerr');if(er){er.textContent='⚠️ '+m;er.hidden=false}btn.disabled=false}};
+ q('#clink').onclick=async()=>{const btn=q('#clink');btn.disabled=true;const er=q('#cerr');if(er)er.hidden=true;
+  try{const g=await rpc('chess_challenge_link',{p_mode:q('#cmode .on').dataset.v,p_ranked:q('#ctype .on').dataset.v==='1'});await shareOrCopy(g.id);if(g.mode==='live'){openGame(g.id);return}loadMine();btn.disabled=false}catch(e){console.error('chess_challenge_link',e);const m=errMsg(e);toast(m,true);if(er){er.textContent='⚠️ '+m;er.hidden=false}btn.disabled=false}};
  renderOnline()}
 function renderOnline(){const b=q('#conl');if(!b)return;const L=[...presence.values()].filter(p=>p.did!==myDid);q('#cocount').textContent=L.length?'· '+L.length:'';
  b.innerHTML=L.length?L.map(p=>`<button class="conp" data-did="${E(p.did)}" title="Sfida ${E(nameOf(p.did,p.name))}">${av(p.did)}<span>${E(nameOf(p.did,p.name))}</span>${p.playing?'<small class="cplay">sta giocando</small>':'<small>sfida →</small>'}</button>${typeof p.playing==='string'?`<a class="chip cwatchb" href="?g=${E(p.playing)}" data-watch="${E(p.playing)}">👀 Guarda</a>`:''}`).join(''):'<span class="muted small">Nessun altro sulla pagina scacchi in questo momento.</span>';
@@ -96,11 +106,11 @@ async function renderLive(quiet){const b=q('#clive');if(!b||!A.sb)return;
 let lastMine='';
 async function loadMine(quiet){const b=q('#cmine');if(!b||!me)return;
  const {data,error}=await A.sb.from('chess_games').select('id,mode,ranked,status,challenger,opponent,challenger_did,opponent_did,white_did,black_did,fen,turn_since,created_at,updated_at,tc_base,tc_inc')
-  .or(`challenger.eq.${me.id},opponent.eq.${me.id}`).in('status',['invite','voting','coin','tiebreak','active']).order('updated_at',{ascending:false}).limit(40);
+  .or(`challenger.eq.${me.id},opponent.eq.${me.id}`).in('status',['invite','link','voting','coin','tiebreak','active']).order('updated_at',{ascending:false}).limit(40);
  if(error){if(!quiet)b.innerHTML='<h3>Le tue partite</h3><p class="muted small">Non riesco a caricare le partite.</p>';return}
  const sig=JSON.stringify(data);if(quiet&&sig===lastMine)return;
  const had=lastMine?JSON.parse(lastMine).filter(g=>g.status==='invite'&&g.opponent===me.id).map(g=>g.id):[];lastMine=sig;
- const inc=data.filter(g=>g.status==='invite'&&g.opponent===me.id),out=data.filter(g=>g.status==='invite'&&g.challenger===me.id),act=data.filter(g=>g.status!=='invite');
+ const inc=data.filter(g=>g.status==='invite'&&g.opponent===me.id),out=data.filter(g=>(g.status==='invite'||g.status==='link')&&g.challenger===me.id),act=data.filter(g=>g.status!=='invite'&&g.status!=='link');
  if(quiet&&inc.some(g=>!had.includes(g.id)))SND.notify();
  /* sfida accettata dall'altro mentre aspetti: entra subito nella partita dal vivo */
  const live=act.find(g=>g.mode==='live'&&['voting','coin','tiebreak'].includes(g.status));if(live&&quiet){openGame(live.id);return}
@@ -109,10 +119,11 @@ async function loadMine(quiet){const b=q('#cmine');if(!b||!me)return;
  b.innerHTML=`<h3>Le tue partite</h3>
   ${inc.length?`<p class="clab">Sfide ricevute</p>${inc.map(g=>`<div class="crow">${av(other(g))}<span><b>${E(nameOf(other(g)))}</b><small>${kind(g)}</small></span><button class="btn sm" data-acc="${g.id}">Accetta</button><button class="btn ghost sm" data-dec="${g.id}">No</button></div>`).join('')}`:''}
   ${act.length?`<p class="clab">In corso</p>${act.map(g=>`<a class="crow" href="?g=${g.id}" data-open="${g.id}">${av(other(g))}<span><b>${E(nameOf(other(g)))}</b><small>${kind(g)}${g.status==='active'?(myTurn(g)?' · <em class="cturn">tocca a te</em>':' · tocca all\'altro'):' · si sceglie il tempo'}</small></span><span class="chip">Apri →</span></a>`).join('')}`:''}
-  ${out.length?`<p class="clab">Sfide inviate</p>${out.map(g=>`<div class="crow">${av(other(g))}<span><b>${E(nameOf(other(g)))}</b><small>${kind(g)} · in attesa</small></span><button class="btn ghost sm" data-can="${g.id}">Annulla</button></div>`).join('')}`:''}
+  ${out.length?`<p class="clab">Sfide inviate</p>${out.map(g=>{const link=g.status==='link'||!g.opponent;return`<div class="crow">${link?'<span class="cav clinkico" aria-hidden="true">🔗</span>':av(other(g))}<span><b>${link?'Link di sfida':E(nameOf(other(g)))}</b><small>${kind(g)} · in attesa${link?' · 24 ore':''}</small></span>${link?`<button class="btn ghost sm" data-copy="${g.id}">Copia link</button>`:''}<button class="btn ghost sm" data-can="${g.id}">Annulla</button></div>`}).join('')}`:''}
   ${!data.length?'<p class="muted small">Nessuna partita in corso. Sfida qualcuno qui accanto!</p>':''}`;
  qa('[data-acc]',b).forEach(x=>x.onclick=async()=>{x.disabled=true;try{const g=await rpc('chess_respond',{p_id:x.dataset.acc,p_accept:true});openGame(g.id)}catch(e){toast(errMsg(e),true);loadMine()}});
  qa('[data-dec]',b).forEach(x=>x.onclick=async()=>{try{await rpc('chess_respond',{p_id:x.dataset.dec,p_accept:false})}catch(e){toast(errMsg(e),true)}loadMine()});
+ qa('[data-copy]',b).forEach(x=>x.onclick=()=>copyLink(x.dataset.copy));
  qa('[data-can]',b).forEach(x=>x.onclick=async()=>{try{await rpc('chess_cancel',{p_id:x.dataset.can})}catch(e){toast(errMsg(e),true)}loadMine()});
  qa('[data-open]',b).forEach(x=>x.onclick=e=>{e.preventDefault();openGame(x.dataset.open)})}
 async function renderRank(mode){const b=q('#crank');if(!b)return;const R=await loadRatings(true);const L=R[mode],placed=L.filter(r=>r.games>=5),cal=L.filter(r=>r.games<5);
@@ -151,7 +162,7 @@ async function openGame(id){stopGame();view='game';document.body.classList.add('
  if(lobbyChan)try{lobbyChan.track({did:myDid,name:A.me().name,playing:id})}catch(e){}
  clearInterval(timer);let n=0;timer=setInterval(()=>{n++;tickClock();const st=G&&G.status;
   const rt=chan&&chan.state==='joined',mine=G.fen&&myColor()===G.fen.split(' ')[1];
-  const quick=['voting','coin','tiebreak','invite'].includes(st)||(st==='active'&&G.mode==='live'&&now()<Date.parse(G.turn_since)+1500);
+  const quick=['voting','coin','tiebreak','invite','link'].includes(st)||(st==='active'&&G.mode==='live'&&now()<Date.parse(G.turn_since)+1500);
   /* PATCH 5.1: ogni 5 secondi al massimo (serve anche a dire al server "ci sono": chi sparisce per 75 s perde) */
   const every=quick?3:st==='active'?(G.mode==='live'?(rt?20:mine?10:4):40):0;
   if(every&&n%every===0)poll()},250)}
@@ -354,7 +365,7 @@ function drawStatus(){const b=q('#cstat');if(!b)return;const mc=myColor(),turn=G
  const kind=`${G.mode==='live'?'⏱️ Dal vivo'+(G.tc_base?` · ${G.tc_base/60}${G.tc_inc?' | '+G.tc_inc:' min'}`:''):'✉️ Per corrispondenza · 3 giorni a mossa'} · ${G.ranked?'🏆 Ranked':'🤝 Amichevole'}`;
  if(G.status==='over'||G.status==='aborted'){const r=G.result;t=G.status==='aborted'?(G.reason==='prima mossa'?'Partita annullata · nessuna prima mossa in 30 secondi':'Partita annullata'):r==='1/2-1/2'?`Patta ${E(REASON[G.reason]||'')}`:`Vince <b>${E(r==='1-0'?W:B)}</b> ${E(REASON[G.reason]||'')}`}
  else if(G.status==='active')t=mc?(turn===mc?'<b>Tocca a te</b>':`Tocca a ${E(turn==='w'?W:B)}`):`Tocca al ${turn==='w'?'bianco':'nero'}`;
- else if(G.status==='invite')t='In attesa che la sfida venga accettata';else if(['voting','coin','tiebreak'].includes(G.status))t='Si sceglie il tempo…';else t=E(G.status);
+ else if(G.status==='link')t='In attesa che qualcuno apra il tuo link';else if(G.status==='invite')t='In attesa che la sfida venga accettata';else if(['voting','coin','tiebreak'].includes(G.status))t='Si sceglie il tempo…';else t=E(G.status);
  if(G.status==='active'&&posAt(HIST.length).inCheck())t+=' · <em class="cchk">Scacco!</em>';
  const fl=firstLeft();if(fl!=null&&now()>=Date.parse(G.turn_since))t+=` <span class="cfirstw">${turn===mc?'Fai la prima mossa':'Prima mossa'} entro <b id="cfirst">${Math.max(0,Math.ceil(fl/1000))}s</b> · il tempo parte dopo</span>`;
  if(pre)t+=` <span class="cprew">Pre-mossa pronta ${pre.from}→${pre.to} <small>(Esc o tasto destro per annullare)</small></span>`;
@@ -387,7 +398,10 @@ let ovSig='';
 function drawOverlay(){const o=q('#cover');if(!o)return;const st=G.status,mid=me&&me.id,other=G.challenger===mid?G.opponent:G.challenger,oDid=G.challenger===mid?G.opponent_did:G.challenger_did;
  const dl=(t,tot)=>`<div class="cdl"><i data-dl="${Date.parse(t)}" data-tot="${tot}"></i><b></b></div>`;
  let h='',sig=st+JSON.stringify([G.vote,G.coin,G.tiebreak,G.turn_since]);
- if(!isPlayer()&&st!=='invite'){if(['voting','coin','tiebreak'].includes(st))h='<div class="cmodal"><h3>Stanno scegliendo il tempo…</h3></div>'}
+ if(!isPlayer()&&st!=='invite'&&st!=='link'){if(['voting','coin','tiebreak'].includes(st))h='<div class="cmodal"><h3>Stanno scegliendo il tempo…</h3></div>'}
+ else if(st==='link'||(st==='invite'&&!G.opponent)){const mine=G.challenger===mid;
+  if(mine)h=`<div class="cmodal"><h3>Link di sfida pronto</h3><p class="muted">Aspetto che qualcuno apra il tuo link e accetti. Vale 24 ore.</p><p class="clinkurl" id="clinkurl">${E(linkUrl(G.id))}</p><button class="btn sm" data-x="copy">Copia link</button> <button class="btn ghost sm" data-x="cancel">Annulla sfida</button></div>`;
+  else h=`<div class="cmodal"><h3>${E(nameOf(G.challenger_did))} ti sfida a scacchi!</h3><p class="muted">${G.mode==='live'?'⏱️ Dal vivo':'✉️ Per corrispondenza'} · ${G.ranked?'🏆 Ranked':'🤝 Amichevole'}</p>${mid?'<button class="btn sm" data-x="claim">Accetta</button> <button class="btn ghost sm" data-x="nclaim">Rifiuta</button>':'<button class="btn sm" data-x="login">Accedi con Discord</button>'}</div>`}
  else if(st==='invite')h=`<div class="cmodal"><h3>${G.challenger===mid?'Sfida inviata':'Ti hanno sfidato!'}</h3><p class="muted">${G.challenger===mid?`Aspetto che ${E(nameOf(oDid))} accetti…`:`${E(nameOf(oDid))} vuole giocare.`}</p>${G.challenger===mid?'<button class="btn ghost sm" data-x="cancel">Annulla sfida</button>':'<button class="btn sm" data-x="acc">Accetta</button> <button class="btn ghost sm" data-x="dec">Rifiuta</button>'}</div>`;
  else if(st==='voting'&&!(G.vote||{}).dl)h=`<div class="cmodal"><p class="label">Sfida accettata</p><h3>Aspetto ${E(nameOf(oDid))}…</h3><p class="muted small">Il voto del tempo (5 secondi) parte appena siete qui tutti e due.</p></div>`;
  else if(st==='voting'){const v=G.vote||{},mine=v.v&&v.v[mid],r=+v.r||1,prev=v.prev||{};
@@ -423,7 +437,7 @@ function drawOverlay(){const o=q('#cover');if(!o)return;const st=G.status,mid=me
  on('[data-coin]',async b=>{qa('[data-coin]',o).forEach(x=>x.disabled=true);try{apply(await rpc('chess_coin_pick',{p_id:G.id,p_side:b.dataset.coin}))}catch(e){toast(errMsg(e),true);poll()}});
  on('[data-how]',async b=>{try{apply(await rpc('chess_tiebreak',{p_id:G.id,p_what:'how',p_value:b.dataset.how}))}catch(e){toast(errMsg(e),true);poll()}});
  on('[data-tbg]',async b=>{try{apply(await rpc('chess_tiebreak',{p_id:G.id,p_what:'game',p_value:b.dataset.tbg}))}catch(e){toast(errMsg(e),true);poll()}});
- on('[data-x]',async b=>{try{const x=b.dataset.x;apply(x==='cancel'?await rpc('chess_cancel',{p_id:G.id}):await rpc('chess_respond',{p_id:G.id,p_accept:x==='acc'}))}catch(e){toast(errMsg(e),true);poll()}})}
+ on('[data-x]',async b=>{try{const x=b.dataset.x;if(x==='copy'){copyLink(G.id);return}if(x==='login'){A.login();return}if(x==='nclaim'){history.replaceState(null,'','scacchi.html');lobby();return}if(x==='claim'){apply(await rpc('chess_claim_link',{p_id:G.id}));return}apply(x==='cancel'?await rpc('chess_cancel',{p_id:G.id}):await rpc('chess_respond',{p_id:G.id,p_accept:x==='acc'}))}catch(e){toast(errMsg(e),true);poll()}})}
 const tcName=k=>(TCS.find(t=>t[0]===k)||[0,k||'—'])[1];
 function coinFace(s){return s==='testa'?'<span class="cface t"><img src="assets/icon.png" alt=""></span>':`<span class="cface c">${PZ.svg('w','k')}</span>`}
 
@@ -551,8 +565,50 @@ function drawAnal(){const box=q('#canal'),bar=q('#ceval'),vb=q('#cverd');if(!box
 function stepPv(d){const p=pvMode;p.i=Math.max(0,Math.min(p.L.length,p.i+d));const c=posAt(p.base);let last=null;for(let i=0;i<p.i;i++){const u=p.L[i];last=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]})}p.c=c;p.last=last;if(last)last.captured?SND.capture(1):SND.move()}
 function sanOf(i,u){try{return posAt(i).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san}catch(e){return u}}
 
+
+async function handleSfidaLink(id){
+ try{await A.loadMembers()}catch(e){}
+ const show=async(kind,g)=>{await lobby();linkModal(kind,g||{id})};
+ let g=null;
+ try{const r=await A.sb.from('chess_games').select('id,mode,ranked,status,challenger,opponent,challenger_did,opponent_did,created_at').eq('id',id).maybeSingle();g=r.data}catch(e){}
+ if(!g){await show('missing');return}
+ const expired=g.status==='expired'||((g.status==='link'||(g.status==='invite'&&!g.opponent))&&Date.now()-Date.parse(g.created_at)>24*3600*1000);
+ if(expired){await show('expired',g);return}
+ if(g.status==='cancelled'){await show('cancelled',g);return}
+ const open=g.status==='link'||(g.status==='invite'&&!g.opponent);
+ if(!open){if(me&&(g.challenger===me.id||g.opponent===me.id)){await openGame(g.id);return}await show('used',g);return}
+ if(me&&g.challenger===me.id){await openGame(g.id);return}
+ if(!me){await show('login',g);return}
+ await show('accept',g)}
+function linkModal(kind,g){
+
+ const old=document.getElementById('clinkm');if(old)old.remove();
+ const n=g&&g.challenger_did?nameOf(g.challenger_did):'Un membro';
+ const meta=g?`${g.mode==='live'?'⏱️ Dal vivo':'✉️ Per corrispondenza'} · ${g.ranked?'🏆 Ranked':'🤝 Amichevole'}`:'';
+ const msg={
+  login:{h:`${n} ti sfida a scacchi!`,p:meta+'<br>Accedi con Discord per accettare. Poi torni qui, sullo stesso link.',ok:'Accedi con Discord',no:''},
+  accept:{h:`${n} ti sfida a scacchi!`,p:meta+'<br>Il link vale 24 ore.',ok:'Accetta',no:'Rifiuta'},
+  expired:{h:'Questo link è scaduto',p:'I link di sfida valgono 24 ore. Chiedi un link nuovo a chi ti ha sfidato.',ok:'',no:'Vai alla lobby'},
+  cancelled:{h:'Questa sfida è stata annullata',p:'Chi ha creato il link lo ha ritirato.',ok:'',no:'Vai alla lobby'},
+  used:{h:'Questa sfida è già stata accettata',p:'Qualcun altro ha già aperto questo link e ha accettato.',ok:'',no:'Vai alla lobby'},
+  missing:{h:'Questo link non è valido',p:'Controlla di averlo copiato per intero, oppure chiedine uno nuovo.',ok:'',no:'Vai alla lobby'}
+ }[kind];
+ const d=document.createElement('div');d.id='clinkm';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+ d.innerHTML=`<div class="ci"><button class="x" aria-label="Chiudi" title="Chiudi">×</button><div class="ck">♟️</div><h3>${msg.h}</h3><p>${msg.p}</p><div class="cb">${msg.ok?`<button class="ok">${msg.ok}</button>`:''}${msg.no?`<button class="no">${msg.no}</button>`:''}</div><p class="er" role="alert"></p></div>`;
+ document.body.appendChild(d);
+ const close=()=>{d.remove();if(kind!=='accept'&&kind!=='login'){history.replaceState(null,'','scacchi.html')}};
+ const goLobby=()=>{d.remove();history.replaceState(null,'','scacchi.html')};
+ d.querySelector('.x').onclick=kind==='login'||kind==='accept'?()=>d.remove():goLobby;
+ const no=d.querySelector('.no');if(no)no.onclick=goLobby;
+ const ok=d.querySelector('.ok'),er=d.querySelector('.er');
+ if(ok&&kind==='login')ok.onclick=()=>A.login();
+ if(ok&&kind==='accept')ok.onclick=async()=>{ok.disabled=true;if(no)no.disabled=true;er.textContent='';
+  try{const r=await rpc('chess_claim_link',{p_id:g.id});d.remove();await openGame((r&&r.id)||g.id)}catch(e){er.textContent='⚠️ '+errMsg(e);ok.disabled=false;if(no)no.disabled=false}};
+ try{window.STASKYS_CSND&&kind==='accept'&&window.STASKYS_CSND.notify()}catch(e){}
+ const focus=d.querySelector('.ok')||d.querySelector('.no');if(focus)focus.focus()}
 /* ---------- avvio ---------- */
 A.ready.then(async()=>{me=A.user||null;myDid=me?A.profile(me).discord:'';if(A.sb&&me)A.loadMembers();else if(A.sb)A.loadMembers();
  if(!A.sb){root.innerHTML='<p class="muted">Scacchi in arrivo: il database non è collegato.</p>';return}
  try{if(me)A.sb.rpc('king_tick').then(()=>{},()=>{})}catch(e){}
- const gid=P.get('g');if(gid){await openGame(gid);if(G&&G.status==='over')loadSavedAnalysis()}else lobby()});
+ const sid=P.get('sfida');if(isSfidaId(sid)){await handleSfidaLink(sid);return}const gid=P.get('g');if(gid){await openGame(gid);if(G&&G.status==='over')loadSavedAnalysis()}else lobby()});
+
