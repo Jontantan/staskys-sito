@@ -57,11 +57,16 @@ function check(){P().check()}
 function castle(){P().castle()}
 function start(){P().start()}
 function end(w){P().end(w)}
+/* sting originale per lo scacco matto (non copiato). Rispetta silenzio e volume. */
+function mate(win){if(win===false){[523,392,294].forEach((f,i)=>tone('triangle',f,.28,i*.13,.11));noise(.35,.08,.1,900,1.2,'lowpass');return}
+ [523,659,784].forEach((f,i)=>tone('triangle',f,.18,i*.08,.1));
+ [784,1047,1319].forEach((f,i)=>tone('sine',f,.28,.28+i*.1,.09));
+ noise(.4,.35,.08,4000,.7,'highpass')}
 function low(){tone('sine',1320,.06,0,.08)}
 function notify(){tone('sine',988,.12,0,.12);tone('sine',1319,.16,.1,.12)}
 function coin(){for(let i=0;i<9;i++)tone('triangle',2400+i*120,.03,i*.12,.04)}
 function tick(){tone('sine',1500,.03,0,.05)}
-window.STASKYS_CSND={move,capture,check,castle,start,end,low,notify,coin,tick,unlock:()=>ac(),
+window.STASKYS_CSND={move,capture,check,castle,start,end,mate,low,notify,coin,tick,unlock:()=>ac(),
  PACKS:{default:'Default (arcade)',tranquilli:'Tranquilli'},
  get pack(){return pack},set pack(v){pack=v==='tranquilli'?'tranquilli':'default';save()},
  get simple(){return simple},set simple(v){simple=!!v},

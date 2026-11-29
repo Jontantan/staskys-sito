@@ -166,7 +166,7 @@ async function openGame(id){stopGame();view='game';document.body.classList.add('
   /* PATCH 5.1: ogni 5 secondi al massimo (serve anche a dire al server "ci sono": chi sparisce per 75 s perde) */
   const every=quick?3:st==='active'?(G.mode==='live'?(rt?20:mine?10:4):40):0;
   if(every&&n%every===0)poll()},250)}
-function stopGame(){clearInterval(timer);if(chan){try{A.sb.removeChannel(chan)}catch(e){}chan=null}hideLofi(true)}
+function stopGame(){stopMateOverlay();mateFx=null;matePlayed='';clearInterval(timer);if(chan){try{A.sb.removeChannel(chan)}catch(e){}chan=null}hideLofi(true)}
 let polling=false,pollN=0;async function poll(){if(polling||!G)return;polling=true;try{apply(await rpc('chess_get',{p_id:G.id}));if(me&&!(chan&&chan.state==='joined')&&++pollN%2===0)loadChat(true)}catch(e){}polling=false}
 function buildGame(){const pl=isPlayer();
  root.innerHTML=`<div class="cgame" id="cgame">
@@ -216,6 +216,45 @@ function navKey(e){if(view!=='game'||/INPUT|TEXTAREA|SELECT/.test(document.activ
 function nav(k){if(k==='full'){toggleFull();return}if(k==='flip'){flip=!flip;drawBoard();drawBars();return}pvMode=null;const n=HIST.length;const was=ply;ply=k==='first'?0:k==='prev'?Math.max(0,ply-1):k==='next'?Math.min(n,ply+1):n;sel=null;if(k==='next'&&ply===was+1&&HIST[ply-1])anim=HIST[ply-1];drawBoard();drawMoves();drawAnal();
  if(k==='next'&&ply>0){const m=HIST[ply-1];m.captured?SND.capture(1):SND.move()}}
 
+
+/* Animazioni di vittoria (scacco matto). Oggi c'è solo "default". In futuro se ne possono
+   sbloccare altre (come cornici ed effetti) e sceglierle: basta aggiungere una voce a WIN_ANIMS
+   e far restituire chosenWinAnim() l'id scelto. Non c'è ancora lo sblocco. */
+const WIN_ANIMS={
+  default:{
+    id:'default',name:'Classica',duration:2600,
+    play(ctx){defaultMatePlay(ctx)},
+    stop:stopMateOverlay
+  }
+};
+function chosenWinAnim(){return WIN_ANIMS.default}
+let mateFx=null,matePlayed='';
+function kingSq(color,pos){pos=pos||posAt(HIST.length);for(let y=1;y<=8;y++)for(const f of FILES){const sq=f+y,p=pos.get(sq);if(p&&p.type==='k'&&p.color===color)return sq}return null}
+function stopMateOverlay(){if(mateFx&&mateFx.tms)mateFx.tms.forEach(clearTimeout);const el=q('#cmate');if(el)el.remove()}
+function playWinAnim(youWin){if(!G||matePlayed===G.id)return;matePlayed=G.id;
+  const anim=chosenWinAnim()||WIN_ANIMS.default,wSide=G.result==='1-0'?'w':'b',lSide=wSide==='w'?'b':'w';
+  const ctx={youWin,winnerDid:wSide==='w'?G.white_did:G.black_did,winSq:kingSq(wSide),loseSq:kingSq(lSide),result:G.result,id:G.id};
+  stopMateOverlay();
+  mateFx={win:ctx.winSq,lose:ctx.loseSq,id:G.id,tms:[],settled:false,stop:anim.stop};
+  drawBoard();
+  anim.play(ctx);
+  if(SND.mate)SND.mate(youWin);else SND.end(youWin)}
+function defaultMatePlay(ctx){const wrap=q('.cbwrap');if(!wrap)return;
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches||fast;
+  const old=q('#cmate');if(old)old.remove();
+  const later=(fn,ms)=>{if(!mateFx)return;mateFx.tms.push(setTimeout(fn,ms))};
+  const close=()=>{const el=q('#cmate');if(!el||!el.isConnected)return;el.classList.add('out');setTimeout(()=>el.remove(),280)};
+  const show=()=>{if(!G||G.id!==ctx.id||!q('.cbwrap'))return;
+    const el=document.createElement('div');el.id='cmate';el.className='cmate'+(reduced?' reduced':'');
+    el.setAttribute('role','dialog');el.setAttribute('aria-label','Scacco matto');
+    const burst=reduced?'':Array.from({length:28},(_,i)=>`<i style="--i:${i};--x:${((i*37)%100)-50}%;--r:${(i*47)%360}deg;--d:${(i%8)*.04}s;--c:${['#ff5fa2','#c86cf5','#5fd3ea','#facc15','#fff'][i%5]}"></i>`).join('');
+    const who=ctx.winnerDid?nameOf(ctx.winnerDid):(ctx.result==='1-0'?'Bianco':'Nero');
+    el.innerHTML=`<div class="cmate-burst" aria-hidden="true">${burst}</div><div class="cmate-card"><p class="label">Fine della partita</p><h3>Scacco matto!</h3><p>${ctx.youWin===true?'Hai vinto tu.':'Vince <b>'+E(who)+'</b>.'}</p></div>`;
+    el.onclick=close;q('.cbwrap').appendChild(el)};
+  if(reduced)show();else later(show,400);
+  later(close,reduced?1800:(WIN_ANIMS.default.duration||2600));
+  later(()=>{if(mateFx&&mateFx.id===ctx.id){mateFx.settled=true;drawBoard()}},reduced?0:800);
+}
 /* applica lo stato del server */
 function apply(g,first){if(!g||!G||g.id!==G.id)return;
  if(g.status==='voting'&&g.vote&&!g.vote.dl&&isPlayer()&&!(g.vote.ready||{})[me.id]&&readySent!==g.id){readySent=g.id;rpc('chess_ready',{p_id:g.id}).then(apply,()=>{readySent=''})}const prevMoves=(G.moves||[]).length,prevStatus=G.status;
@@ -223,7 +262,8 @@ function apply(g,first){if(!g||!G||g.id!==G.id)return;
  const hadColors=!!G.white_did;G={...G,...g};const n=(G.moves||[]).length;if(!hadColors&&G.white_did&&myColor())flip=myColor()==='b';
  if(n!==HIST.length||first){const atEnd=ply>=HIST.length;HIST=rebuild();if(atEnd||first)ply=HIST.length;
   if(!first&&n>prevMoves)afterMoveFx(HIST[n-1],n-1)}
- if(!first&&prevStatus!=='over'&&G.status==='over'){const mc=myColor(),win=G.result==='1/2-1/2'?null:(G.result==='1-0')===(mc==='w');SND.end(mc?win:null);loadRatings(true).then(drawBars)}
+ if(!first&&prevStatus!=='over'&&G.status==='over'){const mc=myColor(),win=G.result==='1/2-1/2'?null:(G.result==='1-0')===(mc==='w');
+  if(G.reason==='scaccomatto')playWinAnim(mc?win:null);else SND.end(mc?win:null);loadRatings(true).then(drawBars)}
  if(G.status==='active'&&startPlayed!==G.id&&now()>=Date.parse(G.turn_since)-200&&prevStatus!=='active'&&!first){startPlayed=G.id;SND.start()}
  /* PATCH 5.1: sostituzione giocatore ⇄ spettatore: se il mio ruolo cambia ricostruisco la pagina */
  const rk=roleKey();if(!first&&rk!==lastRole){const was=lastRole;lastRole=rk;sel=null;pre=null;if(myColor())flip=myColor()==='b';buildGame();if(me)loadChat();
@@ -272,7 +312,7 @@ function drawBoard(){const b=q('#cb');if(!b)return;if(drag&&drag.moved){drawLate
  const topDid=isTop(G.white_did,G.mode)?'w':isTop(G.black_did,G.mode)?'b':'';
  let h='';for(let y=0;y<8;y++)for(let x=0;x<8;x++){const sq=xySq(x,y),p=c.get(sq),dark=(x+y)%2===1;
   const cls=['csq',dark?'d':'l'];if(last&&(sq===last.from||sq===last.to))cls.push('last');if(sel===sq)cls.push('sel');if(marks.has(sq))cls.push('mark');if(pre&&(sq===pre.from||sq===pre.to))cls.push('pre');
-  if(inCheck&&p&&p.type==='k'&&p.color===turn)cls.push('chk');const mv=legal.find(m=>m.to===sq);if(mv)cls.push(p?'mvcap':'mvdot');
+  if(inCheck&&p&&p.type==='k'&&p.color===turn)cls.push('chk');if(mateFx&&ply===HIST.length&&!pvMode){if(sq===mateFx.lose)cls.push('cmate-lose'+(mateFx.settled?' cmate-settled':''));if(sq===mateFx.win)cls.push('cmate-win'+(mateFx.settled?' cmate-settled':''))}const mv=legal.find(m=>m.to===sq);if(mv)cls.push(p?'mvcap':'mvdot');
   h+=`<div class="${cls.join(' ')}" data-sq="${sq}">${y===7?`<i class="cf">${sq[0]}</i>`:''}${x===0?`<i class="cr">${sq[1]}</i>`:''}${p?PZ.svg(p.color,p.type,{staskys:p.type==='k'&&p.color===topDid}):''}</div>`}
  b.innerHTML=h;b.classList.toggle('mine',live||pm);if(q('#cstat')&&G.status==='active')drawStatus();b.classList.toggle('premode',pm);
  if(anim&&!pvMode){const a=anim;anim=null;if(last&&a.from===last.from&&a.to===last.to)playAnim(b,a)}
