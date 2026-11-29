@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T00:32:06.363111+00:00",
+ "updated": "2026-11-29T07:54:53.405709+00:00",
  "members": {
   "1101442673769992204": {
    "in_server": true,
@@ -60,13 +60,7 @@
    "joined": "2026-10-23"
   },
   "1535375840374947882": {
-   "in_server": true,
-   "nick": "j",
-   "username": "okrim54",
-   "avatar": "https://cdn.discordapp.com/avatars/1535375840374947882/0cc2985edc70fb7c04bc8ab0a966fbe9.png?size=256",
-   "global_avatar": "https://cdn.discordapp.com/avatars/1535375840374947882/0cc2985edc70fb7c04bc8ab0a966fbe9.png?size=256",
-   "banner": "",
-   "joined": "2026-10-23"
+   "in_server": false
   },
   "1549469230649311302": {
    "in_server": true,
@@ -185,8 +179,8 @@
    "in_server": true,
    "nick": "˹𝓐𝓼𝓾˼",
    "username": "solo_asu",
-   "avatar": "https://cdn.discordapp.com/avatars/928776903857426533/ad2e7b2b00913b0d5e6e3ed9c5a524ef.png?size=256",
-   "global_avatar": "https://cdn.discordapp.com/avatars/928776903857426533/ad2e7b2b00913b0d5e6e3ed9c5a524ef.png?size=256",
+   "avatar": "https://cdn.discordapp.com/avatars/928776903857426533/c9476e3204504feaf3787d7bd0bf88c3.png?size=256",
+   "global_avatar": "https://cdn.discordapp.com/avatars/928776903857426533/c9476e3204504feaf3787d7bd0bf88c3.png?size=256",
    "banner": "",
    "joined": "2026-09-04"
   }

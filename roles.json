@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T00:32:03.409223+00:00",
+ "updated": "2026-11-29T07:54:49.186847+00:00",
  "groups": {
   "staff": [
    {
@@ -250,7 +250,7 @@
    {
     "name": "Beige",
     "color": "#e8c999",
-    "members": 16,
+    "members": 15,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -262,7 +262,7 @@
    {
     "name": "Bianco",
     "color": "#ffffff",
-    "members": 165,
+    "members": 166,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -326,7 +326,7 @@
    {
     "name": "Annunci",
     "color": null,
-    "members": 416,
+    "members": 415,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -356,7 +356,7 @@
    {
     "name": "Revival Vocal",
     "color": null,
-    "members": 465,
+    "members": 466,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -374,7 +374,7 @@
    {
     "name": "film",
     "color": null,
-    "members": 75,
+    "members": 76,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -433,27 +433,27 @@
   {
    "level": 5,
    "name": "Livello 5",
-   "members": 527
+   "members": 526
   },
   {
    "level": 10,
    "name": "Livello 10",
-   "members": 274
+   "members": 273
   },
   {
    "level": 15,
    "name": "Livello 15",
-   "members": 189
+   "members": 188
   },
   {
    "level": 20,
    "name": "Livello 20",
-   "members": 148
+   "members": 147
   },
   {
    "level": 30,
    "name": "Livello 30",
-   "members": 90
+   "members": 89
   },
   {
    "level": 40,
