@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T16:36:12.532115+00:00",
+ "updated": "2026-11-29T22:51:31.696972+00:00",
  "members": {
   "1101442673769992204": {
    "in_server": true,
@@ -187,6 +187,15 @@
    "global_avatar": "https://cdn.discordapp.com/avatars/928776903857426533/c9476e3204504feaf3787d7bd0bf88c3.png?size=256",
    "banner": "",
    "joined": "2026-09-04"
+  },
+  "966401666276536416": {
+   "in_server": true,
+   "nick": "Bimmo",
+   "username": "mimmuzzz",
+   "avatar": "https://cdn.discordapp.com/avatars/966401666276536416/8a472137fc19515e49da026cbbae2796.png?size=256",
+   "global_avatar": "https://cdn.discordapp.com/avatars/966401666276536416/8a472137fc19515e49da026cbbae2796.png?size=256",
+   "banner": "",
+   "joined": "2025-07-24"
   }
  }
 }
