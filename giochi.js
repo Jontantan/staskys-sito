@@ -115,7 +115,7 @@ addEventListener('keydown',e=>{if((e.key!=='r'&&e.key!=='R')||e.ctrlKey||e.metaK
    L'avatar/nome salvati col punteggio possono essere vecchi: si mostra il profilo del server Staskys
    (server-profile.js: members.json del bot + quello salvato al login, il più recente), uguale per tutti.
    Riserve: voti del catalogo, streak, quello salvato col punteggio, avatar standard di Discord, icona. */
-let AVMAP=null;const NM={};
+let AVMAP=null;const NM={},DIDS={};
 const safe=p=>Promise.resolve(p).then(r=>r&&r.data||[],()=>[]);
 function avMap(){return AVMAP||(AVMAP=Promise.all([
   safe(sb.from('leaderboard').select('user_id,discord_id').limit(5000)),
@@ -123,7 +123,7 @@ function avMap(){return AVMAP||(AVMAP=Promise.all([
   safe(sb.from('media_ratings').select('user_id,discord_id,avatar_url,updated_at').order('updated_at',{ascending:false}).limit(1000)),
   safe(sb.from('streaks').select('user_id,avatar_url').limit(5000))
  ]).then(([ids,mem,mr,st])=>{const m={},add=(u,a)=>{if(u&&/^https?:\/\//.test(a||'')&&!(m[u]=m[u]||[]).includes(a))m[u].push(a)},did={};
-  ids.forEach(r=>{did[r.user_id]=String(r.discord_id||'')});mr.forEach(r=>{if(r.discord_id&&!did[r.user_id])did[r.user_id]=String(r.discord_id)});
+  ids.forEach(r=>{did[r.user_id]=String(r.discord_id||'')});mr.forEach(r=>{if(r.discord_id&&!did[r.user_id])did[r.user_id]=String(r.discord_id)});Object.assign(DIDS,did);
   Object.entries(did).forEach(([u,d])=>{const x=mem[d];if(x){[x.avatar,x.alt,x.avatar2].forEach(a=>add(u,a));if(x.nick)NM[u]=x.nick}});
   mr.forEach(r=>add(r.user_id,r.avatar_url));st.forEach(r=>add(r.user_id,r.avatar_url));
   if(user)add(user.id,profile(user).avatar);
@@ -131,10 +131,13 @@ function avMap(){return AVMAP||(AVMAP=Promise.all([
   return m}))}
 function nextAv(img){const L=img._av||[];if(!L.length){img.onerror=null;img.src='assets/icon.png';return}img.src=L.shift()}
 async function fixAv(root){if(!READY||!root)return;const m=await avMap().catch(()=>({}));
+ /* FIX-04: ogni riga sa chi è (ID Discord) → si apre il passaporto e si vede il look scelto per la classifica */
+ root.querySelectorAll('li[data-uid]').forEach(li=>{const d=DIDS[li.dataset.uid];if(d&&/^\d{5,25}$/.test(d))li.dataset.did=d});
  /* nome: sempre il nickname del server, se lo conosciamo */
  root.querySelectorAll('li[data-uid] .n').forEach(n=>{const nk=NM[n.closest('li').dataset.uid];if(!nk)return;const t=n.firstChild;if(t&&t.nodeType===3)t.textContent=nk+(/\s$/.test(t.textContent)?' ':'');else n.insertBefore(document.createTextNode(nk),n.firstChild)});
  root.querySelectorAll('li[data-uid] img').forEach(img=>{const L=(m[img.closest('li').dataset.uid]||[]).slice(),cur=img.getAttribute('src');
-  if(cur&&!L.includes(cur))L.push(cur);img._av=L;img.onerror=()=>nextAv(img);if(L.length&&L[0]!==cur)nextAv(img);else if(L[0]===cur)L.shift();if(img.complete&&img.naturalWidth===0)nextAv(img)})}
+  if(cur&&!L.includes(cur))L.push(cur);img._av=L;img.onerror=()=>nextAv(img);if(L.length&&L[0]!==cur)nextAv(img);else if(L[0]===cur)L.shift();if(img.complete&&img.naturalWidth===0)nextAv(img)});
+ const LB=window.STASKYS_LB;if(LB)LB.decorate(root,{sb}).then(()=>LB.relabel(root),()=>{})}
 
 /* ---------- streak giornaliera ---------- */
 async function loadStreak(){const box=q('#streak');if(!box)return;

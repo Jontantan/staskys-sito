@@ -199,6 +199,13 @@ async function saveProfile(patch){const did=A.DEMO?'demo-demo':(A.user?A.profile
  const {error}=await A.sb.from('site_profiles').upsert({bio:row.bio,theme:row.theme,equipped:row.equipped,updated_at:new Date().toISOString()},{onConflict:'user_id'});
  if(!error)pcache.set(did,{...cur,...row});return error}
 
+/* FIX-04: "Come ti vedono in classifica" (site_profiles.lb_look). Il server controlla forma, lunghezza e le cose che può verificare; la colonna esiste dopo FIX-04-classifica-look.sql */
+async function saveLbLook(look){const did=A.DEMO?'demo-demo':(A.user?A.profile(A.user).discord:'');const cur=(await loadProfiles()).get(did)||{};
+ if(A.DEMO){const full={...cur,lb_look:look};localStorage.demo_profile=JSON.stringify(full);pcache.set(did,full);return null}
+ if(!A.sb||!A.user)return{message:'login'};
+ const {error}=await A.sb.from('site_profiles').upsert({lb_look:look,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ if(!error)pcache.set(did,{...cur,lb_look:look});return error}
+
 /* ---------- UPDATE 3: statistiche catalogo per i badge ---------- */
 /* update 4: rated = titoli votati per categoria, low = voti sotto il 5, tens = voti da 10 */
 function catStats(rows){const kind={},rated={};let voti=0,low=0,tens=0;rows.forEach(r=>{kind[r.kind]=(kind[r.kind]||0)+1;if(has(r)){voti++;rated[r.kind]=(rated[r.kind]||0)+1;if(+r.rating<5)low++;if(+r.rating>=10)tens++}});
@@ -291,5 +298,5 @@ async function setCommentsOff(off){const did=A.DEMO?'demo-demo':(A.user?A.profil
  const {error}=await A.sb.from('site_profiles').upsert({comments_off:!!off},{onConflict:'user_id'});
  if(!error&&pcache){const cur=pcache.get(did)||{};pcache.set(did,{...cur,comments_off:!!off})}return error}
 window.STASKYS_SOCIAL={MIN_VOTES,WEIGHT_M,loadAll,reset:()=>{cache=null;pcache=null;staffP=null;xcache=null;gcache=null;rolesP=null;modP=null},top10,saveTop10,compare,label,similar,byUser,ranking,loadRanking,DEMO_ME:'demo-demo',
- ASC,GAME_NAMES,points,chessPoints,loadGames,loadProfiles,saveProfile,members,searchMembers,catStats,cleanCovers,saveCovers,isStaff,COVER_OK,NO_POINTS,HIDDEN_GAMES,loadExtra,toggleLike,statsFor,saveMeta,styled,siteRoles,canModerate,loadComments,addComment,deleteComment,setCommentsOff};
+ ASC,GAME_NAMES,points,chessPoints,loadGames,loadProfiles,saveProfile,saveLbLook,members,searchMembers,catStats,cleanCovers,saveCovers,isStaff,COVER_OK,NO_POINTS,HIDDEN_GAMES,loadExtra,toggleLike,statsFor,saveMeta,styled,siteRoles,canModerate,loadComments,addComment,deleteComment,setCommentsOff};
 })();

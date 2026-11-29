@@ -27,7 +27,7 @@ async function loadUser(did,all,games,profiles,X){
  const mine=all.filter(r=>String(r.discord_id)===did);
  const st=S.statsFor(did,games,mine,profiles,X,NO_STATS),pf=profiles.get(did)||{},unl=D.unlocked(st);
  const meta=pf.meta&&typeof pf.meta==='object'?pf.meta:{},likers=X.likes.get(did)||new Set(),vw=VIEWER;
- const base=applyCovers({did,stats:st,rec:st.rec,streak:st.streak,unlocked:unl,bio:String(pf.bio||'').slice(0,160),theme:cleanTheme(pf.theme),equipped:sanitizeEq(pf.equipped,unl),covers:S.cleanCovers(pf.covers),badgePts:D.badgePoints(unl),likes:likers.size,liked:!!vw&&(likers.has(vw)||(A.user&&likers.has(A.user.id))),likesOk:X.ok.likes,likers:[...likers].map(String),firstAt:st.firstAt,goal:cleanGoal(meta.goal),commentsOff:!!pf.comments_off,siteRole:ROLES[did]||null},mine);
+ const base=applyCovers({did,stats:st,rec:st.rec,streak:st.streak,unlocked:unl,bio:String(pf.bio||'').slice(0,160),theme:cleanTheme(pf.theme),equipped:sanitizeEq(pf.equipped,unl),lbLook:cleanLbLook(pf.lb_look,unl),covers:S.cleanCovers(pf.covers),badgePts:D.badgePoints(unl),likes:likers.size,liked:!!vw&&(likers.has(vw)||(A.user&&likers.has(A.user.id))),likesOk:X.ok.likes,likers:[...likers].map(String),firstAt:st.firstAt,goal:cleanGoal(meta.goal),commentsOff:!!pf.comments_off,siteRole:ROLES[did]||null},mine);
  if(A.DEMO){const L=base.ratings,me=did===S.DEMO_ME;
   return{...base,nick:L[0]?.username||st.name||'Membro demo',username:me?'demo_staskys':'',avatar:L[0]?.avatar_url||st.avatar||'',joined:me?'2024-03-12':'',inServer:true,demo:true,isMe:me,role:me?'Supervisor':did==='demo-aki'?'Helper':''}}
  const mem=await A.loadMembers(),m=mem[did]||{};
@@ -205,6 +205,55 @@ function bindDrag(u,kind,done){const ol=q('#t10list');if(!ol||!ol.classList.cont
    const err=await S.saveTop10(kind,ids);msg.textContent=err?(/set_top10|function|schema/.test(err.message||'')?'La Top 10 si attiva appena il database è aggiornato.':'Non sono riuscito a salvare. Riprova.'):'Top 10 salvata ✓';if(!err){await done();const m=q('#t10msg');m&&(m.textContent='Top 10 salvata ✓')}};
   addEventListener('pointermove',move,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up)}}
 
+/* ---------- FIX-04: "Come ti vedono in classifica" ---------- */
+const LB=window.STASKYS_LB;
+function cleanLbLook(v,unl){v=v&&typeof v==='object'?v:{};if(v.mode!=='custom')return{mode:'main'};
+ const ok=(id,t)=>id&&unl.includes(id)&&D.byId[id]&&D.byId[id].tipo===t;
+ return{mode:'custom',banner:v.banner==='discord'||D.BANNER[v.banner]?v.banner:'none',frame:ok(v.frame,'frame')?v.frame:'',effect:ok(v.effect,'effect')?v.effect:'',
+  badges:[...new Set(Array.isArray(v.badges)?v.badges:[])].filter(id=>ok(id,'badge')).slice(0,D.MAX_BADGE),accent:/^#[0-9a-f]{6}$/i.test(v.accent||'')?v.accent:''}}
+/* il punto di partenza di "personalizzato": quello che ha il passaporto adesso */
+function lbFromMain(u){return{mode:'custom',banner:banOf(u),frame:u.equipped.frame||'',effect:u.equipped.effect||'',badges:[...(u.equipped.badges||[])],accent:u.theme.accent||''}}
+function lbSummary(u){return u.lbLook&&u.lbLook.mode==='custom'?'Look personalizzato solo per le classifiche':'Uso quelli del passaporto principale'}
+function openLbLook(u,onDone){
+ let look=JSON.parse(JSON.stringify(u.lbLook||{mode:'main'})),dirty=false;
+ const {box,close}=sheetOpen('lbsheet','cz-drawer lbsheet','',()=>{onDone&&onDone()});
+ const own=t=>D.sortR(D.DECO.filter(d=>d.tipo===t&&u.unlocked.includes(d.id)));
+ const pick=(k,d,on)=>`<button class="czo lbp${on?' on':''}" data-k="${k}" data-v="${E(d.id)}" aria-pressed="${!!on}"><span class="dprev">${decoPreview(d,u)}</span><span>${E(d.nome)}</span></button>`;
+ const none=(k,on,txt)=>`<button class="czo lbp none${on?' on':''}" data-k="${k}" data-v="" aria-pressed="${!!on}"><i></i><span>${txt||'Nessuna'}</span></button>`;
+ const draw=()=>{const cu=look.mode==='custom',L=cu?look:null,fr=own('frame'),fx=own('effect'),bd=own('badge');
+  const rowName=E(u.nick||u.name||'Tu');
+  box.innerHTML=`<button class="cx" aria-label="Chiudi">×</button><p class="label">Il tuo passaporto</p><h3 class="cz-h">Come ti vedono in classifica</h3>
+  <p class="muted small">È l'aspetto della tua riga nelle classifiche (minigiochi, punti, badge, scacchi). Cliccando sul tuo nome, chiunque apre comunque il tuo passaporto vero.</p>
+  <div class="lbprev"><p class="label">Come si vede la tua riga</p><ul class="lb" id="lbprev"><li data-did="${E(u.did)}"><img ${A.avAttr(u.did,u.avatar)} alt=""><span class="n">${rowName}</span><span class="s">1.234</span></li></ul></div>
+  <div class="lbopts" role="radiogroup" aria-label="Look in classifica">
+   <button class="lbopt${cu?'':' on'}" role="radio" aria-checked="${!cu}" data-m="main"><i></i><span><b>Usa quelli del passaporto principale</b><small>Stesso banner, icone, cornice ed effetto che hai nel passaporto. Se li cambi lì, cambiano anche qui.</small></span></button>
+   <button class="lbopt${cu?' on':''}" role="radio" aria-checked="${cu}" data-m="custom"><i></i><span><b>Scelgo io (solo per la classifica)</b><small>Banner, cornice, effetto e badge diversi dal passaporto, tra quelli che hai sbloccato.</small></span></button></div>
+  ${cu?`<div class="cz">
+   <p class="label">Banner della riga</p><div class="czgrid">
+    ${u.banner?`<button class="czo lbp ban-discord${L.banner==='discord'?' on':''}" data-k="banner" data-v="discord"><i class="ban-discord" style="background-image:url('${E(u.banner)}')"></i><span>Discord</span></button>`:''}
+    ${Object.entries(D.BANNER).map(([k,v])=>`<button class="czo lbp ban-${k}${L.banner===k?' on':''}" data-k="banner" data-v="${k}"><i${k!=='none'?` class="ban-${k}"`:''}></i><span>${E(v)}</span></button>`).join('')}</div>
+   <p class="label">Cornice avatar</p><div class="czgrid">${none('frame',!L.frame)}${fr.map(d=>pick('frame',d,L.frame===d.id)).join('')}</div>
+   ${fr.length?'':'<p class="lbnote">Non hai ancora sbloccato cornici.</p>'}
+   <p class="label">Effetto nome</p><div class="czgrid">${none('effect',!L.effect)}${fx.map(d=>pick('effect',d,L.effect===d.id)).join('')}</div>
+   ${fx.length?'':'<p class="lbnote">Non hai ancora sbloccato effetti.</p>'}
+   <p class="label">Badge accanto al nome <span class="muted">${L.badges.length}/${D.MAX_BADGE}</span></p><div class="czgrid">${bd.map(d=>pick('badge',d,L.badges.includes(d.id))).join('')||'<p class="lbnote">Non hai ancora sbloccato badge.</p>'}</div>
+   <p class="label">Colore (per l'effetto luminoso)</p><div class="czpal">${D.PALETTE.map(c=>`<button class="czc lbc${L.accent===c?' on':''}" data-c="${c}" style="--sw:${c}" aria-label="${c}"></button>`).join('')}<button class="czauto lbc${L.accent?'':' on'}" data-c="">Come il passaporto</button></div>
+   <p class="lbnote">Qui compare solo quello che hai sbloccato: il resto resta nelle decorazioni del passaporto.</p></div>`:''}
+  <div class="cs-act cz-act"><button class="btn" id="lbsave">Salva</button><button class="btn ghost" id="lbcancel">Annulla</button></div><p class="muted small" id="lbmsg"></p>`;
+  q('.cx',box).onclick=close;q('#lbcancel',box).onclick=close;
+  qa('.lbopt',box).forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m==='main')look={mode:'main'};else if(look.mode!=='custom')look=cleanLbLook(lbFromMain(u),u.unlocked);dirty=true;draw()});
+  qa('.lbp',box).forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;dirty=true;
+   if(k==='badge'){const i=look.badges.indexOf(v);if(i>=0)look.badges.splice(i,1);else if(look.badges.length<D.MAX_BADGE)look.badges.push(v)}else look[k]=v;draw()});
+  qa('.lbc',box).forEach(b=>b.onclick=()=>{look.accent=b.dataset.c;dirty=true;draw()});
+  /* anteprima: stessa funzione che disegna le righe vere */
+  if(LB){const pf=new Map([[u.did,{theme:u.theme,equipped:u.equipped,lb_look:look}]]);
+   LB.decorate(q('#lbprev',box),{profiles:pf,link:false,owned:()=>u.unlocked,bannerOf:()=>u.banner||''}).catch(()=>{})}
+  q('#lbsave',box).onclick=async()=>{const m=q('#lbmsg',box);m.textContent='Salvataggio…';
+   const out=look.mode==='custom'?cleanLbLook(look,u.unlocked):{mode:'main'};const err=await S.saveLbLook(out);
+   if(err){m.textContent=/lb_look|site_profiles|schema|column|relation/.test(err.message||'')?'Il look in classifica si salva appena il database è aggiornato.':(err.message&&/non hai|sbloccat/i.test(err.message)?err.message:'Non sono riuscito a salvare. Riprova.');return}
+   u.lbLook=out;dirty=false;m.textContent='Salvato ✓';setTimeout(close,500)}};
+ draw()}
+
 /* ---------- personalizza il passaporto ---------- */
 function openCustomize(u,rerender,openCovers){
  const orig={theme:JSON.parse(JSON.stringify(u.theme)),bio:u.bio};let t=JSON.parse(JSON.stringify(u.theme)),bio=u.bio,saved=false;
@@ -222,6 +271,7 @@ function openCustomize(u,rerender,openCovers){
    <p class="label">Forma avatar</p><div class="czrow">${sw('shape',D.CORNICI,t.frame)}</div>
    <p class="label">Font del nome</p><div class="czrow fonts">${Object.entries(D.FONT).map(([k,v])=>`<button class="czo font-${k}${t.font===k?' on':''}" data-g="font" data-v="${k}"><b style="font-family:'${v[1]}',Inter,sans-serif">Aa</b><span>${E(v[0])}</span></button>`).join('')}</div>
    <p class="label">Decorazioni</p><button class="czbtn" id="cztest"><span>🧪</span><span><b>Modalità test</b><small>Prova cornici, effetti, sfondi e badge (anche bloccati) e salva il look come obiettivo</small></span><i>→</i></button>
+   <p class="label">Come ti vedono in classifica</p><button class="czbtn" id="czlb"><span>🏆</span><span><b>Il tuo look nelle classifiche</b><small id="czlbs">${lbSummary(u)}</small></span><i>→</i></button>
    <p class="label">Copertine</p><button class="czcov" id="czcov"><span class="czcov-st">${(()=>{const L=u.ratings.filter(r=>r.cover).slice(0,3);return L.map(r=>`<img src="${E(r.cover)}" alt="" loading="lazy">`).join('')})()}</span><span><b>Cambia le copertine dei tuoi titoli</b><small>Scegli tra quelle ufficiali o caricane una dal PC: la vedranno tutti sul tuo profilo${Object.keys(u.covers||{}).length?` · ${Object.keys(u.covers).length} cambiate`:''}</small></span><i>→</i></button>
    <p class="label">Sezioni</p><label class="cztog"><input type="checkbox" id="czstars" ${t.stars?'checked':''}> Mostra “Le mie stelle” nel passaporto</label>
    <ol class="czord">${t.order.map((k,i)=>`<li><span>${E(D.SEZIONI[k])}</span><button data-ou="${i}" ${i?'':'disabled'} aria-label="Su">↑</button><button data-od="${i}" ${i<t.order.length-1?'':'disabled'} aria-label="Giù">↓</button></li>`).join('')}</ol>
@@ -235,6 +285,7 @@ function openCustomize(u,rerender,openCovers){
   qa('.czo',box).forEach(b=>b.onclick=()=>{const g=b.dataset.g,v=b.dataset.v;if(g==='bg')t.bg=v;if(g==='ban'){t.banner=v;t.bp=1}if(g==='shape')t.frame=v;if(g==='font')t.font=v;live();draw()});
   q('#czstars',box).onchange=e=>{t.stars=e.target.checked;live()};
   const cc=q('#czcov',box);cc&&(cc.onclick=()=>openCovers&&openCovers());
+  const cl=q('#czlb',box);cl&&(cl.onclick=()=>{close();setTimeout(()=>openLbLook(u),220)});
   const ct=q('#cztest',box);ct&&(ct.onclick=()=>{close();setTimeout(()=>openDecos(u,rerender,{test:true}),220)});
   qa('[data-ou]',box).forEach(b=>b.onclick=()=>{const i=+b.dataset.ou;[t.order[i-1],t.order[i]]=[t.order[i],t.order[i-1]];live();draw()});
   qa('[data-od]',box).forEach(b=>b.onclick=()=>{const i=+b.dataset.od;[t.order[i+1],t.order[i]]=[t.order[i],t.order[i+1]];live();draw()});

@@ -1,6 +1,6 @@
 /* Staskys — Classifica: titoli per media voti PONDERATA (media_avg, vedi social.js weigh) per categoria + classifica PUNTI dei minigiochi */
 (function(){
-const A=window.STASKYS,S=window.STASKYS_SOCIAL,D=window.STASKYS_DECO,E=A.E,q=(s,r=document)=>r.querySelector(s),qa=(s,r=document)=>[...r.querySelectorAll(s)];
+const A=window.STASKYS,S=window.STASKYS_SOCIAL,D=window.STASKYS_DECO,LB=window.STASKYS_LB,E=A.E,q=(s,r=document)=>r.querySelector(s),qa=(s,r=document)=>[...r.querySelectorAll(s)];
 const P=new URLSearchParams(location.search);let kind=P.get('tab')==='punti'?'punti':P.get('tab')==='badge'?'badge':A.KINDS[P.get('tipo')]?P.get('tipo'):'anime',seq=0;
 const fmt=n=>Number(n).toLocaleString('it-IT');
 const prof=did=>`profilo.html?${A.DEMO?'demo=1&':''}u=${encodeURIComponent(did)}`;
@@ -27,8 +27,11 @@ async function titles(box,my){
 const NO_ST={rec:[],points:0,firsts:0,podiums:0,streak:0,bestStreak:0,best:{},pos:null};
 /* update 4: stesse statistiche del profilo (like, primo accesso, streak migliore, notte…) */
 const unlOf=(u,M,c)=>D.unlocked(S.statsFor(u.did,c.g,M.get(u.did)||[],c.profiles,c.X,u));
-function badges(u,profiles,M,c){const pf=profiles.get(u.did)||{},unl=unlOf(u,M,c),eq=(pf.equipped&&Array.isArray(pf.equipped.badges)?pf.equipped.badges:[]).filter(id=>unl.includes(id)&&D.byId[id]&&D.byId[id].tipo==='badge').slice(0,D.MAX_BADGE);
+function badges(u,profiles,M,c){const pf=profiles.get(u.did)||{},unl=unlOf(u,M,c),L=LB?LB.resolve(pf,'',unl):null,eq=(L?L.badges:[]).filter(id=>D.byId[id]&&D.byId[id].tipo==='badge').slice(0,D.MAX_BADGE);
  return eq.map(id=>{const d=D.byId[id];return`<span class="dbadge sm ${D.badgeCls(d)}" title="${E(d.nome)}">${d.icona}</span>`}).join('')}
+/* FIX-04: look scelto in "Come ti vedono in classifica" sulle righe (banner, cornice, effetto nome, badge); si controlla che siano sbloccati davvero */
+function lookRows(box,list,profiles,M,c,own){if(!LB)return;const by=new Map(list.map(u=>[u.did,u]));
+ LB.decorate(box,{profiles,link:false,owned:did=>{const u=by.get(did);return u?(own?own(u):unlOf(u,M,c)):[]},sel:{av:'img.rk-av',name:'.rk-t b'}}).catch(()=>{})}
 async function points(box,my){
  await A.ready;const [g,profiles,all,X]=await Promise.all([S.loadGames(),S.loadProfiles(),S.loadAll(),S.loadExtra()]);if(my!==seq)return;const M=S.byUser(all),C={g,profiles,X};
  const me=A.DEMO?S.DEMO_ME:(A.user?A.profile(A.user).discord:''),L=g.ranked.filter(u=>u.points>0),mine=L.find(u=>u.did===me);
@@ -38,24 +41,26 @@ async function points(box,my){
  box.innerHTML=`${mine?`<a class="mypos" href="${prof(me)}"><span class="mypos-n">#${mine.pos}</span><img ${A.avAttr(mine.did,mine.avatar)} alt=""><span class="rk-t"><b>La tua posizione</b><small>${mine.pos===1?'Sei in testa! 👑':`${fmt(L[mine.pos-2].points-mine.points)} punti per superare ${E(A.nameOf(L[mine.pos-2].did,L[mine.pos-2].name)||'Membro')}`}</small></span><span class="rk-a">${fmt(mine.points)}<small> pt</small></span></a>`
   :me?'':`<p class="muted small" style="text-align:center">Accedi e gioca per vedere la tua posizione.</p>`}
  <div class="podium ppod">${podium.map(u=>`<a class="pod p${u.pos}" href="${prof(u.did)}"><span class="pav"><img ${A.avAttr(u.did,u.avatar)} alt="" loading="lazy"><b class="pod-n">${u.pos}</b><i class="pod-glint"></i>${DECOR[u.pos]?DECOR[u.pos]():''}</span><b class="pod-t">${name(u)}</b><span class="pbad">${badges(u,profiles,M,C)}</span><span class="pod-a">${fmt(u.points)}<small> pt</small></span><small class="muted">${u.firsts} ${u.firsts===1?'primo posto':'primi posti'} · 🔥 ${u.streak}</small></a>`).join('')}</div>
- ${L.length>3?`<ol class="rk-list" start="4">${L.slice(3,100).map(u=>`<li><a class="rk-row${u.did===me?' me':''}" href="${prof(u.did)}"><span class="rk-n">${u.pos}</span><img class="rk-av" ${A.avAttr(u.did,u.avatar)} alt="" loading="lazy"><span class="rk-t"><b>${name(u)} ${badges(u,profiles,M,C)}</b><small>${u.rec.length} minigiochi · ${u.podiums} podi · 🔥 ${u.streak}</small></span><span class="rk-a">${fmt(u.points)}<small> pt</small></span></a></li>`).join('')}</ol>`:''}
+ ${L.length>3?`<ol class="rk-list" start="4">${L.slice(3,100).map(u=>`<li><a data-did="${E(u.did)}" class="rk-row${u.did===me?' me':''}" href="${prof(u.did)}"><span class="rk-n">${u.pos}</span><img class="rk-av" ${A.avAttr(u.did,u.avatar)} alt="" loading="lazy"><span class="rk-t"><b>${name(u)}</b><small>${u.rec.length} minigiochi · ${u.podiums} podi · 🔥 ${u.streak}</small></span><span class="rk-a">${fmt(u.points)}<small> pt</small></span></a></li>`).join('')}</ol>`:''}
  <p class="muted tiny" style="text-align:center;margin-top:1.4rem">Punti: 10 per ogni minigioco giocato, +50 / +30 / +20 per 1°, 2° e 3° posto, +5 se sei in top 10, +5 per ogni giorno di streak. Gli scacchi contano come due minigiochi (classifica Elo dal vivo e per corrispondenza, dopo le 5 partite di piazzamento). Wordle e Higher or Lower non danno punti.</p>
- ${g.king&&L[0]&&L[0].did===g.king.did?(h=>`<p class="muted tiny" style="text-align:center">👑 ${name(L[0])} ${L[0].did===me?'sei':'è'} 1° da ${h<1?'meno di un\'ora':h+(h===1?' ora':' ore')} di fila · a 30 ore si sblocca <b>Re di Staskys</b> (mitico)</p>`)(Math.floor((Date.now()-new Date(g.king.since))/36e5)):''}`}
+ ${g.king&&L[0]&&L[0].did===g.king.did?(h=>`<p class="muted tiny" style="text-align:center">👑 ${name(L[0])} ${L[0].did===me?'sei':'è'} 1° da ${h<1?'meno di un\'ora':h+(h===1?' ora':' ore')} di fila · a 30 ore si sblocca <b>Re di Staskys</b> (mitico)</p>`)(Math.floor((Date.now()-new Date(g.king.since))/36e5)):''}`;
+ lookRows(box,L,profiles,M,C)}
 
 /* ---------- badge (update 3, badge-config.js) ---------- */
 async function badgeTab(box,my){
  await A.ready;const [g,profiles,all,X]=await Promise.all([S.loadGames(),S.loadProfiles(),S.loadAll(),S.loadExtra()]);if(my!==seq)return;const M=S.byUser(all),C={g,profiles,X};
  const me=A.DEMO?S.DEMO_ME:(A.user?A.profile(A.user).discord:''),B=D.sortR(D.DECO.filter(d=>d.tipo==='badge')),ids=new Set([...g.users.keys(),...M.keys()]);
- const L=[...ids].map(did=>{const st=g.users.get(did)||{...NO_ST,did,name:''},unl=D.sortR(unlOf({...st,did},M,C).filter(id=>D.byId[id].tipo==='badge').map(id=>D.byId[id])).reverse().map(d=>d.id);
-  const rows=M.get(did)||[];return{did,name:A.nameOf(did,st.name||(rows[0]&&rows[0].username)||''),avatar:A.avList(did,st.avatar,rows[0]&&rows[0].avatar_url)[0],unl,pts:D.badgePoints(unl)}})
+ const L=[...ids].map(did=>{const st=g.users.get(did)||{...NO_ST,did,name:''},full=unlOf({...st,did},M,C),unl=D.sortR(full.filter(id=>D.byId[id].tipo==='badge').map(id=>D.byId[id])).reverse().map(d=>d.id);
+  const rows=M.get(did)||[];return{did,full,name:A.nameOf(did,st.name||(rows[0]&&rows[0].username)||''),avatar:A.avList(did,st.avatar,rows[0]&&rows[0].avatar_url)[0],unl,pts:D.badgePoints(unl)}})
   .filter(u=>u.unl.length).sort((a,b)=>b.pts-a.pts||b.unl.length-a.unl.length);L.forEach((u,i)=>u.pos=i+1);
  const own=id=>L.filter(u=>u.unl.includes(id)).length,ico=id=>{const d=D.byId[id];return`<span class="dbadge sm ${D.badgeCls(d)}" title="${E(d.nome)}">${d.icona}</span>`},mine=L.find(u=>u.did===me);
  const name=u=>u.did===me?'Tu':E(u.name||'Membro');
  box.innerHTML=`${D.PROVV_B?'':''}${mine?`<a class="mypos" href="${prof(me)}"><span class="mypos-n">#${mine.pos}</span><img ${A.avAttr(mine.did,mine.avatar)} alt=""><span class="rk-t"><b>I tuoi badge</b><small>${mine.unl.length} su ${B.length} sbloccati</small></span><span class="rk-a">${fmt(mine.pts)}<small> pt badge</small></span></a>`:''}
- ${L.length?`<ol class="rk-list bk-list">${L.slice(0,100).map(u=>`<li><a class="rk-row${u.did===me?' me':''}" href="${prof(u.did)}"><span class="rk-n">${u.pos===1?CROWN.replace('pcrown','pcrown mini'):u.pos}</span><img class="rk-av" ${A.avAttr(u.did,u.avatar)} alt="" loading="lazy"><span class="rk-t"><b>${name(u)}</b><small class="bk-icons">${u.unl.map(ico).join('')}</small></span><span class="rk-a">${fmt(u.pts)}<small> pt</small></span></a></li>`).join('')}</ol>`
+ ${L.length?`<ol class="rk-list bk-list">${L.slice(0,100).map(u=>`<li><a data-did="${E(u.did)}" class="rk-row${u.did===me?' me':''}" href="${prof(u.did)}"><span class="rk-n">${u.pos===1?CROWN.replace('pcrown','pcrown mini'):u.pos}</span><img class="rk-av" ${A.avAttr(u.did,u.avatar)} alt="" loading="lazy"><span class="rk-t"><b>${name(u)}</b><small class="bk-icons">${u.unl.map(ico).join('')}</small></span><span class="rk-a">${fmt(u.pts)}<small> pt</small></span></a></li>`).join('')}</ol>`
  :`<div class="cempty"><p><b>Ancora nessun badge sbloccato.</b><br><span class="muted">Gioca ai <a href="giochi.html">minigiochi</a> e vota nel <a href="catalogo.html">catalogo</a> per sbloccarli.</span></p></div>`}
  <h2 class="bk-h">Tutti i badge</h2><p class="muted small" style="text-align:center">Dal più comune al più raro: Comune · Rara · Epica · Leggendaria · <b style="color:var(--r-mit)">Mitico</b></p>
- <div class="bk-grid">${B.map(d=>`<div class="bk-card r-${d.rarita}${mine&&mine.unl.includes(d.id)?' got':''}"><span class="dbadge big ${D.badgeCls(d)}">${d.icona}</span><b>${E(d.nome)}</b><small class="drar">${E(D.RARITA[d.rarita])} · ${d.punti||0} pt</small><small>${E(D.reqText(d.req,d))}</small><small class="muted">${own(d.id)} ${own(d.id)===1?'membro':'membri'}</small></div>`).join('')}</div>`}
+ <div class="bk-grid">${B.map(d=>`<div class="bk-card r-${d.rarita}${mine&&mine.unl.includes(d.id)?' got':''}"><span class="dbadge big ${D.badgeCls(d)}">${d.icona}</span><b>${E(d.nome)}</b><small class="drar">${E(D.RARITA[d.rarita])} · ${d.punti||0} pt</small><small>${E(D.reqText(d.req,d))}</small><small class="muted">${own(d.id)} ${own(d.id)===1?'membro':'membri'}</small></div>`).join('')}</div>`;
+ lookRows(box,L,profiles,M,C,u=>u.full)}
 
 async function render(){const my=++seq,box=q('#rank');box.innerHTML=skel();
  const pt=kind==='punti',bd=kind==='badge',other=pt||bd;q('#lead').innerHTML=pt?LEAD.punti:bd?LEAD.badge:LEAD.titoli;q('#rtitle').textContent=pt?'I campioni.':bd?'I collezionisti.':'I più amati.';q('#tocat').hidden=other;q('#wnote').hidden=other;q('#togames').hidden=!other;

@@ -116,14 +116,15 @@ async function loadMine(quiet){const b=q('#cmine');if(!b||!me)return;
  qa('[data-can]',b).forEach(x=>x.onclick=async()=>{try{await rpc('chess_cancel',{p_id:x.dataset.can})}catch(e){toast(errMsg(e),true)}loadMine()});
  qa('[data-open]',b).forEach(x=>x.onclick=e=>{e.preventDefault();openGame(x.dataset.open)})}
 async function renderRank(mode){const b=q('#crank');if(!b)return;const R=await loadRatings(true);const L=R[mode],placed=L.filter(r=>r.games>=5),cal=L.filter(r=>r.games<5);
- const row=r=>`<li class="rk-row${r.discord_id===myDid?' me':''}"><span class="rk-n">${r.pos===1?kingIco():r.pos||'–'}</span>${av(r.discord_id)}<span class="rk-t"><b>${E(nameOf(r.discord_id))}${r.streak>=2?` <span class="cstreak" title="${r.streak} vittorie di fila">🔥 ${r.streak}</span>`:''}</b><small>${r.wins} V · ${r.losses} S · ${r.draws} P${r.games<5?` · calibrazione ${r.games}/5`:''}</small></span><span class="rk-a">${r.games<5?'<small class="muted">?</small>':fmtN(r.elo)}<small> ELO</small></span></li>`;
+ const row=r=>`<li data-did="${E(r.discord_id)}" class="rk-row${r.discord_id===myDid?' me':''}"><span class="rk-n">${r.pos===1?kingIco():r.pos||'–'}</span>${av(r.discord_id)}<span class="rk-t"><b>${E(nameOf(r.discord_id))}${r.streak>=2?` <span class="cstreak" title="${r.streak} vittorie di fila">🔥 ${r.streak}</span>`:''}</b><small>${r.wins} V · ${r.losses} S · ${r.draws} P${r.games<5?` · calibrazione ${r.games}/5`:''}</small></span><span class="rk-a">${r.games<5?'<small class="muted">?</small>':fmtN(r.elo)}<small> ELO</small></span></li>`;
  b.innerHTML=`<div class="chead"><h3>Classifica ELO</h3><div class="cseg sm" id="crm"><button data-v="live" class="${mode==='live'?'on':''}">Dal vivo</button><button data-v="corr" class="${mode==='corr'?'on':''}">Per corrispondenza</button></div></div>
   ${placed.length?`<ol class="rk-list crk">${placed.slice(0,50).map(row).join('')}</ol>`:'<p class="muted small">Ancora nessuno in classifica: servono 5 partite ranked per avere un ELO.</p>'}
   ${cal.length?`<p class="clab">In calibrazione</p><ol class="rk-list crk cal">${cal.map(row).join('')}</ol>`:''}
   <p class="muted tiny">Si parte da 1200. Le prime 5 partite ranked servono a trovare il tuo ELO (si sale e si scende di più). Poi conta chi batti: battere uno più forte vale di più.
   Vincere di fila contro la stessa persona vale sempre meno (metà, un quarto, quasi niente) e la streak 🔥 con lei si allunga solo dopo 3 ore. Il 1° di ogni classifica ha il re con i colori di Staskys.
   In classifica generale ogni classifica scacchi conta come un minigioco: 10 punti se sei calibrato, +50/+30/+20 per il podio, +5 in top 10.</p>`;
- qa('#crm button',b).forEach(x=>x.onclick=()=>renderRank(x.dataset.v))}
+ qa('#crm button',b).forEach(x=>x.onclick=()=>renderRank(x.dataset.v));
+ if(window.STASKYS_LB)window.STASKYS_LB.decorate(b,{sb:A.sb,sel:{av:'img.cav',name:'.rk-t b'}}).then(()=>window.STASKYS_LB.relabel(b),()=>{})}
 async function renderArchive(mine){const b=q('#carch');if(!b)return;
  let qy=A.sb.from('chess_games').select('id,mode,ranked,white_did,black_did,result,reason,ended_at,moves,elo').eq('status','over').order('ended_at',{ascending:false}).limit(30);
  if(mine&&me)qy=qy.or(`white.eq.${me.id},black.eq.${me.id}`);const {data}=await qy;
