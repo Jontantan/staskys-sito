@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T07:54:49.186847+00:00",
+ "updated": "2026-11-29T16:36:07.695906+00:00",
  "staff": [
   {
    "role": "Founder",
@@ -38,13 +38,13 @@
   },
   {
    "role": "Supervisor",
-   "name": "lentin",
-   "avatar": "https://cdn.discordapp.com/guilds/1244253666295283713/users/760448374196404236/avatars/0b7e3ac4249f48d0997994132c8229fd.png?size=256"
+   "name": "lumel",
+   "avatar": "https://cdn.discordapp.com/avatars/737016085076770932/9a742b87aa6de06cbbc658c4abdfa974.png?size=256"
   },
   {
    "role": "Supervisor",
-   "name": "lumel",
-   "avatar": "https://cdn.discordapp.com/avatars/737016085076770932/9a742b87aa6de06cbbc658c4abdfa974.png?size=256"
+   "name": "luky",
+   "avatar": "https://cdn.discordapp.com/guilds/1244253666295283713/users/605799325716578317/avatars/eebaa62c43bd0858b6f054f983ba680f.png?size=256"
   }
  ]
 }

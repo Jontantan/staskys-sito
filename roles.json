@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T07:54:49.186847+00:00",
+ "updated": "2026-11-29T16:36:07.695906+00:00",
  "groups": {
   "staff": [
    {
@@ -23,7 +23,7 @@
    {
     "name": "Trusted",
     "color": null,
-    "members": null,
+    "members": 1,
     "how": "Candidature staff o promozione interna."
    },
    {
@@ -35,7 +35,7 @@
    {
     "name": "Supervisor",
     "color": null,
-    "members": 3,
+    "members": 2,
     "how": "Candidature staff o promozione interna."
    },
    {
@@ -47,7 +47,7 @@
    {
     "name": "Helper",
     "color": null,
-    "members": 5,
+    "members": 2,
     "how": "Candidature staff o promozione interna."
    },
    {
@@ -77,7 +77,7 @@
    {
     "name": "Events Manager",
     "color": null,
-    "members": 5,
+    "members": 6,
     "how": "Candidature staff o promozione interna."
    },
    {
@@ -110,7 +110,7 @@
    {
     "name": "Member",
     "color": null,
-    "members": 1950,
+    "members": 1951,
     "how": "Si ottiene completando la verifica."
    }
   ],
@@ -250,7 +250,7 @@
    {
     "name": "Beige",
     "color": "#e8c999",
-    "members": 15,
+    "members": 16,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -326,7 +326,7 @@
    {
     "name": "Annunci",
     "color": null,
-    "members": 415,
+    "members": 416,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -433,27 +433,27 @@
   {
    "level": 5,
    "name": "Livello 5",
-   "members": 526
+   "members": 527
   },
   {
    "level": 10,
    "name": "Livello 10",
-   "members": 273
+   "members": 274
   },
   {
    "level": 15,
    "name": "Livello 15",
-   "members": 188
+   "members": 189
   },
   {
    "level": 20,
    "name": "Livello 20",
-   "members": 147
+   "members": 148
   },
   {
    "level": 30,
    "name": "Livello 30",
-   "members": 89
+   "members": 90
   },
   {
    "level": 40,
