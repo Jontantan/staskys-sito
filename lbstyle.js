@@ -44,6 +44,43 @@ async function bannerFn(opt){
  }catch(e){}
  return()=>''}
 
+
+/* ---- cosa ha davvero sbloccato ognuno (stesso calcolo di classifica.js / passaporto) ---- */
+let socialP=null;
+function social(sb){
+ if(window.STASKYS_SOCIAL)return Promise.resolve(window.STASKYS_SOCIAL);
+ if(socialP)return socialP;
+ /* social.js vuole window.STASKYS (c'è solo nelle pagine con account.js): in giochi gli diamo, solo durante il caricamento, un finto minimo */
+ return socialP=new Promise(res=>{
+  const prev=window.STASKYS;
+  if(!prev)window.STASKYS={sb,DEMO:false,user:null,hasR:r=>r&&r.rating!=null&&r.rating!==''&&!isNaN(+r.rating),addAv(){},avList:()=>[],nameOf:(d,f)=>f||'',loadMembers:()=>Promise.resolve({}),profile:()=>({discord:''})};
+  const sc=document.createElement('script');sc.src='social.js?v=10';
+  const done=()=>{if(!prev)delete window.STASKYS;res(window.STASKYS_SOCIAL||null)};
+  sc.onload=sc.onerror=done;document.head.appendChild(sc)})}
+let statsP=null;const catP=new Map();
+const NO_ST={rec:[],points:0,firsts:0,podiums:0,streak:0,bestStreak:0,best:{},pos:null};
+const CATREQ=new Set(['voti','categoria','categorie','top10','bassi','dieci']);
+async function ownedAuto(opt,dids,pf){
+ try{
+  const sb=(opt&&opt.sb)||A.sb;if(!sb)return null;
+  const [S,D]=await Promise.all([social(sb),assets()]);
+  if(!S||!D||!D.unlocked)return null;
+  /* una sola volta, anche se più liste della pagina chiedono insieme */
+  const [g,X]=await(statsP||(statsP=Promise.all([S.loadGames(),S.loadExtra()]).catch(e=>{statsP=null;throw e})));
+  const out=new Map();
+  for(const did of dids){
+   const L=resolve(pf.get(did),'',null),ids=[L.frame,L.effect].filter(Boolean);
+   let rows=[];
+   if(ids.some(id=>{const d=D.byId[id];return d&&CATREQ.has((d.req||{}).tipo)})){ /* richiede i titoli votati: solo per questa persona */
+    if(!catP.has(did))catP.set(did,sb.from('media_ratings').select('*').eq('discord_id',did).limit(3000).then(r=>r.error?null:(r.data||[]),()=>null));
+    const rr=await catP.get(did);
+    if(!rr){catP.delete(did);continue} /* non sappiamo: lasciamo com'è */
+    rows=rr}
+   out.set(did,D.unlocked(S.statsFor(did,g,rows,pf,X,NO_ST)))}
+  /* chi non è nell'elenco (errore sopra) resta com'era: owned = null per lui */
+  return{get:d=>out.has(d)?out.get(d):null}
+ }catch(e){return null}}
+
 /* ---- il look di una persona ---- */
 const arr=v=>Array.isArray(v)?v:[];
 function themeBanner(t,disc){const b=t&&t.banner;if(!b||b==='auto'||b==='discord')return disc?'discord':'none';return BANNERS.includes(b)?b:'none'}
@@ -101,7 +138,12 @@ async function decorate(root,opt){
  let pf=null;try{pf=await profiles(opt)}catch(e){}
  if(!pf)return;
  const bn=await bannerFn(opt);
- const jobs=rows.map(r=>{const did=r.dataset.did,disc=bn(did)||'';return[r,resolve(pf.get(did),disc,opt.owned?opt.owned(did):null),disc]}).filter(x=>!empty(x[1]));
+ /* se la pagina non dice cosa ha sbloccato ognuno (opt.owned), lo calcoliamo noi, solo per chi ha una cornice o un effetto: una cornice "sbloccabile" persa (es. la Corona di chi non è più primo) non si vede più */
+ let ownedFn=opt.owned;
+ if(!ownedFn){
+  const need=[...new Set(rows.map(r=>r.dataset.did).filter(d=>{const L=resolve(pf.get(d),'',null);return L&&(L.frame||L.effect)}))];
+  if(need.length){const m=await ownedAuto(opt,need,pf);if(m)ownedFn=d=>m.get(d)}}
+ const jobs=rows.map(r=>{const did=r.dataset.did,disc=bn(did)||'';return[r,resolve(pf.get(did),disc,ownedFn?ownedFn(did):null),disc]}).filter(x=>!empty(x[1]));
  if(!jobs.length)return;
  const D=await assets();
  jobs.forEach(([r,L,disc])=>apply(r,L,D,disc,opt))}
