@@ -17,6 +17,8 @@ const PAGES=[['index','Home'],['giochi','Giochi'],['scacchi','Scacchi'],['catalo
 const MAIN_PAGES=7; /* le prime 7 nella barra, le altre in "Altro" */
 const PAGE=document.body.dataset.page||'index';
 document.documentElement.dataset.theme='dark'; /* nuovo stile: sempre scuro */
+/* patch login-diag: se la chiave del login sparisce da sola, rimetti la copia di sicurezza (la scrive server-profile.js) PRIMA di tutto */
+try{const K='sb-otxtpwojvuyxksrsfpdl-auth-token',L=localStorage;if(!L.getItem(K)&&L.staskys_auth_shadow){const sh=JSON.parse(L.staskys_auth_shadow);if(sh&&sh.s&&sh.s.refresh_token&&sh.s.refresh_token!==L.staskys_auth_dead&&Date.now()-sh.t<60*864e5){L.setItem(K,JSON.stringify(sh.s))}}}catch(e){}
 /* chi è collegato (letto dalla sessione Supabase salvata, senza caricare librerie) */
 const ME=(()=>{try{const t=JSON.parse(localStorage['sb-otxtpwojvuyxksrsfpdl-auth-token']||'null');const u=t&&(t.user||(t.currentSession&&t.currentSession.user));if(!u)return null;const m=u.user_metadata||{};let c=null;try{c=JSON.parse(localStorage.staskys_me_sp||'null');if(!c||c.did!==String(m.provider_id||m.sub||''))c=null}catch(e){}/* patch 2.3: prima il profilo del server Staskys */return{name:(c&&c.nick)||(m.custom_claims&&m.custom_claims.global_name)||m.full_name||m.name||'Tu',avatar:(c&&c.avatar)||m.avatar_url||m.picture||''}}catch(e){return null}})();
 
@@ -144,6 +146,22 @@ accordion();observe();magnetic();onScroll();
 
 /* patch 4.2: tolti il vecchio "esci e rientra" della patch 2.3.1 e il suo avviso */
 try{localStorage.removeItem('staskys_relogin')}catch(e){}
+
+/* patch login-diag: se il login è sparito senza premere "Esci", avvisa e dai il pulsante per rientrare (con il motivo, utile a capire) ; ?authlog mostra il diario */
+(function(){try{
+ const raw=localStorage.staskys_auth_lost;
+ if(ME){if(raw)localStorage.removeItem('staskys_auth_lost')}
+ else if(raw){const o=JSON.parse(raw);if(Date.now()-o.t<14*864e5){
+  const d=document.createElement('div');d.id='authlost';d.setAttribute('role','alert');
+  d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;max-width:min(94vw,520px);background:#1b1d22;color:#fff;border:1px solid #5865f2;border-radius:14px;padding:12px 16px;font:500 14px/1.4 system-ui,sans-serif;box-shadow:0 8px 30px #000a;display:flex;gap:12px;align-items:center';
+  d.innerHTML='<span>Il tuo accesso è scaduto da solo. <a href="/profilo" style="color:#9aa4ff;font-weight:700">Rientra con Discord</a><br><small style="opacity:.6">motivo: '+esc(o.why||'sconosciuto')+'</small></span><button type="button" aria-label="Chiudi" style="background:none;border:0;color:#fff;font-size:20px;cursor:pointer">×</button>';
+  d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}}
+ if(/[?&]authlog\b/.test(location.search)){
+  const l=JSON.parse(localStorage.staskys_auth_log||'[]'),pre=document.createElement('pre');
+  pre.style.cssText='position:fixed;inset:8px;z-index:100000;overflow:auto;background:#000d;color:#9f9;padding:12px;font:12px/1.4 monospace;white-space:pre-wrap';
+  pre.textContent='Diario login (ora di Roma)\n'+l.map(x=>new Date(x.t).toLocaleString('it-IT')+'  '+x.p+'  '+x.ev+'  '+x.i).join('\n')+'\n\n(tocca per chiudere)';
+  pre.onclick=()=>pre.remove();document.body.appendChild(pre)}
+}catch(e){}})();
 
 /* patch 5.1.3: pop-up "ti hanno sfidato a scacchi" su tutte le pagine (si carica dopo, non rallenta la pagina) */
 try{const s=document.createElement('script');s.src='scacchi-invito.js?v=3';s.defer=true;document.head.appendChild(s)}catch(e){}

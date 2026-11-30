@@ -103,25 +103,33 @@ function navLock(name,ms,fn){
    2) se il rinnovo viene rifiutato ma un'altra scheda ha già salvato una sessione più nuova, si usa quella;
    3) copia di sicurezza della sessione (SHADOW): se per un motivo imprevisto la chiave del login sparisce senza che tu abbia
       premuto "Esci", viene rimessa a posto; se il server ha rifiutato DAVVERO quel token (revocato) non si ripristina. */
-const SHADOW='staskys_auth_shadow',DEAD='staskys_auth_dead';
+const SHADOW='staskys_auth_shadow',DEAD='staskys_auth_dead',LOG='staskys_auth_log',PEND='staskys_auth_pending',LOST='staskys_auth_lost',EXPL='staskys_auth_explicit';
 const REFRESH_URL=/\/auth\/v1\/token\?(?:[^#]*&)?grant_type=refresh_token/;
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+/* patch login-diag: diario del login (ultimi 40 eventi, solo codici — mai token). Serve a capire PERCHÉ sparisce. */
+function alog(ev,info){try{let l=JSON.parse(lsGet(LOG)||'[]');if(!Array.isArray(l))l=[];l.push({t:Date.now(),p:location.pathname.split('/').pop()||'index',ev,i:String(info==null?'':info).slice(0,160)});lsSet(LOG,JSON.stringify(l.slice(-40)))}catch(e){}}
+let lastFail='';
 function storedSession(){try{const s=JSON.parse(lsGet(AUTH_KEY)||'null');return s&&s.refresh_token&&s.access_token?s:null}catch(e){return null}}
 function transient(st){return st===429||st===408||st>=500}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function newerStored(sent){const st=storedSession();return st&&st.refresh_token!==sent&&st.expires_at&&st.expires_at>Date.now()/1000+10?st:null}
+async function failCode(res){try{const j=await res.clone().json();return String(j.error_code||j.code||j.error_description||j.msg||j.error||'').slice(0,70)}catch(e){return''}}
 async function authFetch(input,init){
   const url=typeof input==='string'?input:(input&&input.url)||'';
   if(!REFRESH_URL.test(url))return fetch(input,init);
   let sent='';try{sent=JSON.parse(init&&init.body).refresh_token||''}catch(e){}
-  const res=await fetch(input,init); /* se manca la rete l'errore passa: la libreria lo tratta come passeggero e tiene il login */
+  if(sent)lsSet(PEND,JSON.stringify({rt:sent.slice(-8),t:Date.now()})); /* "rinnovo partito": se la risposta non viene salvata lo scopriamo al prossimo caricamento */
+  let res;
+  try{res=await fetch(input,init)}catch(e){alog('refresh_rete',e&&e.name);lsDel(PEND);throw e} /* se manca la rete l'errore passa: la libreria lo tratta come passeggero e tiene il login */
   if(res.ok)return res;
-  if(transient(res.status))return new Response(JSON.stringify({code:'unexpected_failure',message:'Errore temporaneo ('+res.status+'), riprovo'}),{status:503,headers:{'content-type':'application/json'}});
+  const code=await failCode(res);lastFail=res.status+' '+code;lsSet('staskys_auth_lastfail',lastFail);lsDel(PEND);
+  if(transient(res.status)){alog('refresh_passeggero',lastFail);return new Response(JSON.stringify({code:'unexpected_failure',message:'Errore temporaneo ('+res.status+'), riprovo'}),{status:503,headers:{'content-type':'application/json'}})}
   let n=newerStored(sent);
   if(!n&&sent){await sleep(1500);n=newerStored(sent)} /* un'altra scheda può essere a metà del salvataggio */
-  if(n)return new Response(JSON.stringify({...n,expires_in:Math.max(1,Math.floor(n.expires_at-Date.now()/1000))}),{status:200,headers:{'content-type':'application/json'}});
+  if(n){alog('refresh_rifiutato_ma_altra_scheda',lastFail);return new Response(JSON.stringify({...n,expires_in:Math.max(1,Math.floor(n.expires_at-Date.now()/1000))}),{status:200,headers:{'content-type':'application/json'}})}
+  alog('refresh_RIFIUTATO',lastFail);
   if(sent)lsSet(DEAD,sent); /* rifiuto vero del server: questo token non va più ripristinato */
   return res}
 function shadowSave(s){if(s&&s.refresh_token&&s.access_token)lsSet(SHADOW,JSON.stringify({s,t:Date.now()}))}
@@ -129,8 +137,16 @@ function shadowRestore(){try{
   if(lsGet(AUTH_KEY))return false;
   const sh=JSON.parse(lsGet(SHADOW)||'null');
   if(!sh||!sh.s||!sh.s.refresh_token||sh.s.refresh_token===lsGet(DEAD)||Date.now()-sh.t>60*864e5)return false;
-  lsSet(AUTH_KEY,JSON.stringify(sh.s));return true}catch(e){return false}}
+  lsSet(AUTH_KEY,JSON.stringify(sh.s));alog('ripristino_copia','chiave mancante');return true}catch(e){return false}}
 try{shadowRestore()}catch(e){}
+/* chi cancella la chiave del login? (solo in questa scheda: registra da quale file) + altre schede (evento storage) */
+try{
+ const rm=Storage.prototype.removeItem;
+ Storage.prototype.removeItem=function(k){try{if(this===window.localStorage&&k===AUTH_KEY&&localStorage.getItem(AUTH_KEY))alog('chiave_rimossa',String(new Error().stack||'').split('\n').slice(2,5).map(x=>x.replace(/https?:\/\/[^\s)]*\//g,'').trim()).join(' < '))}catch(e){}return rm.apply(this,arguments)};
+ addEventListener('storage',e=>{if(e.key===AUTH_KEY&&!e.newValue)alog('chiave_rimossa_da_altra_scheda','');if(e.key===null)alog('storage_svuotato','clear()')});
+}catch(e){}
+/* rinnovo partito ma mai salvato (scheda chiusa/telefono in sospensione a metà): è il caso che brucia il login */
+try{const pd=JSON.parse(lsGet(PEND)||'null'),st=storedSession();if(pd&&!pd.l&&Date.now()-pd.t>15000&&st&&st.refresh_token.slice(-8)===pd.rt){alog('RISPOSTA_PERSA','rinnovo del '+new Date(pd.t).toISOString()+' mai salvato');pd.l=1;lsSet(PEND,JSON.stringify(pd))}}catch(e){}
 function makeClient(url,key){
   if(window.__staskysSb)return window.__staskysSb;
   const auth={flowType:'pkce',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true,storage:window.localStorage,storageKey:AUTH_KEY};
@@ -138,8 +154,11 @@ function makeClient(url,key){
   const sb=window.__staskysSb=window.supabase.createClient(url,key,{auth,global:{fetch:authFetch}});
   try{
    const so=sb.auth.signOut.bind(sb.auth);
-   sb.auth.signOut=function(o){lsDel(SHADOW);lsDel(DEAD);return so(o)}; /* "Esci" volontario: niente ripristino */
-   sb.auth.onAuthStateChange((ev,s)=>{if(s&&(ev==='SIGNED_IN'||ev==='TOKEN_REFRESHED'||ev==='INITIAL_SESSION')){shadowSave(s);if(lsGet(DEAD)===s.refresh_token)lsDel(DEAD)}})
+   sb.auth.signOut=function(o){lsDel(SHADOW);lsDel(DEAD);lsDel(LOST);lsSet(EXPL,String(Date.now()));alog('esci_volontario','');return so(o)}; /* "Esci" volontario: niente ripristino */
+   sb.auth.onAuthStateChange((ev,s)=>{
+    if(s&&(ev==='SIGNED_IN'||ev==='TOKEN_REFRESHED'||ev==='INITIAL_SESSION')){shadowSave(s);lsDel(PEND);if(lsGet(DEAD)===s.refresh_token)lsDel(DEAD);if(ev!=='INITIAL_SESSION')lsDel(LOST)}
+    if(ev==='SIGNED_OUT'){const ex=+lsGet(EXPL)||0;if(Date.now()-ex>30000){alog('DISCONNESSO_NON_VOLUTO',lastFail||lsGet('staskys_auth_lastfail')||'');lsSet(LOST,JSON.stringify({t:Date.now(),why:lastFail||'sconosciuto'}))}}
+   })
   }catch(e){}
   return sb}
 
