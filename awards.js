@@ -7,7 +7,7 @@ const CATS=Object.keys(W.CATS);
 let cat=CATS.includes(P.get('cat'))?P.get('cat'):'game',set,votes,all=[],mine=[],fin={},res={},auto={},me='';
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const fmtDate=d=>d?new Date(d).toLocaleDateString('it-IT',{day:'numeric',month:'long'}):'';
-const prof=did=>`profilo.html?${A.DEMO?'demo=1&':''}u=${encodeURIComponent(did)}`;
+const prof=did=>`/profilo?${A.DEMO?'demo=1&':''}u=${encodeURIComponent(did)}`;
 
 /* ---------- DEMO: finalisti e risultati finti ---------- */
 const DEMO_DET={g_char:['Arthur Morgan','Hornet','Melinoë','Kratos','Link'],g_boss:['Malenia','Radahn','Lace','Hades','Ganon'],a_op:['IRIS OUT','Bling-Bang-Bang-Born','Kick Back','SPECIALZ','Yuusha'],a_ed:['Anytime Anywhere','Mixed Nuts','Chainsaw Blood','Hikaru','Ai no Utsuwa'],
@@ -55,7 +55,7 @@ function grid(){const L=W.AWARDS.filter(a=>a.cat===cat);const ph=set.phase;
  return`${ph==='nomination'||ph==='finale'?`<div class="aw-prog"><div><b>${n}</b>/${tot} premi ${ph==='nomination'?'nominati':'votati'}</div><div class="myaw-bar"><i style="width:${n/tot*100}%"></i></div></div>`:''}
  <div class="aw-grid">${L.map(card).join('')}</div>`}
 function how(){return`<section class="wrap tight aw-how"><p class="label">Come funziona</p><div class="aw-how-g">
- <div class="card"><b>1 · Vota nel catalogo</b><p class="muted small">Per nominare un titolo devi averlo nel tuo <a href="catalogo.html${A.DEMO?'?demo=1':''}">catalogo</a> come Visto, In corso o Droppato nel ${set.year||W.YEAR}. Così si nomina solo quello che si è vissuto davvero.</p></div>
+ <div class="card"><b>1 · Vota nel catalogo</b><p class="muted small">Per nominare un titolo devi averlo nel tuo <a href="/catalogo${A.DEMO?'?demo=1':''}">catalogo</a> come Visto, In corso o Droppato nel ${set.year||W.YEAR}. Così si nomina solo quello che si è vissuto davvero.</p></div>
  <div class="card"><b>2 · Nomination e finale</b><p class="muted small">Nella fase nomination ognuno sceglie un preferito per ogni premio. I 5 più nominati vanno in finale, e lì hai una settimana per scegliere il vincitore. I voti sono segreti.</p></div>
  <div class="card"><b>3 · Premiazione</b><p class="muted small">Alla fine si scoprono i vincitori di tutti i ${W.AWARDS.length} premi. “Campione dei minigiochi” e “Coppia più compatibile” sono calcolati in automatico dal sito.</p></div></div></section>`}
 function draw(){root.innerHTML=`${hero()}<section class="wrap tight">${tabs()}<div id="awg">${grid()}</div></section>${how()}`;bind()}
@@ -86,7 +86,7 @@ async function picker(a){const cur=votes.nom[a.id];let sel=null,term='',detail=c
   <div class="cs-act"><button class="btn" id="awsave">Salva nomination</button>${cur?'<button class="btn ghost" id="awdel">Togli</button>':''}</div><p class="muted small" id="awmsg"></p>`);
  const drawPool=()=>{const L=pool.filter(p=>!term||norm(p.title).includes(norm(term)));
   q('#awpool',box).innerHTML=L.length?L.slice(0,80).map(p=>`<button class="aw-opt${sel&&sel.choice_key===p.choice_key?' on':''}" data-k="${E(p.choice_key)}">${cv(p)}<span>${E(p.title)}</span>${A.hasR(p)?`<em>${A.fmtR(p.rating)}</em>`:''}</button>`).join('')
-   :`<p class="muted small aw-empty">${a.modo==='membro'?'Nessun membro trovato.':`Nel tuo catalogo non ci sono ${W.CATS[a.cat][1].toLowerCase()} vissuti nel ${set.year||W.YEAR}. <a href="catalogo.html?${A.DEMO?'demo=1&':''}tipo=${a.cat}">Aggiungili dal catalogo</a> (Visto, In corso o Droppato).`}</p>`;
+   :`<p class="muted small aw-empty">${a.modo==='membro'?'Nessun membro trovato.':`Nel tuo catalogo non ci sono ${W.CATS[a.cat][1].toLowerCase()} vissuti nel ${set.year||W.YEAR}. <a href="/catalogo?${A.DEMO?'demo=1&':''}tipo=${a.cat}">Aggiungili dal catalogo</a> (Visto, In corso o Droppato).`}</p>`;
   qa('.aw-opt',box).forEach(b=>b.onclick=()=>{const p=pool.find(x=>x.choice_key===b.dataset.k);sel=sel&&sel.choice_key===p.choice_key&&a.modo==='dettaglio'?null:p;drawPool()})};
  drawPool();const fq=q('#awq',box);fq&&(fq.oninput=()=>{term=fq.value;drawPool()});
  const d=q('#awdet',box);d&&(d.oninput=()=>detail=d.value.replace(/\s+/g,' ').slice(0,120));

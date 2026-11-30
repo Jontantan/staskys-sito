@@ -5,7 +5,7 @@ const A=window.STASKYS,S=window.STASKYS_SOCIAL,D=window.STASKYS_DECO,W=window.ST
 const root=q('#pf'),P=new URLSearchParams(location.search);
 const fmt=n=>Number(n).toLocaleString('it-IT');
 const KINDS=Object.keys(A.KINDS);
-const prof=(did)=>`profilo.html?${A.DEMO?'demo=1&':''}u=${encodeURIComponent(did)}`;
+const prof=(did)=>`/profilo?${A.DEMO?'demo=1&':''}u=${encodeURIComponent(did)}`;
 const dq=A.DEMO?'?demo=1':'';
 const ORDER=Object.keys(D.SEZIONI);
 const NO_STATS={rec:[],points:0,firsts:0,podiums:0,streak:0,bestStreak:0,best:{},pos:null};
@@ -38,7 +38,7 @@ async function loadUser(did,all,games,profiles,X){
 const cover=(r,cls='')=>`<span class="cv ${cls}">${r.cover?`<img src="${E(r.cover)}" alt="" loading="lazy">`:`<i>${A.KINDS[r.kind]?.icon||''}</i>`}${A.hasR(r)?`<b class="rbadge">${A.fmtR(r.rating)}</b>`:''}</span>`;
 const kindTabs=(cur,id)=>`<div class="seg mini" id="${id}">${KINDS.map(k=>`<button data-k="${k}" class="${k===cur?'active':''}">${A.KINDS[k].icon} ${A.KINDS[k].t}</button>`).join('')}</div>`;
 function starsHTML(u,kind){const {list}=S.top10(u.ratings,kind),five=list.slice(0,5);
- if(!five.length)return`<p class="pass-empty">${u.isMe?`Vota i tuoi ${A.KINDS[kind].t.toLowerCase()} preferiti nel <a href="catalogo.html?${A.DEMO?'demo=1&':''}tipo=${kind}">catalogo</a>: i primi 5 della tua Top 10 finiscono qui.`:'Ancora nessun voto in questa categoria.'}</p>`;
+ if(!five.length)return`<p class="pass-empty">${u.isMe?`Vota i tuoi ${A.KINDS[kind].t.toLowerCase()} preferiti nel <a href="/catalogo?${A.DEMO?'demo=1&':''}tipo=${kind}">catalogo</a>: i primi 5 della tua Top 10 finiscono qui.`:'Ancora nessun voto in questa categoria.'}</p>`;
  return`<div class="stars-row">${five.map((r,i)=>`<figure class="${i?'':'big'}">${cover(r)}<figcaption><span class="pos">${i+1}</span>${E(r.title)}</figcaption></figure>`).join('')}${Array.from({length:5-five.length},()=>'<figure class="empty"><span class="cv"></span></figure>').join('')}</div>`}
 const epTxt=r=>A.progTxt(r);
 function topHTML(u,kind){const {list,custom}=S.top10(u.ratings,kind),dnd=u.isMe&&list.length>1;
@@ -47,7 +47,7 @@ function topHTML(u,kind){const {list,custom}=S.top10(u.ratings,kind),dnd=u.isMe&
 const t10Items=(list,kind,dnd)=>list.map((r,i)=>`<li class="${i<3?'top':''}" data-id="${E(r.media_id)}">${dnd?'<span class="grip" aria-label="Trascina per spostare" title="Trascina per spostare">⋮⋮</span>':''}<span class="t10n">${i+1}</span>${cover(r,'xs')}<span class="t10t"><b>${E(r.title)}</b><small>${[r.year,A.statusLabel(kind,r.status)+epTxt(r)].filter(Boolean).map(E).join(' · ')}</small></span>${A.hasR(r)?`<span class="t10r">${A.fmtR(r.rating)}</span>`:''}${STAFF&&!dnd&&r.custom?`<button class="cvstaff" data-cvk="${E(kind+':'+r.media_id)}" title="Staff: rimuovi questa copertina personalizzata" aria-label="Rimuovi copertina (staff)">🛡</button>`:''}</li>`).join('');
 function compareHTML(u,viewer,c){
  if(!viewer)return`<div class="cmp card"><h3>Compatibilità</h3><p class="muted small">Accedi con Discord e vota qualche titolo per scoprire quanto sei compatibile con ${E(u.nick)}.</p>${A.READY?'<button class="btn sm" id="cmplogin">Accedi con Discord</button>':''}</div>`;
- if(!c.n)return`<div class="cmp card"><h3>Tu e ${E(u.nick)}</h3><p class="muted small">Non avete ancora titoli votati in comune. Vota qualcosa nel <a href="catalogo.html${dq}">catalogo</a>!</p></div>`;
+ if(!c.n)return`<div class="cmp card"><h3>Tu e ${E(u.nick)}</h3><p class="muted small">Non avete ancora titoli votati in comune. Vota qualcosa nel <a href="/catalogo${dq}">catalogo</a>!</p></div>`;
  const lab=S.label(c.pct),deg=Math.round(c.pct*3.6);
  const row=(x,cls)=>`<li>${cover({...x,rating:null},'xs')}<span class="cmpt">${E(x.title)}</span><span class="cmpv ${cls}"><b>${A.fmtR(x.a)}</b><i>${cls==='ok'?'≈':'vs'}</i><b>${A.fmtR(x.b)}</b></span></li>`;
  return`<div class="cmp card">
@@ -119,7 +119,7 @@ function passHTML(u,ctx){
   </article>`}
 function catsHTML(u){return`<section class="cats sec" data-sec="cats">
    ${KINDS.map(k=>{const L=u.ratings.filter(r=>r.kind===k),c=s=>L.filter(r=>r.status===s).length,top=S.top10(u.ratings,k).list.slice(0,4);
-    return`<a class="cat-card" href="catalogo.html?${A.DEMO?'demo=1&':''}tipo=${k}"><header><span class="cat-ico">${A.KINDS[k].icon}</span><h3>${A.KINDS[k].t}</h3><b class="cat-n">${L.length}</b></header>
+    return`<a class="cat-card" href="/catalogo?${A.DEMO?'demo=1&':''}tipo=${k}"><header><span class="cat-ico">${A.KINDS[k].icon}</span><h3>${A.KINDS[k].t}</h3><b class="cat-n">${L.length}</b></header>
     <div class="cat-strip">${top.length?top.map(r=>cover(r,'sm')).join(''):'<span class="muted small">Ancora vuoto</span>'}</div>
     <div class="cat-foot"><span>${c('visto')} ${A.doneWord(k)[0]}</span><span>${c('in_corso')} in corso</span>${c('droppato')?`<span>${c('droppato')} droppati</span>`:''}<span>${c('voglio')} da ${A.doneWord(k)[1]}</span></div></a>`}).join('')}
   </section>`}
@@ -132,7 +132,7 @@ async function fillChess(u){const box=q('#pfchess .pfc-body');if(!box)return;con
  const R=Object.fromEntries((r&&r.data||[]).map(x=>[x.mode,x])),G=g&&g.data||[];
  const elo=m=>{const x=R[m];return`<div class="pfc-elo"><span>${m==='live'?'⚡ Dal vivo':'✉️ Corrispondenza'}</span>${x?(x.games<5?`<b>Piazzamento ${x.games}/5</b>`:`<b>${fmt(x.elo)}</b><small class="muted tiny">${x.wins}V ${x.losses}S ${x.draws}P · max ${fmt(x.peak)}</small>`):'<b class="muted">—</b>'}</div>`};
  const res=x=>{if(x.result==='1/2-1/2')return['½','pari'];const w=(x.result==='1-0')===(x.white_did===did);return w?['V','win']:['S','loss']};
- box.innerHTML=elo('live')+elo('corr')+(G.length?`<ol class="pfc-games">${G.map(x=>{const o=x.white_did===did?x.black_did:x.white_did,[t,c]=res(x);return`<li><span class="pfc-r ${c}">${t}</span><a href="scacchi.html?g=${x.id}">vs ${E(A.nameOf(o,'')||'membro')}</a><small class="muted tiny">${x.ranked?'classificata':'amichevole'}</small></li>`}).join('')}</ol>`:`<p class="muted tiny">${u.isMe?'Non hai ancora giocato.':'Nessuna partita finita.'}</p>`)}
+ box.innerHTML=elo('live')+elo('corr')+(G.length?`<ol class="pfc-games">${G.map(x=>{const o=x.white_did===did?x.black_did:x.white_did,[t,c]=res(x);return`<li><span class="pfc-r ${c}">${t}</span><a href="/scacchi?g=${x.id}">vs ${E(A.nameOf(o,'')||'membro')}</a><small class="muted tiny">${x.ranked?'classificata':'amichevole'}</small></li>`}).join('')}</ol>`:`<p class="muted tiny">${u.isMe?'Non hai ancora giocato.':'Nessuna partita finita.'}</p>`)}
 function pageHTML(u,ctx){
  const secs={t10:`<section class="card t10card sec" data-sec="t10" id="t10">${topHTML(u,ctx.kind)}</section>`,cats:catsHTML(u),awards:u.isMe&&W?awardsCard():''};
  return`${u.demo?`<div class="demo-ribbon">DEMO · ${u.isMe?'profilo di esempio':'confronto di esempio'} con dati finti</div>`:''}
@@ -148,12 +148,12 @@ function pageHTML(u,ctx){
   ${similarHTML(ctx.similar,u)}
   ${searchHTML()}
   <div class="card side-card"><h3>Minigiochi</h3><p class="muted small">Record personali e posizione in classifica</p>
-   ${u.rec.length?`<ol class="recs">${[...u.rec.filter(r=>!S.NO_POINTS.has(r.game)),...u.rec.filter(r=>S.NO_POINTS.has(r.game))].map(r=>`<li>${S.NO_POINTS.has(r.game)?'<span class="rk">·</span>':`<span class="rk${r.rank<=3?' top':''}">${r.rank===1?'👑':'#'+r.rank}</span>`}<span class="rg">${E(S.GAME_NAMES[r.game]||r.game)}</span><b>${fmt(r.score)}</b></li>`).join('')}</ol>`:`<p class="muted small">${u.isMe?'Non hai ancora giocato. <a href="giochi.html">Vai ai giochi</a>':'Non ha ancora giocato.'}</p>`}
+   ${u.rec.length?`<ol class="recs">${[...u.rec.filter(r=>!S.NO_POINTS.has(r.game)),...u.rec.filter(r=>S.NO_POINTS.has(r.game))].map(r=>`<li>${S.NO_POINTS.has(r.game)?'<span class="rk">·</span>':`<span class="rk${r.rank<=3?' top':''}">${r.rank===1?'👑':'#'+r.rank}</span>`}<span class="rg">${E(S.GAME_NAMES[r.game]||r.game)}</span><b>${fmt(r.score)}</b></li>`).join('')}</ol>`:`<p class="muted small">${u.isMe?'Non hai ancora giocato. <a href="/giochi">Vai ai giochi</a>':'Non ha ancora giocato.'}</p>`}
    <p class="muted tiny">Punti: 10 per gioco, bonus podio e top 10, +5 per giorno di streak. Gli scacchi (Elo) contano come due giochi. Wordle e Higher or Lower non danno punti.</p></div>
   <div class="card side-card pf-chess" id="pfchess"><h3>♟️ Scacchi</h3><p class="muted small">Elo e ultime partite</p><div class="pfc-body"><p class="muted tiny">Carico…</p></div>
-   ${!u.isMe&&!A.DEMO?`<a class="btn sm" href="scacchi.html?sfida=${encodeURIComponent(u.did)}">Sfida a scacchi</a>`:`<a class="btn sm ghost" href="scacchi.html">Vai agli scacchi</a>`}</div>
-  <a class="card side-card side-link" href="classifica.html?${A.DEMO?'demo=1&':''}tab=punti"><h3>Classifica punti →</h3><p class="muted small">Chi ha più punti nei minigiochi, con podio e badge.</p></a>
-  <a class="card side-card side-link" href="classifica.html${dq}"><h3>Classifica titoli →</h3><p class="muted small">I titoli più votati dalla community, in media.</p></a>
+   ${!u.isMe&&!A.DEMO?`<a class="btn sm" href="/scacchi?sfida=${encodeURIComponent(u.did)}">Sfida a scacchi</a>`:`<a class="btn sm ghost" href="/scacchi">Vai agli scacchi</a>`}</div>
+  <a class="card side-card side-link" href="/classifica?${A.DEMO?'demo=1&':''}tab=punti"><h3>Classifica punti →</h3><p class="muted small">Chi ha più punti nei minigiochi, con podio e badge.</p></a>
+  <a class="card side-card side-link" href="/classifica${dq}"><h3>Classifica titoli →</h3><p class="muted small">I titoli più votati dalla community, in media.</p></a>
  </aside>
  </section>
  <section class="pf-comments card" id="pfc" aria-label="Commenti"><p class="muted small">Carico i commenti…</p></section>`}
@@ -359,7 +359,7 @@ function refreshQuest(u){const side=q('.pf-side',root),main=q('.pf-main',root);i
 async function fillAwards(u){const el=q('#myaw');if(!el||!W)return;
  const [set,votes]=await Promise.all([W.loadSettings(),W.myVotes()]);const ph=set.phase,y=set.year||W.YEAR;
  const n=Object.keys(votes.nom).length,f=Object.keys(votes.final).length,tot=W.AWARDS.filter(a=>a.modo!=='auto').length;
- const link=`awards.html${A.DEMO?'?demo=1'+(ph!=='presto'?'&fase='+ph:''):''}`;
+ const link=`/awards${A.DEMO?'?demo=1'+(ph!=='presto'?'&fase='+ph:''):''}`;
  const chosen=Object.entries(ph==='finale'||ph==='risultati'?votes.final:votes.nom).slice(0,6);
  el.innerHTML=`<div class="myaw-head"><div><p class="label" style="margin:0 0 .3rem">🏆 Staskys Awards ${y}</p><h3>I miei Awards ${y}</h3></div><span class="aphase ph-${ph}">${E(W.FASI[ph])}</span></div>
  ${ph==='presto'?`<p class="muted small">Le nomination apriranno presto: potrai scegliere i tuoi preferiti del ${y} tra ${tot} premi in 5 categorie, partendo dal tuo catalogo. Intanto vota e completa la tua lista!</p>`
@@ -419,11 +419,11 @@ const slug=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 async function findMember(name){const mem=await A.loadMembers(),n=String(name).toLowerCase().replace(/^@/,''),sl=slug(name);if(!n)return'';
  const E2=Object.entries(mem);let hit=E2.find(([,m])=>String(m.username||'').toLowerCase()===n);
  if(!hit&&sl)hit=E2.find(([,m])=>slug(m.nick)===sl)||E2.find(([,m])=>slug(m.username)===sl);return hit?hit[0]:''}
-const notFound=n=>`<section class="page-hero"><p class="label">Profilo</p><h1>Profilo non trovato.</h1><p class="lead">Nessun membro si chiama “${E(n)}”. Controlla il link oppure cerca il nome tra i profili.</p><div class="cta" style="justify-content:flex-start"><a class="btn" href="profilo.html">Vai ai profili</a></div></section>`;
+const notFound=n=>`<section class="page-hero"><p class="label">Profilo</p><h1>Profilo non trovato.</h1><p class="lead">Nessun membro si chiama “${E(n)}”. Controlla il link oppure cerca il nome tra i profili.</p><div class="cta" style="justify-content:flex-start"><a class="btn" href="/profilo">Vai ai profili</a></div></section>`;
 function landing(members){const list=Object.entries(members).filter(([,m])=>m.in_server!==false&&m.nick).slice(0,24);
  return`<section class="page-hero"><p class="label">Profilo</p><h1>Il tuo passaporto.</h1><p class="lead">Accedi con Discord: nickname e avatar arrivano dal server Staskys, punti e streak dai minigiochi, e i voti dal catalogo.</p>
- <div class="cta" style="justify-content:flex-start">${A.READY?'<button class="btn magnetic" id="login">Accedi con Discord</button>':''}<a class="btn ghost" href="profilo.html?demo=1">Guarda un profilo demo</a></div></section>
- ${list.length?`<section class="wrap tight"><p class="label">Profili dei membri</p><div class="mgrid">${list.map(([id,m])=>`<a class="mchip" href="profilo.html?u=${E(id)}"><img ${A.avAttr(id,m.avatar)} alt="" loading="lazy"><span>${E(A.clean(m.nick))}</span></a>`).join('')}</div></section>`:''}`}
+ <div class="cta" style="justify-content:flex-start">${A.READY?'<button class="btn magnetic" id="login">Accedi con Discord</button>':''}<a class="btn ghost" href="/profilo?demo=1">Guarda un profilo demo</a></div></section>
+ ${list.length?`<section class="wrap tight"><p class="label">Profili dei membri</p><div class="mgrid">${list.map(([id,m])=>`<a class="mchip" href="/profilo?u=${E(id)}"><img ${A.avAttr(id,m.avatar)} alt="" loading="lazy"><span>${E(A.clean(m.nick))}</span></a>`).join('')}</div></section>`:''}`}
 
 let VIEWER='',STAFF=false;
 async function show(){

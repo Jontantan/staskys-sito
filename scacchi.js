@@ -21,7 +21,7 @@ const errMsg=e=>{const m=String(e&&e.message||e||'');return/fetch|network|Failed
 /* PATCH 5.1.6: sfida inviabile con un link. ?sfida=<uuid> è il link; ?sfida=<id Discord> resta la precompilazione dal passaporto. */
 const SFIDA_ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isSfidaId=x=>SFIDA_ID.test(x||'');
-const linkUrl=id=>location.origin+'/scacchi.html?sfida='+id;
+const linkUrl=id=>location.origin+'/scacchi?sfida='+id;
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;left:-9999px';document.body.appendChild(a);a.select();try{return document.execCommand('copy')}finally{a.remove()}}}
 async function copyLink(id){const u=linkUrl(id);const ok=await copyText(u);toast(ok?'Link copiato! Mandalo a chi vuoi.':'Copia questo link: '+u,!ok);return u}
 async function shareOrCopy(id){const u=await copyLink(id);if(navigator.share)try{await navigator.share({title:'Sfida a scacchi · Staskys',text:'Ti sfido a scacchi su Staskys!',url:u})}catch(e){}}
@@ -154,7 +154,7 @@ function rebuild(){ch=new Chess(G.start_fen);const H=[];for(const u of G.moves||
 let HIST=[];
 async function openGame(id){stopGame();view='game';document.body.classList.add('cplaying');scrollTo(0,0);history.replaceState(null,'','?g='+id);G=null;analysis=null;pvMode=null;combo={w:0,b:0};
  root.innerHTML='<p class="muted">Carico la partita…</p>';
- try{G=await rpc('chess_get',{p_id:id})}catch(e){root.innerHTML=`<p class="muted">${E(errMsg(e))}</p><a class="btn sm" href="scacchi.html">← Scacchi</a>`;return}
+ try{G=await rpc('chess_get',{p_id:id})}catch(e){root.innerHTML=`<p class="muted">${E(errMsg(e))}</p><a class="btn sm" href="/scacchi">← Scacchi</a>`;return}
  await loadRatings();HIST=rebuild();ply=HIST.length;flip=myColor()==='b';buildGame();apply(G,true);
  lastRole=roleKey();if(me)loadChat();SND.simple=fast;document.body.classList.toggle('cfast',fast);
  try{chan=A.sb.channel('partita-'+id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'chess_games',filter:'id=eq.'+id},p=>apply(p.new))
@@ -184,9 +184,9 @@ function buildGame(){const pl=isPlayer();
    <div class="ctools">
     <div class="cvolw"><button class="cvico" id="csnd" title="Suoni"></button><input type="range" class="crange" id="cvol" min="0" max="1" step=".05" value="${SND.vol}" aria-label="Volume suoni"></div>
     <select class="chip csel" id="cpack" title="Tipo di suoni">${Object.entries(SND.PACKS).map(([k,n])=>`<option value="${k}" ${SND.pack===k?'selected':''}>🔊 ${n}</option>`).join('')}</select>
-    <button class="chip" id="clofi">🎧 Lofi</button><button class="chip${fast?' on':''}" id="cfast" title="Toglie animazioni, effetti, sfocature, lofi e combo">⚡ Modalità veloce</button><a class="chip" href="scacchi.html" id="cback">← Lobby</a></div>
+    <button class="chip" id="clofi">🎧 Lofi</button><button class="chip${fast?' on':''}" id="cfast" title="Toglie animazioni, effetti, sfocature, lofi e combo">⚡ Modalità veloce</button><a class="chip" href="/scacchi" id="cback">← Lobby</a></div>
   </aside></div>`;
- q('#cback').onclick=e=>{e.preventDefault();exitFull();history.replaceState(null,'','scacchi.html');lobby()};
+ q('#cback').onclick=e=>{e.preventDefault();exitFull();history.replaceState(null,'','/scacchi');lobby()};
  qa('.cnav [data-nav]').forEach(b=>b.onclick=()=>nav(b.dataset.nav));applyBoardTheme();q('#ctema').onclick=toggleBoardTheme;
  const sndL=()=>{const v=SND.muted?0:SND.vol;q('#csnd').textContent=SND.muted?'🔇':v<.34?'🔈':v<.67?'🔉':'🔊';paintRange(q('#cvol'),SND.muted?0:SND.vol)};sndL();
  q('#csnd').onclick=()=>{SND.muted=!SND.muted;sndL();SND.unlock()};q('#cvol').oninput=e=>{SND.vol=e.target.value;if(SND.muted&&+e.target.value>0)SND.muted=false;sndL();SND.unlock()};
@@ -463,7 +463,7 @@ function drawOverlay(){const o=q('#cover');if(!o)return;const st=G.status,mid=me
   else if(t.stage==='play'){const g=TB_GAMES[t.game]||['?','',''],res=t.res||{},mine=res[mid],his=res[other];
    h=`<div class="cmodal"><p class="label">Spareggio · ${E(g[2])} ${E(g[0])}</p><h3>${E(g[1])}</h3>
     <p class="small">Tu: ${mine?'<b>fatto ✓</b>':'da giocare'} · ${E(nameOf(oDid))}: ${his?'<b>fatto ✓</b>':'sta giocando…'}</p>
-    ${mine?'<p class="muted small">Aspetto l\'altro…</p>':`<a class="btn sm" target="_blank" rel="noopener" href="giochi.html?duello=${G.id}&gioco=${t.game}">Gioca ora →</a><p class="muted tiny">Si apre in un'altra scheda: quando finisci torna qui. Hai 10 minuti.</p>`}${dl(t.dl,600000)}</div>`}
+    ${mine?'<p class="muted small">Aspetto l\'altro…</p>':`<a class="btn sm" target="_blank" rel="noopener" href="/giochi?duello=${G.id}&gioco=${t.game}">Gioca ora →</a><p class="muted tiny">Si apre in un'altra scheda: quando finisci torna qui. Hai 10 minuti.</p>`}${dl(t.dl,600000)}</div>`}
   else h='<div class="cmodal"><h3>Spareggio finito</h3></div>'}
  else if(st==='active'&&G.coin&&G.coin.res&&now()<Date.parse(G.coin.at)+3800&&!(G.moves||[]).length){const c=G.coin,res=c.res,mine=c.picks&&c.picks[mid],wm=c.winner===mid;sig='coinres'+res;
   h=`<div class="cmodal"><p class="label">Testa o croce</p><div class="ccoin flip-${res}"><div class="f t">${coinFace('testa')}</div><div class="f c">${coinFace('croce')}</div></div><h3 class="cres" style="animation-delay:2.3s">Esce ${res.toUpperCase()}!</h3><p class="cres small" style="animation-delay:2.5s">${mine?`Tu avevi <b>${E(mine)}</b>${c.first===mid?' (hai scelto per primo)':''}. `:''}${wm?'Hai vinto tu':'Vince '+E(nameOf(oDid))}: si gioca <b>${E(tcName((G.vote.last||{})[c.winner]||'10+0'))}</b>.</p></div>`;if(ovSig!==sig)SND.coin()}
@@ -477,7 +477,7 @@ function drawOverlay(){const o=q('#cover');if(!o)return;const st=G.status,mid=me
  on('[data-coin]',async b=>{qa('[data-coin]',o).forEach(x=>x.disabled=true);try{apply(await rpc('chess_coin_pick',{p_id:G.id,p_side:b.dataset.coin}))}catch(e){toast(errMsg(e),true);poll()}});
  on('[data-how]',async b=>{try{apply(await rpc('chess_tiebreak',{p_id:G.id,p_what:'how',p_value:b.dataset.how}))}catch(e){toast(errMsg(e),true);poll()}});
  on('[data-tbg]',async b=>{try{apply(await rpc('chess_tiebreak',{p_id:G.id,p_what:'game',p_value:b.dataset.tbg}))}catch(e){toast(errMsg(e),true);poll()}});
- on('[data-x]',async b=>{try{const x=b.dataset.x;if(x==='copy'){copyLink(G.id);return}if(x==='login'){A.login();return}if(x==='nclaim'){history.replaceState(null,'','scacchi.html');lobby();return}if(x==='claim'){apply(await rpc('chess_claim_link',{p_id:G.id}));return}apply(x==='cancel'?await rpc('chess_cancel',{p_id:G.id}):await rpc('chess_respond',{p_id:G.id,p_accept:x==='acc'}))}catch(e){toast(errMsg(e),true);poll()}})}
+ on('[data-x]',async b=>{try{const x=b.dataset.x;if(x==='copy'){copyLink(G.id);return}if(x==='login'){A.login();return}if(x==='nclaim'){history.replaceState(null,'','/scacchi');lobby();return}if(x==='claim'){apply(await rpc('chess_claim_link',{p_id:G.id}));return}apply(x==='cancel'?await rpc('chess_cancel',{p_id:G.id}):await rpc('chess_respond',{p_id:G.id,p_accept:x==='acc'}))}catch(e){toast(errMsg(e),true);poll()}})}
 const tcName=k=>(TCS.find(t=>t[0]===k)||[0,k||'—'])[1];
 function coinFace(s){return s==='testa'?'<span class="cface t"><img src="assets/icon.png" alt=""></span>':`<span class="cface c">${PZ.svg('w','k')}</span>`}
 
@@ -636,8 +636,8 @@ function linkModal(kind,g){
  const d=document.createElement('div');d.id='clinkm';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
  d.innerHTML=`<div class="ci"><button class="x" aria-label="Chiudi" title="Chiudi">×</button><div class="ck">♟️</div><h3>${msg.h}</h3><p>${msg.p}</p><div class="cb">${msg.ok?`<button class="ok">${msg.ok}</button>`:''}${msg.no?`<button class="no">${msg.no}</button>`:''}</div><p class="er" role="alert"></p></div>`;
  document.body.appendChild(d);
- const close=()=>{d.remove();if(kind!=='accept'&&kind!=='login'){history.replaceState(null,'','scacchi.html')}};
- const goLobby=()=>{d.remove();history.replaceState(null,'','scacchi.html')};
+ const close=()=>{d.remove();if(kind!=='accept'&&kind!=='login'){history.replaceState(null,'','/scacchi')}};
+ const goLobby=()=>{d.remove();history.replaceState(null,'','/scacchi')};
  d.querySelector('.x').onclick=kind==='login'||kind==='accept'?()=>d.remove():goLobby;
  const no=d.querySelector('.no');if(no)no.onclick=goLobby;
  const ok=d.querySelector('.ok'),er=d.querySelector('.er');

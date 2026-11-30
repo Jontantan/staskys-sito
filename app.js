@@ -2,6 +2,8 @@
 const S={GUILD:'1244253666295283713',INVITE:'T8cR8zMYcw',MC:'minecraft.staskys.it',
  ch:id=>`https://discord.com/channels/1244253666295283713/${id}`,
  C:{tickets:'1244649352992002170',candidature:'1245381979021643816',requisiti:'1245381846431432765',invito:'1245381887489474691',bump:'1253809769676931235',boost:'1245380099956670576',livelli:'1245382341128355863',verifica:'1245369748993216554',cmds:'1245382186258141214',updates:'1245379873548144661',chat:'1245382051364999168',info:'1245379655855374466',vanity:'1404042819978530876',giveaways:'1245380355184398366'}};
+/* link puliti: chi arriva da un vecchio link con .html vede comunque /pagina nella barra (query e # restano) */
+try{if(/^https?:$/.test(location.protocol)&&/\.html$/.test(location.pathname)&&!/\/404\.html$/.test(location.pathname)){history.replaceState(history.state,'',location.pathname.replace(/(^|\/)index\.html$/,'$1').replace(/\.html$/,'')+location.search+location.hash)}}catch(e){}
 const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
 const STILL=/[?&]still\b/.test(location.search);if(STILL)document.documentElement.classList.add('still');
 const RM=STILL||matchMedia('(prefers-reduced-motion: reduce)').matches,FINE=matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -20,24 +22,24 @@ const ME=(()=>{try{const t=JSON.parse(localStorage['sb-otxtpwojvuyxksrsfpdl-auth
 
 /* ---------- header / footer condivisi ---------- */
 (function layout(){
- const link=([p,t])=>`<a href="${p}.html"${p===PAGE?' class="active" aria-current="page"':''}>${t}</a>`;
+ const link=([p,t])=>`<a href="${p==='index'?'/':'/'+p}"${p===PAGE?' class="active" aria-current="page"':''}>${t}</a>`;
  const main=PAGES.slice(0,MAIN_PAGES),more=PAGES.slice(MAIN_PAGES),inMore=more.some(([p])=>p===PAGE);
- const acc=ME?`<a class="me${PAGE==='profilo'?' active':''}" href="profilo.html" title="Il mio profilo">${ME.avatar?`<img src="${esc(ME.avatar)}" alt="">`:''}<span>${esc(ME.name)}</span></a>`:`<a class="me login${PAGE==='profilo'?' active':''}" href="profilo.html">Accedi</a>`;
+ const acc=ME?`<a class="me${PAGE==='profilo'?' active':''}" href="/profilo" title="Il mio profilo">${ME.avatar?`<img src="${esc(ME.avatar)}" alt="">`:''}<span>${esc(ME.name)}</span></a>`:`<a class="me login${PAGE==='profilo'?' active':''}" href="/profilo">Accedi</a>`;
  const ico={index:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',giochi:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M16 11.5h.01M18 13.5h.01"/>',catalogo:'<path d="M4 4h6v16H4zM14 4l6 1.5-3.5 15L11 19"/>',profilo:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',altro:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'};
  const tab=(p,t,href,extra='')=>`<a href="${href}" class="${p===PAGE?'active':''}" ${extra}><svg viewBox="0 0 24 24" aria-hidden="true">${ico[p]}</svg><span>${t}</span></a>`;
  document.body.insertAdjacentHTML('afterbegin',`<div class="progress" id="progress"></div><div class="spot" id="spot"></div>
  <div id="topbar"></div>
- <header class="nav"><a href="index.html" class="brand"><img src="assets/icon.png" alt="">Staskys</a>
+ <header class="nav"><a href="/" class="brand"><img src="assets/icon.png" alt="">Staskys</a>
  <nav id="menu">${main.map(link).join('')}<div class="navmore${inMore?' has-active':''}"><button type="button" aria-haspopup="true" aria-expanded="false">Altro <span aria-hidden="true">▾</span></button><div class="more-pop">${more.map(link).join('')}</div></div></nav>
  ${acc}
  <a class="btn sm magnetic join" href="${INVITE_URL}" target="_blank" rel="noopener">Entra</a>
  <button class="burger" aria-label="Menu" aria-expanded="false" id="burger"><i></i><i></i></button></header>
- <div class="sheet" id="sheet" aria-hidden="true"><div class="sheet-in"><p class="label">Tutte le pagine</p><div class="sheet-grid">${PAGES.map(link).join('')}<a href="profilo.html"${PAGE==='profilo'?' class="active"':''}>Profilo</a></div><a class="btn" href="${INVITE_URL}" target="_blank" rel="noopener">Entra nel server Discord</a></div></div>
- <nav class="tabbar" aria-label="Navigazione rapida">${tab('index','Home','index.html')}${tab('giochi','Giochi','giochi.html')}${tab('catalogo','Catalogo','catalogo.html')}${tab('profilo','Profilo','profilo.html')}<button type="button" id="tabmore" class="${inMore?'active':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ico.altro}</svg><span>Altro</span></button></nav>`);
+ <div class="sheet" id="sheet" aria-hidden="true"><div class="sheet-in"><p class="label">Tutte le pagine</p><div class="sheet-grid">${PAGES.map(link).join('')}<a href="/profilo"${PAGE==='profilo'?' class="active"':''}>Profilo</a></div><a class="btn" href="${INVITE_URL}" target="_blank" rel="noopener">Entra nel server Discord</a></div></div>
+ <nav class="tabbar" aria-label="Navigazione rapida">${tab('index','Home','/')}${tab('giochi','Giochi','/giochi')}${tab('catalogo','Catalogo','/catalogo')}${tab('profilo','Profilo','/profilo')}<button type="button" id="tabmore" class="${inMore?'active':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ico.altro}</svg><span>Altro</span></button></nav>`);
  document.body.insertAdjacentHTML('beforeend',`<footer><div class="foot">
-  <div><a href="index.html" class="brand"><img src="assets/icon.png" alt="">Staskys</a><p class="muted small" style="margin-top:.8rem">Chatting · Eventi · Anime. Community italiana su Discord dal 2022.</p>
+  <div><a href="/" class="brand"><img src="assets/icon.png" alt="">Staskys</a><p class="muted small" style="margin-top:.8rem">Chatting · Eventi · Anime. Community italiana su Discord dal 2022.</p>
   <div class="social"><a href="${INVITE_URL}" target="_blank" rel="noopener">Discord</a><a href="https://www.instagram.com/stas.kys" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@stas.kys" target="_blank" rel="noopener">TikTok</a><a href="https://disboard.org/it/server/${S.GUILD}" target="_blank" rel="noopener">Disboard</a></div></div>
-  <nav>${PAGES.map(([p,t])=>`<a href="${p}.html">${t}</a>`).join('')}<a href="profilo.html">Profilo</a></nav>
+  <nav>${PAGES.map(([p,t])=>`<a href="${p==='index'?'/':'/'+p}">${t}</a>`).join('')}<a href="/profilo">Profilo</a></nav>
   <div class="copy"><span>© Staskys</span><span>Non affiliato a Discord Inc.</span></div></div></footer>
   <button class="totop" id="totop" aria-label="Torna su">↑</button><div class="toast" id="toast"></div>`);
  const sheet=$('#sheet'),toggle=o=>{o=o??!document.body.classList.contains('open');document.body.classList.toggle('open',o);$('#burger').setAttribute('aria-expanded',o);sheet.setAttribute('aria-hidden',!o)};
@@ -129,7 +131,7 @@ const INIT={
    getInvite().then(d=>set('s-discord','ok','Online',`${fmt(d.approximate_member_count)} membri · ${fmt(d.approximate_presence_count)} online`)).catch(()=>set('s-discord','bad','Non raggiungibile'));
    getWidget().then(w=>set('s-voice','ok',`${fmt(w.voice)} in vocale`,`${fmt(w.rooms)} stanze attive`)).catch(()=>set('s-voice','warn','Non disponibile','widget disattivato'));
    $('#s-mc')&&getMC().then(d=>d.online?set('s-mc','ok','Online',`${d.players?.online??0}/${d.players?.max??20} giocatori${d.version?' · '+esc(String(d.version).slice(0,30)):''}`):set('s-mc','bad','Offline',S.MC)).catch(()=>set('s-mc','warn','Stato non disponibile'));
-   (location.protocol==='file:'?Promise.resolve(1):fetch('index.html',{cache:'no-store',method:'HEAD'})).then(()=>set('s-web','ok','Online',location.protocol==='file:'?'aperto in locale':`risposta in ${Math.round(performance.now()-t0)} ms`)).catch(()=>set('s-web','bad','Errore'));
+   (location.protocol==='file:'?Promise.resolve(1):fetch('/',{cache:'no-store',method:'HEAD'})).then(()=>set('s-web','ok','Online',location.protocol==='file:'?'aperto in locale':`risposta in ${Math.round(performance.now()-t0)} ms`)).catch(()=>set('s-web','bad','Errore'));
    load('guild').then(g=>{if(!g)return set('s-sync','bad','Mai eseguito');const m=(Date.now()-new Date(g.updated))/60000;set('s-sync',m<20?'ok':m<180?'warn':'bad',ago(g.updated),new Date(g.updated).toLocaleString('it-IT'))});
    $('#checked').textContent=new Date().toLocaleTimeString('it-IT')};
   run();setInterval(run,60000)},
@@ -144,4 +146,4 @@ accordion();observe();magnetic();onScroll();
 try{localStorage.removeItem('staskys_relogin')}catch(e){}
 
 /* patch 5.1.3: pop-up "ti hanno sfidato a scacchi" su tutte le pagine (si carica dopo, non rallenta la pagina) */
-try{const s=document.createElement('script');s.src='scacchi-invito.js?v=2';s.defer=true;document.head.appendChild(s)}catch(e){}
+try{const s=document.createElement('script');s.src='scacchi-invito.js?v=3';s.defer=true;document.head.appendChild(s)}catch(e){}

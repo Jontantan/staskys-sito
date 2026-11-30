@@ -69,7 +69,7 @@ function make(A){
   if(fresh){if(win){[523,659,784,1047].forEach((f,i)=>A.tone('triangle',f,.14,i*.1,.045));const r=rows()[saved.g.length-1];if(r&&!still)r.classList.add('wwin')}else A.tone('sine',220,.4,0,.05,130)}
   const e=q('#we');e.hidden=false;e.innerHTML=`<p><b>${win?['Geniale!','Magnifico!','Bravissimo!','Ottimo!','Bene!','Per un pelo!'][n-1]:'Peccato!'}</b> La parola era <b class="wans">${ans.toUpperCase()}</b>.</p>
   <div class="wbtn"><button class="btn sm" id="share">Condividi risultato</button></div><p class="muted small" id="cd"></p>`;
-  q('#share').onclick=async()=>{const t=`Il Wordle di Staskys #${numOf(today)} ${win?n:'X'}/6\n${grid()}\nhttps://staskys.it/giochi.html#wordle`;
+  q('#share').onclick=async()=>{const t=`Il Wordle di Staskys #${numOf(today)} ${win?n:'X'}/6\n${grid()}\nhttps://staskys.it/giochi#wordle`;
    try{if(navigator.share&&matchMedia('(pointer:coarse)').matches)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);msg('Risultato copiato! Incollalo su Discord.')}}catch(err){}};
   const cd=()=>{const el=q('#cd');if(!el)return;const nx=romeDate(new Date(Date.parse(romeMidnight())+36*36e5)),ms=Date.parse(romeMidnight(nx))-Date.now();
    if(ms<=0){el.textContent='Nuova parola disponibile: ricarica la pagina!';return}const h=ms/36e5|0,mi=(ms%36e5)/6e4|0,s=(ms%6e4)/1e3|0;el.textContent=`Nuova parola tra ${h}h ${String(mi).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`};cd();tmr=setInterval(cd,1000);

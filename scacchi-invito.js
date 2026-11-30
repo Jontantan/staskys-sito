@@ -4,7 +4,7 @@
    e mai quando la scheda è nascosta. Accetta → si apre la partita; Rifiuta → la sfida viene rifiutata. */
 (function(){
 if(window.__staskysInvito)return;window.__staskysInvito=1;
-const KEY='sb-otxtpwojvuyxksrsfpdl-auth-token',ON_CHESS=/scacchi\.html$/.test(location.pathname)||/scacchi/.test(location.pathname);
+const KEY='sb-otxtpwojvuyxksrsfpdl-auth-token',ON_CHESS=/scacchi/.test(location.pathname);
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let names=null,shown='',busy=false;
 const seenKey='staskys_inv_later';
@@ -42,7 +42,7 @@ async function show(c,s,g){
  const er=d.querySelector('.er'),btns=[...d.querySelectorAll('.ok,.no')];
  const answer=async ok=>{if(busy)return;busy=true;btns.forEach(b=>b.disabled=true);er.textContent='';
   try{const s2=await session()||s;const r=await api(c,s2,'rpc/chess_respond',{method:'POST',body:JSON.stringify({p_id:g.id,p_accept:ok})});close();
-   if(ok)location.href='scacchi.html?g='+encodeURIComponent((r&&r.id)||g.id);else if(ON_CHESS)document.dispatchEvent(new CustomEvent('staskys-chess-refresh'))}
+   if(ok)location.href='/scacchi?g='+encodeURIComponent((r&&r.id)||g.id);else if(ON_CHESS)document.dispatchEvent(new CustomEvent('staskys-chess-refresh'))}
   catch(e){er.textContent='⚠️ '+(e.message||'Errore');btns.forEach(b=>b.disabled=false)}busy=false};
  d.querySelector('.ok').onclick=()=>answer(true);d.querySelector('.no').onclick=()=>answer(false);
  d.querySelector('.x').onclick=()=>{try{sessionStorage[seenKey]=JSON.stringify([...later(),g.id].slice(-30))}catch(e){}close()};

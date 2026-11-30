@@ -11,7 +11,7 @@ const A={sb,READY,E,LOCAL,user:null,
  /* ricerca catalogo: Edge Function su Supabase (le chiavi RAWG/TMDB restano lì); in locale usa il server di prova */
  SEARCH_URL:LOCAL?'/api/catalog-search':(CFG.SUPABASE_URL||'')+'/functions/v1/super-endpoint',
  profile(u){const m=(u||{}).user_metadata||{};return{name:(m.custom_claims&&m.custom_claims.global_name)||m.full_name||m.name||m.user_name||'Utente',avatar:m.avatar_url||m.picture||'',discord:String(m.provider_id||m.sub||'')}},
- login(){if(!sb)return;sb.auth.signInWithOAuth({provider:'discord',options:{redirectTo:location.origin+location.pathname+location.search,scopes:SP?SP.SCOPES:undefined}})},
+ login(){if(!sb)return;sb.auth.signInWithOAuth({provider:'discord',options:{redirectTo:location.origin+(location.pathname==='/'||/\.html$/.test(location.pathname)?location.pathname:location.pathname+'.html')+location.search,scopes:SP?SP.SCOPES:undefined}})},
  logout(){sb&&sb.auth.signOut({scope:'local'}).then(()=>location.reload())}, /* patch 4.2: esci solo da questo dispositivo */
  ready:null,
  /* membri del server (members.json, aggiornato ogni 10 min dal bot) */

@@ -7,7 +7,7 @@ const A=window.STASKYS||{};
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BANNERS=['aurora','sunset','ocean','sakura','circuit','galaxy','ember'];
 const HEX=/^#[0-9a-f]{6}$/i,DID=/^(\d{5,25}|demo-[a-z0-9-]{1,20})$/;
-const profUrl=did=>`profilo.html?${A.DEMO?'demo=1&':''}u=${encodeURIComponent(did)}`;
+const profUrl=did=>`/profilo?${A.DEMO?'demo=1&':''}u=${encodeURIComponent(did)}`;
 const MAXB=3;
 
 /* ---- file extra caricati solo quando servono ---- */

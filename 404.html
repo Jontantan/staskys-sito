@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="theme-color" content="#000000"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>/* patch 4.2: link diretto ai profili → staskys.it/u/<nome> apre profilo.html?u=<nome> */
-(function(){var m=location.pathname.match(/^\/u\/([^\/?#]+)\/?$/i);if(m)location.replace('/profilo.html?u='+m[1]+location.hash)})();</script>
+(function(){var m=location.pathname.match(/^\/u\/([^\/?#]+)\/?$/i);if(m)location.replace('/profilo?u='+m[1]+location.hash);var n=location.pathname.match(/^\/(index|giochi|scacchi|catalogo|classifica|eventi|server|livelli|ruoli|guide|staff|stato|supporta|profilo|awards|minecraft)\/?$/i);if(n&&location.pathname.slice(-1)==='/')location.replace(n[1]==='index'?'/':'/'+n[1].toLowerCase()+location.search+location.hash)})();</script>
 <base href="/">
 <title>Pagina non trovata · Staskys</title>
 <meta name="robots" content="noindex">
@@ -15,9 +15,9 @@
 <body data-page="404">
 <main>
 <section class="page-hero" id="nf"><p class="label">Errore 404</p><h1>Pagina non trovata.</h1><p class="lead">Questa pagina non esiste (o è stata spostata). Torna alla home o cerca un profilo.</p>
-<div class="cta" style="justify-content:flex-start"><a class="btn" href="index.html">Torna alla home</a><a class="btn ghost" href="profilo.html">Profili dei membri</a></div></section>
+<div class="cta" style="justify-content:flex-start"><a class="btn" href="/">Torna alla home</a><a class="btn ghost" href="/profilo">Profili dei membri</a></div></section>
 </main>
 <script src="data.js"></script>
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>

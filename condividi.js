@@ -35,7 +35,7 @@ function crown(x,cx,cy,s){const g=x.createLinearGradient(cx,cy-s,cx,cy+s*.5);g.a
 
 const KEYS=()=>Object.keys(A.KINDS);
 /* link diretto al profilo: staskys.it/u/<nome utente Discord> (lo apre 404.html → profilo.html?u=…) */
-function profileUrl(u){if(u.demo)return location.origin+location.pathname.replace(/[^/]*$/,'')+'profilo.html?demo=1';
+function profileUrl(u){if(u.demo)return location.origin+'/profilo?demo=1';
  return 'https://staskys.it/u/'+encodeURIComponent(u.username||u.did)}
 function layout(u,opts){const bad=(u.equipped.badges||[]).length,n=opts.kinds.length,small=n>2;
  const cw=small?150:180,ch=small?225:270,row=70+40+ch+50;
