@@ -88,15 +88,60 @@ function session(sb){if(!sb)return Promise.resolve(null);
    il token insieme e non cancellano l'accesso (supabase-js 2.118, senza lock, lo fa) */
 function navLock(name,ms,fn){
   if(!(navigator.locks&&navigator.locks.request))return fn();
-  if(ms===0)return navigator.locks.request(name,{mode:'exclusive',ifAvailable:true},lk=>{if(!lk){const e=new Error('lock');e.name='LockBusy';throw e}return fn()});
-  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),Math.max(ms,1));
+  if(ms===0)return navigator.locks.request(name,{mode:'exclusive',ifAvailable:true},lk=>{if(!lk){const e=new Error('lock');e.name='LockBusy';e.isAcquireTimeout=true;throw e}return fn()});
+  if(!(ms>0))return navigator.locks.request(name,{mode:'exclusive'},fn);
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms);
   return navigator.locks.request(name,{mode:'exclusive',signal:ac.signal},()=>{clearTimeout(t);return fn()})
    .catch(e=>{clearTimeout(t);if(e&&e.name==='AbortError')return navigator.locks.request(name,{mode:'exclusive'},fn);throw e})}
+
+/* ---------- LOGIN CHE NON SI PERDE (patch 6.1) ----------
+   Il login sta nel browser (AUTH_KEY). Dopo ore di sito chiuso il token di accesso è scaduto e al primo caricamento
+   la libreria Supabase ne chiede uno nuovo col "refresh token". Prima, se quella richiesta riceveva UN QUALUNQUE errore
+   che non fosse di rete/502/503/504 (per esempio 429 "troppe richieste", o 400 "refresh token già usato" perché un'altra
+   scheda lo aveva appena rinnovato), la libreria CANCELLAVA il login. Ora:
+   1) errori passeggeri (429, 5xx, 408…) vengono trattati come "riprova dopo": il login resta e si riprova;
+   2) se il rinnovo viene rifiutato ma un'altra scheda ha già salvato una sessione più nuova, si usa quella;
+   3) copia di sicurezza della sessione (SHADOW): se per un motivo imprevisto la chiave del login sparisce senza che tu abbia
+      premuto "Esci", viene rimessa a posto; se il server ha rifiutato DAVVERO quel token (revocato) non si ripristina. */
+const SHADOW='staskys_auth_shadow',DEAD='staskys_auth_dead';
+const REFRESH_URL=/\/auth\/v1\/token\?(?:[^#]*&)?grant_type=refresh_token/;
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+function storedSession(){try{const s=JSON.parse(lsGet(AUTH_KEY)||'null');return s&&s.refresh_token&&s.access_token?s:null}catch(e){return null}}
+function transient(st){return st===429||st===408||st>=500}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function newerStored(sent){const st=storedSession();return st&&st.refresh_token!==sent&&st.expires_at&&st.expires_at>Date.now()/1000+10?st:null}
+async function authFetch(input,init){
+  const url=typeof input==='string'?input:(input&&input.url)||'';
+  if(!REFRESH_URL.test(url))return fetch(input,init);
+  let sent='';try{sent=JSON.parse(init&&init.body).refresh_token||''}catch(e){}
+  const res=await fetch(input,init); /* se manca la rete l'errore passa: la libreria lo tratta come passeggero e tiene il login */
+  if(res.ok)return res;
+  if(transient(res.status))return new Response(JSON.stringify({code:'unexpected_failure',message:'Errore temporaneo ('+res.status+'), riprovo'}),{status:503,headers:{'content-type':'application/json'}});
+  let n=newerStored(sent);
+  if(!n&&sent){await sleep(1500);n=newerStored(sent)} /* un'altra scheda può essere a metà del salvataggio */
+  if(n)return new Response(JSON.stringify({...n,expires_in:Math.max(1,Math.floor(n.expires_at-Date.now()/1000))}),{status:200,headers:{'content-type':'application/json'}});
+  if(sent)lsSet(DEAD,sent); /* rifiuto vero del server: questo token non va più ripristinato */
+  return res}
+function shadowSave(s){if(s&&s.refresh_token&&s.access_token)lsSet(SHADOW,JSON.stringify({s,t:Date.now()}))}
+function shadowRestore(){try{
+  if(lsGet(AUTH_KEY))return false;
+  const sh=JSON.parse(lsGet(SHADOW)||'null');
+  if(!sh||!sh.s||!sh.s.refresh_token||sh.s.refresh_token===lsGet(DEAD)||Date.now()-sh.t>60*864e5)return false;
+  lsSet(AUTH_KEY,JSON.stringify(sh.s));return true}catch(e){return false}}
+try{shadowRestore()}catch(e){}
 function makeClient(url,key){
   if(window.__staskysSb)return window.__staskysSb;
   const auth={flowType:'pkce',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true,storage:window.localStorage,storageKey:AUTH_KEY};
   if(navigator.locks&&navigator.locks.request)auth.lock=navLock;
-  return window.__staskysSb=window.supabase.createClient(url,key,{auth})}
+  const sb=window.__staskysSb=window.supabase.createClient(url,key,{auth,global:{fetch:authFetch}});
+  try{
+   const so=sb.auth.signOut.bind(sb.auth);
+   sb.auth.signOut=function(o){lsDel(SHADOW);lsDel(DEAD);return so(o)}; /* "Esci" volontario: niente ripristino */
+   sb.auth.onAuthStateChange((ev,s)=>{if(s&&(ev==='SIGNED_IN'||ev==='TOKEN_REFRESHED'||ev==='INITIAL_SESSION')){shadowSave(s);if(lsGet(DEAD)===s.refresh_token)lsDel(DEAD)}})
+  }catch(e){}
+  return sb}
 
 window.STASKYS_SP={GUILD:G,SCOPES:'identify email guilds.members.read',clean,defAv,fromDc,dcFromMember,load,reset,avatars,remember,cached,syncSelf,session,savedSession,makeClient,AUTH_KEY};
 
