@@ -72,7 +72,7 @@ async function ownedAuto(opt,dids,pf){
    const L=resolve(pf.get(did),'',null),ids=[L.frame,L.effect].filter(Boolean);
    let rows=[];
    if(ids.some(id=>{const d=D.byId[id];return d&&CATREQ.has((d.req||{}).tipo)})){ /* richiede i titoli votati: solo per questa persona */
-    if(!catP.has(did))catP.set(did,sb.from('media_ratings').select('*').eq('discord_id',did).limit(3000).then(r=>r.error?null:(r.data||[]),()=>null));
+    if(!catP.has(did))catP.set(did,sb.from('media_ratings').select('kind,media_id,title,year,rating,status,top_pos,updated_at').eq('discord_id',did).limit(3000).then(r=>r.error?null:(r.data||[]),()=>null));
     const rr=await catP.get(did);
     if(!rr){catP.delete(did);continue} /* non sappiamo: lasciamo com'è */
     rows=rr}

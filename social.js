@@ -62,6 +62,14 @@ function demoRows(){const rows=[];let t=0;
 /* ---------- caricamento ---------- */
 /* Supabase dà al massimo 1000 righe per richiesta: si chiede a pagine finché non finiscono */
 async function paged(make,page=1000,max=50000){let out=[];for(let o=0;o<max;o+=page){const r=await make().range(o,o+page-1);if(r.error)return o?{data:out}:r;out=out.concat(r.data||[]);if(!r.data||r.data.length<page)break}return{data:out}}
+/* nomi e avatar dei votanti: UNA riga per persona dalla vista rating_people (FIX-06a).
+   Prima si scaricava l'intera tabella dei voti (4.000+ righe, ~2 MB) solo per questo. Se la vista non c'è ancora
+   si usa una sola richiesta limitata (le 1000 righe più recenti) invece di tutta la tabella. */
+async function peopleRows(){
+ const c='discord_id,username,avatar_url,updated_at';
+ try{let r=await A.sb.from('rating_people').select(c).order('updated_at',{ascending:false}).limit(5000);
+  if(r.error)r=await A.sb.from('media_ratings').select(c).order('updated_at',{ascending:false}).limit(1000);
+  return r.error?{data:[]}:r}catch(e){return{data:[]}}}
 let cache=null;
 async function loadAll(){if(cache)return cache;
  if(A.DEMO)return cache=regAv(demoRows());
@@ -159,9 +167,9 @@ async function loadGames(){if(gcache)return gcache;
   /* UPDATE 5: Elo scacchi (conta come due minigiochi: dal vivo e per corrispondenza) e regni del Re di Staskys */
   const cp=Promise.all([opt(A.sb.from('chess_ratings').select('discord_id,mode,elo,games').gte('games',5).limit(5000)),opt(A.sb.from('king_reigns').select('discord_id,started_at,ended_at').order('started_at',{ascending:false}).limit(2000))]).then(([c,k])=>{chess=c;reigns=k});
   if(A.user&&Math.random()<.34)A.sb.rpc('king_tick').then(()=>{},()=>{});
-  const [,a,b]=await Promise.all([cp,paged(()=>A.sb.from('leaderboard').select('game,user_id,discord_id,username,avatar_url,score').order('game').order('user_id')),paged(()=>A.sb.from('streaks').select('*').order('user_id')),A.loadMembers(),
+  const [,a,b]=await Promise.all([cp,paged(()=>A.sb.from('leaderboard').select('game,user_id,discord_id,username,avatar_url,score').order('game').order('user_id')),paged(()=>A.sb.from('streaks').select('user_id,streak,last_day,avatar_url').order('user_id')),A.loadMembers(),
    /* avatar e nomi più recenti dai voti del catalogo (se non già caricati) */
-   cache?null:paged(()=>A.sb.from('media_ratings').select('discord_id,username,avatar_url,updated_at').order('updated_at',{ascending:false}).order('id')).then(r=>{(r.data||[]).forEach(x=>{A.addAv(x.discord_id,x.avatar_url,2);const d=String(x.discord_id||'');if(d&&x.username&&!rname[d])rname[d]=x.username})},()=>{})]);
+   cache?null:peopleRows().then(r=>{(r.data||[]).forEach(x=>{A.addAv(x.discord_id,x.avatar_url,2);const d=String(x.discord_id||'');if(d&&x.username&&!rname[d])rname[d]=x.username})},()=>{})]);
   lb=a.data||[];st=b.data||[];if(cache)byUser(cache).forEach((L,d)=>rname[d]=lastName(L))}
  const byGame={};lb.forEach(r=>{if(HIDDEN_GAMES.has(r.game))return;(byGame[r.game]=byGame[r.game]||[]).push(r)});
  Object.entries(byGame).forEach(([g,L])=>L.sort((x,y)=>ASC.has(g)?x.score-y.score:y.score-x.score).forEach((r,i)=>r.rank=i+1));

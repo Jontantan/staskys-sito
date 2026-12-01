@@ -120,7 +120,7 @@ const safe=p=>Promise.resolve(p).then(r=>r&&r.data||[],()=>[]);
 function avMap(){return AVMAP||(AVMAP=Promise.all([
   safe(sb.from('leaderboard').select('user_id,discord_id').limit(5000)),
   SP?SP.load(sb):{},
-  safe(sb.from('media_ratings').select('user_id,discord_id,avatar_url,updated_at').order('updated_at',{ascending:false}).limit(1000)),
+  safe(Promise.resolve(sb.from('rating_people').select('user_id,discord_id,avatar_url,updated_at').order('updated_at',{ascending:false}).limit(5000)).then(r=>r.error?sb.from('media_ratings').select('user_id,discord_id,avatar_url,updated_at').order('updated_at',{ascending:false}).limit(1000):r)),
   safe(sb.from('streaks').select('user_id,avatar_url').limit(5000))
  ]).then(([ids,mem,mr,st])=>{const m={},add=(u,a)=>{if(u&&/^https?:\/\//.test(a||'')&&!(m[u]=m[u]||[]).includes(a))m[u].push(a)},did={};
   ids.forEach(r=>{did[r.user_id]=String(r.discord_id||'')});mr.forEach(r=>{if(r.discord_id&&!did[r.user_id])did[r.user_id]=String(r.discord_id)});Object.assign(DIDS,did);
