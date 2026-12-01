@@ -191,7 +191,6 @@ function snake(){
  stage.innerHTML='<div class="ghud"><span>Mele <b id="sc">0</b></span><span>Record <b id="rec">'+(+localStorage.snake_best||0)+'</b></span><button class="mute" id="mute" aria-label="Audio"></button></div><canvas id="cv" width="400" height="400" aria-label="Snake"></canvas><div class="pad"><button class="u" data-d="0,-1">↑</button><button class="l" data-d="-1,0">←</button><button class="d" data-d="0,1">↓</button><button class="r" data-d="1,0">→</button></div><button class="btn sm" id="go">Gioca</button><p class="gmsg"></p>'
   +'<div class="wpick"><div class="wpick-h"><b>Personalizza</b><span class="muted small" id="wnote">Skin sbloccate col tuo record di mele</span></div><div class="wlist" id="wlist"></div></div>';
  const cv=q('#cv'),c=cv.getContext('2d'),N=20,S=20,RMo=matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('still');
- const TEST=/[?&]testsnake\b/.test(location.search);
  let sn,old,dir,queue,ap,score,run=false,last=0,iv=130,raf=0,acc=0,prevT=0,parts=[],flashT=-1e9,dead=0,eatT=-1e9,apT=-1e9,trail=[];
  let best=0,bestKnown=false,equipped=localStorage.snake_skin||'verde',crossed=new Set();
  const mb=q('#mute'),setM=()=>{mb.textContent=muted()?'🔇':'🔊';mb.title=muted()?'Audio disattivato':'Audio attivo'};setM();
@@ -257,7 +256,7 @@ function snake(){
  function turn(x,y){if(!run)return;const n={x,y},base=queue.length?queue[queue.length-1]:dir;
   if((n.x===base.x&&n.y===base.y)||(n.x===-base.x&&n.y===-base.y))return;
   if(queue.length>=2)queue[1]=n;else queue.push(n)}
- q('#go').onclick=()=>{if(!user&&!TEST)return;audio();reset();run=true;iv=130;acc=0;prevT=0;last=performance.now();q('#go').hidden=true;msg('');SFX.start()};
+ q('#go').onclick=()=>{if(!user)return;audio();reset();run=true;iv=130;acc=0;prevT=0;last=performance.now();q('#go').hidden=true;msg('');SFX.start()};
  qa('.pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();const [x,y]=b.dataset.d.split(',').map(Number);turn(x,y)}));
  const K={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
  const key=e=>{const k=K[e.key.length===1?e.key.toLowerCase():e.key];if(k&&run){e.preventDefault();turn(...k)}};addEventListener('keydown',key);
@@ -266,8 +265,7 @@ function snake(){
  cv.addEventListener('touchend',e=>{if(!t0)return;const t=e.changedTouches[0],dx=t.clientX-t0.clientX,dy=t.clientY-t0.clientY;t0=null;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;Math.abs(dx)>Math.abs(dy)?turn(Math.sign(dx),0):turn(0,Math.sign(dy))});
  GAMES.snake.onSaved=s=>{if(s>best){best=s;renderPicker()}};
  GAMES.snake.onUser=()=>{best=0;bestKnown=false;loadSkins()};
- if(TEST)window.__snake=()=>({dir:{...dir},queue:queue.map(d=>({...d})),sn:sn.map(p=>({...p})),run,iv,acc,last});
- reset();renderPicker();loadSkins();raf=requestAnimationFrame(loop);return()=>{cancelAnimationFrame(raf);run=false;removeEventListener('keydown',key);if(TEST)delete window.__snake}}
+ reset();renderPicker();loadSkins();raf=requestAnimationFrame(loop);return()=>{cancelAnimationFrame(raf);run=false;removeEventListener('keydown',key)}}
 
 /* ---------- Tempo di reazione ---------- */
 /* update 4: 5 tentativi validi; sotto i 125 ms = anticipo (non vale, si ripete il tentativo) */
