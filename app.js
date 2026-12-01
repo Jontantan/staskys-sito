@@ -136,7 +136,9 @@ const INIT={
    getWidget().then(w=>set('s-voice','ok',`${fmt(w.voice)} in vocale`,`${fmt(w.rooms)} stanze attive`)).catch(()=>set('s-voice','warn','Non disponibile','widget disattivato'));
    $('#s-mc')&&getMC().then(d=>d.online?set('s-mc','ok','Online',`${d.players?.online??0}/${d.players?.max??20} giocatori${d.version?' · '+esc(String(d.version).slice(0,30)):''}`):set('s-mc','bad','Offline',S.MC)).catch(()=>set('s-mc','warn','Stato non disponibile'));
    (location.protocol==='file:'?Promise.resolve(1):fetch('/',{cache:'no-store',method:'HEAD'})).then(()=>set('s-web','ok','Online',location.protocol==='file:'?'aperto in locale':`risposta in ${Math.round(performance.now()-t0)} ms`)).catch(()=>set('s-web','bad','Errore'));
-   load('guild').then(g=>{if(!g)return set('s-sync','bad','Mai eseguito');const m=(Date.now()-new Date(g.updated))/60000;set('s-sync',m<20?'ok':m<180?'warn':'bad',ago(g.updated),new Date(g.updated).toLocaleString('it-IT'))});
+   load('guild').then(g=>{if(!g)return set('s-sync','bad','Mai eseguito');const m=(Date.now()-new Date(g.updated))/60000;
+    /* GitHub esegue l'aggiornamento automatico ogni poche ore (non ogni 10 minuti): fino a 12 ore è normale; oltre è un avviso, mai un "servizio non raggiungibile" */
+    set('s-sync',m<720?'ok':m<10080?'warn':'bad',ago(g.updated),new Date(g.updated).toLocaleString('it-IT'))});
    $('#checked').textContent=new Date().toLocaleTimeString('it-IT')};
   run();setInterval(run,60000)},
  supporta(){load('guild').then(g=>{if(!g)return;countOnReveal($('#boosts'),g.boosts);$('#blevel').textContent=g.boost_level??'–'});
