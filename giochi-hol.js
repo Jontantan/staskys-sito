@@ -40,7 +40,7 @@ function make(A){
     Q={key:'m'+[a.did,b.did].sort(),txt:'Chi dà voti più alti, in media?',a,b,va,vb,unit:'media'}}
    if(Q&&!used.has(Q.key)){used.add(Q.key);return Q}}
   return null}
- const card=(u,v,i,unit)=>`<button class="holc" data-i="${i}"><img src="${E(u.av)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/icon.png'"><b>${E(u.name)}</b><span class="holv" aria-live="polite">${st==='reveal'?`${fmtV(v)} <small>${E(unit)}</small>`:'?'}</span><kbd>${i+1}</kbd></button>`;
+ const card=(u,v,i,unit)=>`<button class="holc" data-i="${i}"><img src="${E(u.av)}" alt="" loading="lazy" data-fb="icon"><b>${E(u.name)}</b><span class="holv" aria-live="polite">${st==='reveal'?`${fmtV(v)} <small>${E(unit)}</small>`:'?'}</span><kbd>${i+1}</kbd></button>`;
  function show(){cur=question();if(!cur){end(true);return}st='ask';
   z.innerHTML=`<div class="qbox holq"><p class="qq">${cur.txt}</p>${cur.cover?`<img src="${E(cur.cover)}" alt="" class="holcover">`:''}<div class="holrow">${card(cur.a,cur.va,0,cur.unit)}<span class="holvs">VS</span>${card(cur.b,cur.vb,1,cur.unit)}</div></div>`;
   qa('.holc',z).forEach(b=>b.onclick=()=>answer(+b.dataset.i))}

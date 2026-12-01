@@ -338,7 +338,7 @@ function openDecos(u,rerender,opts){opts=opts||{};let eq=JSON.parse(JSON.stringi
    u.goal=g;q('#dmsg',box).textContent='🎯 Obiettivo salvato! Trovi la Quest '+(matchMedia('(max-width:900px)').matches?'sotto il passaporto.':'a destra, sopra “Membri simili”.');refreshQuest(u)});
   const ex=q('#dexit',box);ex&&(ex.onclick=()=>{test=false;applyTest();draw()});
   const sv=q('#dsave',box);sv&&(sv.onclick=async()=>{q('#dmsg',box).textContent='Salvataggio…';const err=await S.saveProfile({equipped:u.equipped});
-   if(err){q('#dmsg',box).textContent=/site_profiles|schema|relation/.test(err.message||'')?'Le decorazioni si salvano appena il database è aggiornato (fase 3).':'Non sono riuscito a salvare. Riprova.';return}real.frame=u.equipped.frame;Object.assign(real,JSON.parse(JSON.stringify(u.equipped)));close()})};
+   if(err){q('#dmsg',box).textContent=/^(Non hai|Al massimo|Decorazione non valida)/.test(err.message||'')?err.message:/site_profiles|schema|relation/.test(err.message||'')?'Le decorazioni si salvano appena il database è aggiornato (fase 3).':'Non sono riuscito a salvare. Riprova.';return}real.frame=u.equipped.frame;Object.assign(real,JSON.parse(JSON.stringify(u.equipped)));close()})};
  if(test)applyTest();
  draw()}
 

@@ -1,0 +1,2 @@
+/* patch 4.2: link diretto ai profili → staskys.it/u/<nome> apre profilo.html?u=<nome> */
+(function(){var m=location.pathname.match(/^\/u\/([^\/?#]+)\/?$/i);if(m)location.replace('/profilo?u='+m[1]+location.hash);var n=location.pathname.match(/^\/(index|giochi|scacchi|catalogo|classifica|eventi|server|livelli|ruoli|guide|staff|stato|supporta|profilo|awards|minecraft)\/?$/i);if(n&&location.pathname.slice(-1)==='/')location.replace(n[1]==='index'?'/':'/'+n[1].toLowerCase()+location.search+location.hash)})();

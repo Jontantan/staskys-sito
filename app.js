@@ -1,4 +1,8 @@
 /* Staskys — script comune (vanilla, nessuna libreria) */
+/* FIX-08 (CSP): niente più onerror="..." dentro l'HTML. Le immagini con data-fb si sistemano da sole se non si caricano: remove = sparisce · icon = icona del sito · hide = nascosta · av = prossimo avatar disponibile */
+document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.dataset||!t.dataset.fb)return;const m=t.dataset.fb;
+ if(m==='remove')t.remove();else if(m==='icon'){t.removeAttribute('data-fb');t.src='assets/icon.png'}else if(m==='hide')t.style.visibility='hidden';
+ else if(m==='av'){if(window.STASKYS&&window.STASKYS.avNext)window.STASKYS.avNext(t);else t.removeAttribute('data-fb')}},true);
 const S={GUILD:'1244253666295283713',INVITE:'T8cR8zMYcw',MC:'minecraft.staskys.it',
  ch:id=>`https://discord.com/channels/1244253666295283713/${id}`,
  C:{tickets:'1244649352992002170',candidature:'1245381979021643816',requisiti:'1245381846431432765',invito:'1245381887489474691',bump:'1253809769676931235',boost:'1245380099956670576',livelli:'1245382341128355863',verifica:'1245369748993216554',cmds:'1245382186258141214',updates:'1245379873548144661',chat:'1245382051364999168',info:'1245379655855374466',vanity:'1404042819978530876',giveaways:'1245380355184398366'}};
@@ -101,15 +105,15 @@ function mcStatus(el){const f=()=>$('#s-mc')&&getMC().then(d=>{const on=d.online
 
 /* ---------- componenti ---------- */
 const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/__(.+?)__/g,'$1').replace(/\*(.+?)\*/g,'<i>$1</i>').replace(/^(&gt;|-#)\s?/gm,'').replace(/^#+\s*/gm,'').replace(/https?:\/\/\S+/g,'').replace(/[~`]/g,'');
-function newsCard(n){return`<article class="reveal">${n.images&&n.images[0]?`<img src="${esc(n.images[0])}" alt="" loading="lazy" onerror="this.remove()">`:'<div class="ph" aria-hidden="true"><img src="assets/icon.png" alt=""></div>'}<div class="in"><p class="meta">${dateIT(n.date)} · ${esc(n.author)}</p><h3>${esc(n.title)}</h3><a class="open" href="${esc(n.url)}" target="_blank" rel="noopener">Clicca per saperne di più <span>→</span></a></div></article>`}
-function staffCards(list){return list.map(s=>`<div class="member reveal" tabindex="0"><div class="card3d"><img src="${esc(s.avatar)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/icon.png'"><b>${esc(s.name)}</b><span>${esc(s.role)}</span></div></div>`).join('')}
+function newsCard(n){return`<article class="reveal">${n.images&&n.images[0]?`<img src="${esc(n.images[0])}" alt="" loading="lazy" data-fb="remove">`:'<div class="ph" aria-hidden="true"><img src="assets/icon.png" alt=""></div>'}<div class="in"><p class="meta">${dateIT(n.date)} · ${esc(n.author)}</p><h3>${esc(n.title)}</h3><a class="open" href="${esc(n.url)}" target="_blank" rel="noopener">Clicca per saperne di più <span>→</span></a></div></article>`}
+function staffCards(list){return list.map(s=>`<div class="member reveal" tabindex="0"><div class="card3d"><img src="${esc(s.avatar)}" alt="" loading="lazy" data-fb="icon"><b>${esc(s.name)}</b><span>${esc(s.role)}</span></div></div>`).join('')}
 function tilt(root){if(!FINE||RM)return;$$('.member',root).forEach(m=>{const c=m.firstElementChild;m.addEventListener('pointermove',e=>{const r=m.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`rotateY(${x*14}deg) rotateX(${-y*14}deg)`});m.addEventListener('pointerleave',()=>c.style.transform='')})}
 
 /* ---------- pagine ---------- */
 const INIT={
  index(){liveCounts();
   load('news').then(d=>{const items=(d&&d.items)||[];let shown=3;const g=$('#newsgrid'),r=()=>{g.innerHTML=items.slice(0,shown).map(newsCard).join('')||'<p class="muted">Nessun annuncio al momento.</p>';observe(g);$('#more').hidden=shown>=items.length};r();$('#more').onclick=()=>{shown+=6;r()}});
-  load('guild').then(g=>{if(g&&g.motw){$('#motw').hidden=false;$('#motw-card').innerHTML=`<img src="${esc(g.motw.avatar)}" alt="" onerror="this.src='assets/icon.png'"><div><p class="label">Member of the Week</p><h3 style="font-size:1.6rem">${esc(g.motw.name)}</h3><p class="muted small">Complimenti! Riconoscimento settimanale dello staff.</p></div>`}})},
+  load('guild').then(g=>{if(g&&g.motw){$('#motw').hidden=false;$('#motw-card').innerHTML=`<img src="${esc(g.motw.avatar)}" alt="" data-fb="icon"><div><p class="label">Member of the Week</p><h3 style="font-size:1.6rem">${esc(g.motw.name)}</h3><p class="muted small">Complimenti! Riconoscimento settimanale dello staff.</p></div>`}})},
  server(){liveCounts()},
  minecraft(){mcStatus($('#mcstatus'));$('#copy').onclick=()=>copy(S.MC,$('#copy'),$('#ip'))},
  eventi(){load('events').then(d=>{const ev=((d&&d.events)||[]).filter(e=>!e.end||new Date(e.end)>new Date()||e.live),g=$('#events');

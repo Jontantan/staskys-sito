@@ -43,8 +43,8 @@ const A={sb,READY,E,LOCAL,user:null,
   const me=A.user&&A.profile(A.user);if(me&&did&&me.discord===did)add(me.avatar);
   if(/^\d+$/.test(did))add(A.defAv(did));add('assets/icon.png');return out},
  /* attributi per <img>: src = miglior avatar, gli altri in data-av come riserva */
- avAttr(did,...extra){const L=A.avList(did,...extra);return`src="${E(L[0])}" data-av="${E(L.slice(1).join(' '))}" onerror="STASKYS.avNext(this)"`},
- avNext(img){const L=(img.dataset.av||'').split(' ').filter(Boolean);if(!L.length){img.onerror=null;return}img.dataset.av=L.slice(1).join(' ');img.src=L[0]},
+ avAttr(did,...extra){const L=A.avList(did,...extra);return`src="${E(L[0])}" data-av="${E(L.slice(1).join(' '))}" data-fb="av"`},
+ avNext(img){const L=(img.dataset.av||'').split(' ').filter(Boolean);if(!L.length){img.removeAttribute('data-fb');return}img.dataset.av=L.slice(1).join(' ');img.src=L[0]},
  /* UPDATE 3: la funzione super-endpoint nuova è già pubblicata? (risponde v:3 a ?type=ping).
     Finché non lo è, le parti che la usano mostrano "In arrivo tra poco ⏳" e si accendono da sole appena è online (controllo ogni 5 min). */
  SOON:'In arrivo tra poco ⏳',

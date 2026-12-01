@@ -39,7 +39,7 @@ function hero(){const ph=set.phase,idx=STEPS.findIndex(s=>s[0]===ph);
  <ol class="aw-steps">${STEPS.map(([k,t,d],i)=>`<li class="${i<idx?'done':i===idx?'now':''}"><span class="aw-dot">${i<idx?'✓':i+1}</span><b>${t}</b><small>${E(when[k])}</small><p>${d}</p></li>`).join('')}</ol>
  ${!A.DEMO&&!A.user&&(ph==='nomination'||ph==='finale')&&A.READY?'<button class="btn" id="awlogin">Accedi con Discord per votare</button>':''}</section>`}
 function tabs(){return`<div class="seg aw-tabs" id="awtabs">${CATS.map(c=>`<button data-c="${c}" class="${c===cat?'active':''}">${W.CATS[c][0]} ${W.CATS[c][1]}</button>`).join('')}</div>`}
-const cv=(x,cls='')=>x&&x.cover?`<img class="${cls}" src="${E(A.thumb(x.cover))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:`<i class="${cls} ph">★</i>`;
+const cv=(x,cls='')=>x&&x.cover?`<img class="${cls}" src="${E(A.thumb(x.cover))}" alt="" loading="lazy" data-fb="hide">`:`<i class="${cls} ph">★</i>`;
 function card(a){const ph=set.phase,L=a.modo==='auto'?(auto[a.id]||[]):[];
  const head=`<header><h3>${E(a.nome)}</h3>${a.top?'<span class="aw-top">Premio principale</span>':''}</header>`;
  if(a.modo==='auto')return`<article class="aw-card auto${a.top?' big':''}">${head}<p class="muted small">${E(a.info)}</p>${L.length?`<ul class="aw-fin">${L.map((x,i)=>`<li class="${ph==='risultati'&&!i?'win':''}">${cv(x)}${x.cover2?cv({cover:x.cover2}):''}<span><b>${E(x.title)}</b><small>${E(x.detail)}</small></span>${ph==='risultati'?`<em>${['🥇','🥈','🥉'][i]}</em>`:i?'':'<em class="lead-now">in testa</em>'}</li>`).join('')}</ul>`:'<p class="muted small">Ancora nessun dato.</p>'}<span class="aw-auto">Automatico</span></article>`;

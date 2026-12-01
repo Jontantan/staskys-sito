@@ -25,3 +25,15 @@ Il token va tenuto nel servizio che fa la chiamata (mai nei file del sito né in
 
 Finché le tabelle degli Awards non esistono su Supabase, `W.LIVE=false` in `awards-config.js` tiene tutto spento (nessuna richiesta, scheda profilo nascosta).
 Quando si lancia `fase3-awards.sql`, mettere `W.LIVE=true`.
+
+## Sicurezza: Content-Security-Policy
+
+Ogni pagina ha, come primo elemento dell'`<head>`, un `<meta http-equiv="Content-Security-Policy">` (GitHub Pages non permette di mandare intestazioni HTTP).
+Dice al browser da dove può caricare codice, dati e immagini; se qualcuno riuscisse a inserire uno script nella pagina, il browser non lo eseguirebbe.
+
+- **Script**: solo i file del sito + due file precisi su jsDelivr (`supabase.js` 2.118.0 e `xlsx.full.min.js` 0.18.5). Niente script scritti dentro le pagine e niente `onclick=`/`onerror=` nell'HTML (le immagini che si sistemano da sole usano `data-fb`, gestito da `app.js`).
+- **Connessioni (`connect-src`)**: il sito, Supabase (anche `wss:` per gli scacchi dal vivo), Discord, AniList, Open Library, Kitsu, Jikan, mcsrvstat e i siti delle copertine (TMDB, AniList, RAWG, Open Library) per il ritaglio.
+- **Stile**: `'unsafe-inline'` serve perché molti pezzi dell'interfaccia usano `style="..."`; i font sono Google Fonts. **Immagini**: qualsiasi indirizzo `https:` (le copertine arrivano da molti siti).
+- **Scacchi** hanno in più `'wasm-unsafe-eval'` per il motore Stockfish (worker dallo stesso sito).
+- **Se aggiungi un servizio nuovo** (un'altra API, un altro sito di immagini caricate via `fetch`, un altro script esterno) va aggiunto alla riga CSP **di tutte le pagine**, altrimenti il browser lo blocca (in console compare "Refused to connect/load…"). Il test: aprire ogni pagina con la console e controllare che non ci siano errori "Content Security Policy".
+- Limite: con un `<meta>` non si possono usare `frame-ancestors` (impedire che il sito venga messo in un iframe altrui) né `report-uri`: servirebbero intestazioni HTTP (per esempio mettendo Cloudflare davanti al dominio).
