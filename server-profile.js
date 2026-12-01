@@ -9,7 +9,9 @@
 (function(){
 const G='1244253666295283713',CDN='https://cdn.discordapp.com',HASH=/^(a_)?[0-9a-f]{32}$/,ID=/^\d{5,25}$/;
 const BAD=/[\p{L}\d_]*(?:froc|ricchion|nigg|fag+ot|finocch|ritardat|mongoloid|puttan|zoccol)[\p{L}\d_]*|\bnegr[oiae]\b|\btroi[ae]\b/giu;
-const clean=n=>String(n||'').replace(BAD,'***').trim().slice(0,64);
+/* sicurezza: < e > diventano ‹ › così un nickname non può mai diventare codice HTML */
+const noTag=t=>String(t==null?'':t).replace(/[<>]/g,c=>c==='<'?'‹':'›');
+const clean=n=>noTag(String(n||'').replace(BAD,'***')).trim().slice(0,64);
 const pic=(path,h,size)=>HASH.test(h||'')?`${CDN}/${path}/${h}.${h.startsWith('a_')?'gif':'png'}?size=${size}`:'';
 const defAv=did=>{try{return`${CDN}/embed/avatars/${Number((BigInt(did)>>22n)%6n)}.png`}catch(e){return''}};
 const okUrl=u=>typeof u==='string'&&/^https:\/\/cdn\.discordapp\.com\//.test(u)?u:'';
@@ -30,8 +32,8 @@ function load(sb){return P||(P=Promise.all([
   sb?Promise.resolve(sb.from('site_profiles').select('*').limit(5000)).then(r=>r.error?[]:r.data||[],()=>[]):[]
  ]).then(([mj,sp])=>{const out={},at=Date.parse(mj&&mj.updated)||0;
   Object.entries((mj&&mj.members)||{}).forEach(([id,x])=>{if(!x||!ID.test(id))return;
-   out[id]={nick:clean(x.nick),avatar:okUrl(x.avatar),avatar2:okUrl(x.global_avatar),banner:okUrl(x.banner),username:x.username||'',joined:x.joined||'',in_server:x.in_server!==false,at,src:'bot',
-    /* patch 4.2: ruolo dello staff nel server (dal bot) */role:typeof x.role==='string'?x.role.slice(0,30):'',role_color:/^#[0-9a-f]{6}$/i.test(x.role_color||'')?x.role_color:''}});
+   out[id]={nick:clean(x.nick),avatar:okUrl(x.avatar),avatar2:okUrl(x.global_avatar),banner:okUrl(x.banner),username:noTag(x.username||''),joined:noTag(x.joined||''),in_server:x.in_server!==false,at,src:'bot',
+    /* patch 4.2: ruolo dello staff nel server (dal bot) */role:typeof x.role==='string'?noTag(x.role.slice(0,30)):'',role_color:/^#[0-9a-f]{6}$/i.test(x.role_color||'')?x.role_color:''}});
   sp.forEach(r=>{const id=String(r.discord_id||''),p=fromDc(id,r.dc);if(!p)return;const m=out[id];
    if(!m){out[id]=p;return}
    if(p.at>m.at){out[id]={...m,...p,nick:p.nick||m.nick,username:m.username||'',joined:m.joined,alt:m.avatar}}else m.alt=p.avatar});

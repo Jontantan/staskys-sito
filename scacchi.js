@@ -623,11 +623,11 @@ async function handleSfidaLink(id){
 function linkModal(kind,g){
 
  const old=document.getElementById('clinkm');if(old)old.remove();
- const n=g&&g.challenger_did?nameOf(g.challenger_did):'Un membro';
+ const n=E(g&&g.challenger_did?nameOf(g.challenger_did):'Un membro'); /* escape: il nickname arriva dall'esterno */
  const meta=g?`${g.mode==='live'?'⏱️ Dal vivo':'✉️ Per corrispondenza'} · ${g.ranked?'🏆 Ranked':'🤝 Amichevole'}`:'';
  const msg={
-  login:{h:`${n} ti sfida a scacchi!`,p:meta+'<br>Accedi con Discord per accettare. Poi torni qui, sullo stesso link.',ok:'Accedi con Discord',no:''},
-  accept:{h:`${n} ti sfida a scacchi!`,p:meta+'<br>Il link vale 24 ore.',ok:'Accetta',no:'Rifiuta'},
+  login:{h:`${n} ti sfida a scacchi!`,p:E(meta)+'<br>Accedi con Discord per accettare. Poi torni qui, sullo stesso link.',ok:'Accedi con Discord',no:''},
+  accept:{h:`${n} ti sfida a scacchi!`,p:E(meta)+'<br>Il link vale 24 ore.',ok:'Accetta',no:'Rifiuta'},
   expired:{h:'Questo link è scaduto',p:'I link di sfida valgono 24 ore. Chiedi un link nuovo a chi ti ha sfidato.',ok:'',no:'Vai alla lobby'},
   cancelled:{h:'Questa sfida è stata annullata',p:'Chi ha creato il link lo ha ritirato.',ok:'',no:'Vai alla lobby'},
   used:{h:'Questa sfida è già stata accettata',p:'Qualcun altro ha già aperto questo link e ha accettato.',ok:'',no:'Vai alla lobby'},

@@ -72,7 +72,7 @@ const A={sb,READY,E,LOCAL,user:null,
  /* demo: dati finti salvati solo nel browser, per l'anteprima */
  DEMO:/[?&]demo\b/.test(location.search),
  /* copre parole offensive nei nickname (stessa lista di _scripts/members_sync.py) */
- clean:n=>String(n||'').replace(/[\p{L}\d_]*(?:froc|ricchion|nigg|fag+ot|finocch|ritardat|mongoloid|puttan|zoccol)[\p{L}\d_]*|\bnegr[oiae]\b|\btroi[ae]\b/giu,'***').trim()
+ clean:n=>String(n||'').replace(/[<>]/g,c=>c==='<'?'‹':'›').replace(/[\p{L}\d_]*(?:froc|ricchion|nigg|fag+ot|finocch|ritardat|mongoloid|puttan|zoccol)[\p{L}\d_]*|\bnegr[oiae]\b|\btroi[ae]\b/giu,'***').trim()
 };
 /* subito dopo il login con Discord: salva il tuo profilo del server (avatar, nickname, banner) per tutti; max 4 secondi */
 /* patch 4.2: se la rete non risponde ma l'accesso è salvato, aspetta e riprova (niente pagina "Accedi" per sbaglio) */
