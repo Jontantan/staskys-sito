@@ -23,6 +23,8 @@ const A={sb,READY,E,LOCAL,user:null,
  mem:{},
  /* nome da mostrare: nickname nel server se c'è, altrimenti quello salvato */
  nameOf(did,fb){const m=A.mem[String(did||'')];return A.clean((m&&m.in_server!==false&&m.nick)||fb||'')},
+ /* miniature: per le griglie basta la copertina AniList "medium" (230×325, ~150 KB) invece della "large" (460×650, ~570 KB) */
+ thumb(u){return typeof u==='string'?u.replace(/(\/anilistcdn\/media\/(?:anime|manga)\/cover\/)(?:large|extraLarge)\//,'$1medium/'):u},
  /* banner del profilo Discord (prima quello del server) */
  bannerOf(did){const m=A.mem[String(did||'')];return(m&&m.banner)||''},
  /* tu, come ti vedono gli altri (profilo del server); se non ancora caricato, l'ultimo salvato nel browser, poi il login */
