@@ -90,7 +90,7 @@ function session(sb){if(!sb)return Promise.resolve(null);
    il token insieme e non cancellano l'accesso (supabase-js 2.118, senza lock, lo fa) */
 function navLock(name,ms,fn){
   if(!(navigator.locks&&navigator.locks.request))return fn();
-  if(ms===0)return navigator.locks.request(name,{mode:'exclusive',ifAvailable:true},lk=>{if(!lk){const e=new Error('lock');e.name='LockBusy';e.isAcquireTimeout=true;throw e}return fn()});
+  if(ms===0)return navigator.locks.request(name,{mode:'exclusive',ifAvailable:true},lk=>lk?fn():undefined /* occupato: salta questo giro senza errore (ci riprova la libreria tra 30 s) */);
   if(!(ms>0))return navigator.locks.request(name,{mode:'exclusive'},fn);
   const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms);
   return navigator.locks.request(name,{mode:'exclusive',signal:ac.signal},()=>{clearTimeout(t);return fn()})
