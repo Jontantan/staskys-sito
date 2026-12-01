@@ -9,10 +9,32 @@
 //            → per ogni riga il titolo trovato su TMDB/RAWG (import Letterboxd, IMDb, Trakt, MyGameList), max 60 per volta
 //      GET  ...?type=trakt&user=nome     → voti e visti di un profilo Trakt PUBBLICO (serve il secret TRAKT_CLIENT_ID)
 //      GET  ...?type=mal&user=nome&list=anime|manga → lista MyAnimeList pubblica (serve il secret MAL_CLIENT_ID)
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
+// SICUREZZA (FIX-06): solo il sito può chiamare questa funzione (da un browser), ogni IP ha un tetto di richieste al minuto
+// e gli errori interni non vengono mai mandati al browser (potrebbero contenere l'indirizzo con le chiavi RAWG/TMDB).
+const ALLOWED_ORIGINS = ["https://staskys.it", "https://www.staskys.it"];
+const originOk = (o: string | null) => !!o && (ALLOWED_ORIGINS.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o));
+const corsFor = (o: string | null) => ({
+  "Access-Control-Allow-Origin": originOk(o) ? (o as string) : ALLOWED_ORIGINS[0],
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Vary": "Origin",
+});
+// tetto semplice per IP (in memoria: vale per ogni istanza della funzione, basta a fermare gli abusi più banali)
+const HITS = new Map<string, number[]>();
+const tooMany = (ip: string, kind: "get" | "post") => {
+  const now = Date.now(), key = kind + ":" + ip, max = kind === "post" ? 12 : 90;
+  const L = (HITS.get(key) || []).filter((t) => now - t < 60_000);
+  L.push(now); HITS.set(key, L);
+  if (HITS.size > 5000) for (const [k, v] of HITS) if (!v.some((t) => now - t < 60_000)) HITS.delete(k);
+  return L.length > max;
+};
+// messaggi che si possono mostrare all'utente; tutto il resto diventa un messaggio generico
+const PUBLIC_ERR = /^(TRAKT_NON_ATTIVO|MAL_NON_ATTIVO|Nome utente non valido|Utente non trovato o lista privata|Profilo Trakt non trovato o privato|id non valido)$/;
+const pubErr = (e: unknown) => {
+  const m = String((e as Error)?.message || e);
+  if (PUBLIC_ERR.test(m)) return m;
+  console.error("catalog-search error:", m.replace(/([?&](?:api_)?key=)[^&\s)]+/gi, "$1***"));
+  return "Servizio temporaneamente non disponibile";
 };
 type Item = { id: string; type: string; title: string; year: number | null; cover: string | null; sub: string; eps?: number | null };
 
@@ -176,15 +198,19 @@ async function mal(user: string, list: string) {
   }
   return out;
 }
-const J = (o: any, status = 200, cache = true) => new Response(JSON.stringify({ v: 3, ...o }), {
-  status, headers: { ...CORS, "Content-Type": "application/json", ...(cache && status === 200 ? { "Cache-Control": "public, max-age=600" } : {}) } });
-
 Deno.serve(async (req) => {
+  const origin = req.headers.get("origin");
+  const CORS = corsFor(origin);
+  const J = (o: any, status = 200, cache = true) => new Response(JSON.stringify({ v: 3, ...o }), {
+    status, headers: { ...CORS, "Content-Type": "application/json", ...(cache && status === 200 ? { "Cache-Control": "public, max-age=600" } : {}) } });
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (!originOk(origin)) return new Response(JSON.stringify({ v: 3, items: [], error: "Richiesta non consentita" }), { status: 403, headers: { ...CORS, "Content-Type": "application/json" } });
+  const ip = (req.headers.get("cf-connecting-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0] || "?").trim();
+  if (tooMany(ip, req.method === "POST" ? "post" : "get")) return new Response(JSON.stringify({ v: 3, items: [], error: "Troppe richieste, riprova tra un minuto" }), { status: 429, headers: { ...CORS, "Content-Type": "application/json", "Retry-After": "60" } });
   const url = new URL(req.url);
   if (req.method === "POST") {
     try { const b = await req.json(); if (b?.action === "match") return J({ items: await match(b.items) }, 200, false); return J({ error: "azione sconosciuta" }, 400); }
-    catch (e) { return J({ items: [], error: String((e as Error).message || e) }, 502); }
+    catch (e) { return J({ items: [], error: pubErr(e) }, 502); }
   }
   const type = url.searchParams.get("type") || "anime";
   const q = (url.searchParams.get("q") || "").trim().slice(0, 80);
@@ -199,7 +225,7 @@ Deno.serve(async (req) => {
       headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "public, max-age=600" },
     });
   } catch (e) {
-    return new Response(JSON.stringify({ v: 3, items: [], error: String((e as Error).message || e) }), {
+    return new Response(JSON.stringify({ v: 3, items: [], error: pubErr(e) }), {
       status: 502, headers: { ...CORS, "Content-Type": "application/json" },
     });
   }
