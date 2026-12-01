@@ -204,7 +204,7 @@ Deno.serve(async (req) => {
   const J = (o: any, status = 200, cache = true) => new Response(JSON.stringify({ v: 3, ...o }), {
     status, headers: { ...CORS, "Content-Type": "application/json", ...(cache && status === 200 ? { "Cache-Control": "public, max-age=600" } : {}) } });
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
-  if (!originOk(origin)) return new Response(JSON.stringify({ v: 3, items: [], error: "Richiesta non consentita" }), { status: 403, headers: { ...CORS, "Content-Type": "application/json" } });
+  if (!originOk(origin) && new URL(req.url).searchParams.get("type") !== "ping") return new Response(JSON.stringify({ v: 3, items: [], error: "Richiesta non consentita" }), { status: 403, headers: { ...CORS, "Content-Type": "application/json" } });
   const ip = (req.headers.get("cf-connecting-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0] || "?").trim();
   if (tooMany(ip, req.method === "POST" ? "post" : "get")) return new Response(JSON.stringify({ v: 3, items: [], error: "Troppe richieste, riprova tra un minuto" }), { status: 429, headers: { ...CORS, "Content-Type": "application/json", "Retry-After": "60" } });
   const url = new URL(req.url);
