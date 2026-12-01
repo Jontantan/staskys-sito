@@ -7,6 +7,8 @@ try{if(/^https?:$/.test(location.protocol)&&/\.html$/.test(location.pathname)&&!
 const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
 const STILL=/[?&]still\b/.test(location.search);if(STILL)document.documentElement.classList.add('still');
 const RM=STILL||matchMedia('(prefers-reduced-motion: reduce)').matches,FINE=matchMedia('(hover: hover) and (pointer: fine)').matches;
+/* avatar Discord che non esiste più (cambiato avatar → vecchio indirizzo 404): se l'immagine non ha già un suo ripiego, si mette il logo */
+document.addEventListener('error',e=>{const i=e.target;if(i&&i.tagName==='IMG'&&!i.onerror&&!i.dataset.fb&&/^https:\/\/cdn\.discordapp\.com\//.test(i.currentSrc||i.src)){i.dataset.fb='1';i.src='assets/icon-128.png'}},true);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>Number(n).toLocaleString('it-IT');
 const BAKED=window.STASKYS_DATA||{};
