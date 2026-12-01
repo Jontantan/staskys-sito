@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30T14:36:04.708320+00:00",
+ "updated": "2026-12-01T04:59:18.322407+00:00",
  "groups": {
   "staff": [
    {
@@ -110,7 +110,7 @@
    {
     "name": "Member",
     "color": null,
-    "members": 1955,
+    "members": 1956,
     "how": "Si ottiene completando la verifica."
    }
   ],
@@ -124,7 +124,7 @@
    {
     "name": "Rosa chiaro",
     "color": "#ff90bb",
-    "members": 88,
+    "members": 89,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -196,7 +196,7 @@
    {
     "name": "Rosso scuro",
     "color": "#7d0a0a",
-    "members": 81,
+    "members": 80,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -220,7 +220,7 @@
    {
     "name": "Blu",
     "color": "#3674b5",
-    "members": 183,
+    "members": 184,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -320,31 +320,31 @@
    {
     "name": "Polls",
     "color": null,
-    "members": 439,
+    "members": 440,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Annunci",
     "color": null,
-    "members": 416,
+    "members": 418,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Giveaways",
     "color": null,
-    "members": 505,
+    "members": 506,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Events",
     "color": null,
-    "members": 356,
+    "members": 357,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Mini events",
     "color": "#95a5a6",
-    "members": 96,
+    "members": 97,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -356,7 +356,7 @@
    {
     "name": "Revival Vocal",
     "color": null,
-    "members": 467,
+    "members": 468,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -438,7 +438,7 @@
   {
    "level": 10,
    "name": "Livello 10",
-   "members": 274
+   "members": 275
   },
   {
    "level": 15,
