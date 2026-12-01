@@ -54,7 +54,7 @@ function social(sb){
  return socialP=new Promise(res=>{
   const prev=window.STASKYS;
   if(!prev)window.STASKYS={sb,DEMO:false,user:null,hasR:r=>r&&r.rating!=null&&r.rating!==''&&!isNaN(+r.rating),addAv(){},avList:()=>[],nameOf:(d,f)=>f||'',loadMembers:()=>Promise.resolve({}),profile:()=>({discord:''})};
-  const sc=document.createElement('script');sc.src='social.js?v=10';
+  const sc=document.createElement('script');sc.src='social.js?v=11';
   const done=()=>{if(!prev)delete window.STASKYS;res(window.STASKYS_SOCIAL||null)};
   sc.onload=sc.onerror=done;document.head.appendChild(sc)})}
 let statsP=null;const catP=new Map();
