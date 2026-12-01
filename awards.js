@@ -106,9 +106,11 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches||/
 
 /* ---------- avvio ---------- */
 async function start(){await A.ready;me=A.DEMO?S.DEMO_ME:(A.user?A.profile(A.user).discord:'');
- [set,votes,all]=await Promise.all([W.loadSettings(),W.myVotes(),S.loadAll()]);mine=all.filter(r=>String(r.discord_id)===me);
+ [set,votes]=await Promise.all([W.loadSettings(),W.myVotes()]);
+ /* nella fase "presto" (o con le tabelle non ancora create) non serve scaricare i voti di tutti: si mostra solo la vetrina */
+ const heavy=A.DEMO||set.phase!=='presto';all=heavy?await S.loadAll():[];mine=all.filter(r=>String(r.discord_id)===me);
  if(A.DEMO&&mine.length===0)mine=all.filter(r=>r.discord_id===S.DEMO_ME);
- await computeAuto();
+ if(heavy)await computeAuto();
  if(set.phase==='finale'||set.phase==='risultati'){
   if(A.DEMO){fin=demoFinal();res=demoRes(fin)}
   else{const g=(rows,key)=>{const o={};(rows||[]).forEach(r=>(o[r.award_id]=o[r.award_id]||[]).push({...r,[key]:+r[key]}));return o};

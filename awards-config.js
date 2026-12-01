@@ -48,10 +48,14 @@ window.STASKYS_AWARDS={
 };
 (function(W){const A=window.STASKYS;
  W.byId=Object.fromEntries(W.AWARDS.map(a=>[a.id,a]));
+ /* INTERRUTTORE: false finché le tabelle degli Awards non sono state create su Supabase (fase3-awards.sql).
+    Con false il sito non le interroga (niente errori 404, niente caricamento pesante) e la scheda "I miei Awards" del profilo non compare.
+    Quando lanci l'SQL degli Awards, metti true. In DEMO (?demo=1) gli Awards funzionano sempre. */
+ W.LIVE=false;
  /* impostazioni: dal database; in DEMO si può provare ogni fase con ?fase=nomination|finale|risultati */
  W.loadSettings=async()=>{const def={year:W.YEAR,phase:'presto'};
   if(A&&A.DEMO){const f=new URLSearchParams(location.search).get('fase');return{...def,phase:W.FASI[f]?f:'presto',demo:true}}
-  if(!A||!A.sb)return def;
+  if(!A||!A.sb||!W.LIVE)return{...def,missing:true};
   const {data,error}=await A.sb.from('award_settings').select('*').eq('id',1).limit(1);
   return error||!data||!data[0]?{...def,missing:!!error}:{...def,...data[0]}};
  /* "vissuto nel 2026": titoli del tuo catalogo visti/in corso/droppati aggiornati nel 2026 o usciti nel 2026 */
@@ -59,7 +63,7 @@ window.STASKYS_AWARDS={
  const DK='demo_awards_'+W.YEAR;
  W.myVotes=async()=>{const out={nom:{},final:{}};
   if(A.DEMO){try{return Object.assign(out,JSON.parse(localStorage[DK]||'{}'))}catch(e){return out}}
-  await A.ready;if(!A.sb||!A.user)return out;
+  await A.ready;if(!A.sb||!A.user||!W.LIVE)return out;
   const {data}=await A.sb.from('award_votes').select('round,award_id,choice_key,title,detail,cover').eq('user_id',A.user.id);
   (data||[]).forEach(v=>out[v.round][v.award_id]=v);return out};
  W.saveVote=async(round,award_id,c)=>{const row={round,award_id,choice_key:String(c.choice_key).slice(0,200),title:String(c.title||'').slice(0,300),detail:c.detail?String(c.detail).slice(0,120):null,cover:c.cover&&/^https:\/\//.test(c.cover)?c.cover:null};

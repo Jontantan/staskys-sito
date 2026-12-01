@@ -134,7 +134,7 @@ async function fillChess(u){const box=q('#pfchess .pfc-body');if(!box)return;con
  const res=x=>{if(x.result==='1/2-1/2')return['½','pari'];const w=(x.result==='1-0')===(x.white_did===did);return w?['V','win']:['S','loss']};
  box.innerHTML=elo('live')+elo('corr')+(G.length?`<ol class="pfc-games">${G.map(x=>{const o=x.white_did===did?x.black_did:x.white_did,[t,c]=res(x);return`<li><span class="pfc-r ${c}">${t}</span><a href="/scacchi?g=${x.id}">vs ${E(A.nameOf(o,'')||'membro')}</a><small class="muted tiny">${x.ranked?'classificata':'amichevole'}</small></li>`}).join('')}</ol>`:`<p class="muted tiny">${u.isMe?'Non hai ancora giocato.':'Nessuna partita finita.'}</p>`)}
 function pageHTML(u,ctx){
- const secs={t10:`<section class="card t10card sec" data-sec="t10" id="t10">${topHTML(u,ctx.kind)}</section>`,cats:catsHTML(u),awards:u.isMe&&W?awardsCard():''};
+ const secs={t10:`<section class="card t10card sec" data-sec="t10" id="t10">${topHTML(u,ctx.kind)}</section>`,cats:catsHTML(u),awards:u.isMe&&W&&(W.LIVE||A.DEMO)?awardsCard():''};
  return`${u.demo?`<div class="demo-ribbon">DEMO · ${u.isMe?'profilo di esempio':'confronto di esempio'} con dati finti</div>`:''}
  <section class="pf-wrap">
  <div class="pf-main">
