@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T04:59:18.322407+00:00",
+ "updated": "2026-12-01T23:29:17.909374+00:00",
  "groups": {
   "staff": [
    {
@@ -110,7 +110,7 @@
    {
     "name": "Member",
     "color": null,
-    "members": 1956,
+    "members": 1953,
     "how": "Si ottiene completando la verifica."
    }
   ],
@@ -118,13 +118,13 @@
    {
     "name": "Rosa",
     "color": "#ca618b",
-    "members": 227,
+    "members": 228,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Rosa chiaro",
     "color": "#ff90bb",
-    "members": 89,
+    "members": 88,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -184,7 +184,7 @@
    {
     "name": "Rosso",
     "color": "#c5172e",
-    "members": 314,
+    "members": 313,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -202,7 +202,7 @@
    {
     "name": "Verde",
     "color": "#6ec207",
-    "members": 95,
+    "members": 94,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -262,7 +262,7 @@
    {
     "name": "Bianco",
     "color": "#ffffff",
-    "members": 166,
+    "members": 165,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -320,19 +320,19 @@
    {
     "name": "Polls",
     "color": null,
-    "members": 440,
+    "members": 439,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Annunci",
     "color": null,
-    "members": 418,
+    "members": 419,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Giveaways",
     "color": null,
-    "members": 506,
+    "members": 507,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -344,7 +344,7 @@
    {
     "name": "Mini events",
     "color": "#95a5a6",
-    "members": 97,
+    "members": 96,
     "how": "Scegli da Canali & Ruoli."
    },
    {
