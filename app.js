@@ -31,7 +31,7 @@ const ME=(()=>{try{const t=JSON.parse(localStorage['sb-otxtpwojvuyxksrsfpdl-auth
  const tab=(p,t,href,extra='')=>`<a href="${href}" class="${p===PAGE?'active':''}" ${extra}><svg viewBox="0 0 24 24" aria-hidden="true">${ico[p]}</svg><span>${t}</span></a>`;
  document.body.insertAdjacentHTML('afterbegin',`<div class="progress" id="progress"></div><div class="spot" id="spot"></div>
  <div id="topbar"></div>
- <header class="nav"><a href="/" class="brand"><img src="assets/icon.png" alt="">Staskys</a>
+ <header class="nav"><a href="/" class="brand"><img src="assets/icon-128.png" alt="" width="28" height="28">Staskys</a>
  <nav id="menu">${main.map(link).join('')}<div class="navmore${inMore?' has-active':''}"><button type="button" aria-haspopup="true" aria-expanded="false">Altro <span aria-hidden="true">▾</span></button><div class="more-pop">${more.map(link).join('')}</div></div></nav>
  ${acc}
  <a class="btn sm magnetic join" href="${INVITE_URL}" target="_blank" rel="noopener">Entra</a>
@@ -39,7 +39,7 @@ const ME=(()=>{try{const t=JSON.parse(localStorage['sb-otxtpwojvuyxksrsfpdl-auth
  <div class="sheet" id="sheet" aria-hidden="true"><div class="sheet-in"><p class="label">Tutte le pagine</p><div class="sheet-grid">${PAGES.map(link).join('')}<a href="/profilo"${PAGE==='profilo'?' class="active"':''}>Profilo</a></div><a class="btn" href="${INVITE_URL}" target="_blank" rel="noopener">Entra nel server Discord</a></div></div>
  <nav class="tabbar" aria-label="Navigazione rapida">${tab('index','Home','/')}${tab('giochi','Giochi','/giochi')}${tab('catalogo','Catalogo','/catalogo')}${tab('profilo','Profilo','/profilo')}<button type="button" id="tabmore" class="${inMore?'active':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ico.altro}</svg><span>Altro</span></button></nav>`);
  document.body.insertAdjacentHTML('beforeend',`<footer><div class="foot">
-  <div><a href="/" class="brand"><img src="assets/icon.png" alt="">Staskys</a><p class="muted small" style="margin-top:.8rem">Chatting · Eventi · Anime. Community italiana su Discord dal 2022.</p>
+  <div><a href="/" class="brand"><img src="assets/icon-128.png" alt="" width="28" height="28">Staskys</a><p class="muted small" style="margin-top:.8rem">Chatting · Eventi · Anime. Community italiana su Discord dal 2022.</p>
   <div class="social"><a href="${INVITE_URL}" target="_blank" rel="noopener">Discord</a><a href="https://www.instagram.com/stas.kys" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@stas.kys" target="_blank" rel="noopener">TikTok</a><a href="https://disboard.org/it/server/${S.GUILD}" target="_blank" rel="noopener">Disboard</a></div></div>
   <nav>${PAGES.map(([p,t])=>`<a href="${p==='index'?'/':'/'+p}">${t}</a>`).join('')}<a href="/profilo">Profilo</a></nav>
   <div class="copy"><span>© Staskys</span><span>Non affiliato a Discord Inc.</span></div></div></footer>
