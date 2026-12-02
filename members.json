@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T23:29:21.705153+00:00",
+ "updated": "2026-12-02T18:23:58.346335+00:00",
  "members": {
   "1101442673769992204": {
    "in_server": true,
@@ -22,6 +22,15 @@
    "joined": "2026-03-19",
    "role": "Co-owner",
    "role_color": ""
+  },
+  "1279377243470037033": {
+   "in_server": true,
+   "nick": "k",
+   "username": "kliv7",
+   "avatar": "https://cdn.discordapp.com/avatars/1279377243470037033/4f8a425c6321dd976d4fbba011b7a2cb.png?size=256",
+   "global_avatar": "https://cdn.discordapp.com/avatars/1279377243470037033/4f8a425c6321dd976d4fbba011b7a2cb.png?size=256",
+   "banner": "",
+   "joined": "2026-10-24"
   },
   "1288884213067546701": {
    "in_server": true,
