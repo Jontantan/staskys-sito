@@ -34,9 +34,11 @@ function crown(x,cx,cy,s){const g=x.createLinearGradient(cx,cy-s,cx,cy+s*.5);g.a
  x.fillStyle='#ef4444';x.beginPath();x.arc(cx,cy+s*.12,s*.13,0,7);x.fill();x.fillStyle='#38bdf8';[-.58,.58].forEach(o=>{x.beginPath();x.arc(cx+s*o,cy+s*.2,s*.09,0,7);x.fill()})}
 
 const KEYS=()=>Object.keys(A.KINDS);
-/* link diretto al profilo: staskys.it/u/<nome utente Discord> (lo apre 404.html → profilo.html?u=…) */
+/* link diretto al profilo: staskys.it/u/<nome utente Discord> (pagina generata u/<nome>/index.html; se non esiste ancora, 404.html → profilo.html?u=…) */
 function profileUrl(u){if(u.demo)return location.origin+'/profilo?demo=1';
- return 'https://staskys.it/u/'+encodeURIComponent(u.username||u.did)}
+ /* stessa regola di uslug() in _scripts/make_profile_pages.py: minuscolo, solo a-z 0-9 . _ -, senza punti iniziali/finali */
+ const nm=String(u.username||'').toLowerCase().replace(/[^a-z0-9._-]/g,'').replace(/^\.+|\.+$/g,'');
+ return 'https://staskys.it/u/'+encodeURIComponent(nm||u.did)}
 function layout(u,opts){const bad=(u.equipped.badges||[]).length,n=opts.kinds.length,small=n>2;
  const cw=small?150:180,ch=small?225:270,row=70+40+ch+50;
  let y=540-30+170+92+78+(bad?66:0)+(u.bio?54:0);if(opts.stats)y+=60+328;

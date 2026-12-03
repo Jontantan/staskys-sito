@@ -3,6 +3,9 @@
 (function(){
 const A=window.STASKYS,S=window.STASKYS_SOCIAL,D=window.STASKYS_DECO,W=window.STASKYS_AWARDS,E=A.E,q=(s,r=document)=>r.querySelector(s),qa=(s,r=document)=>[...r.querySelectorAll(s)];
 const root=q('#pf'),P=new URLSearchParams(location.search);
+/* pagine /u/<nome>/ (generate da _scripts/make_profile_pages.py): il nome sta nel percorso, non in ?u= */
+{const pm=location.pathname.match(/^\/u\/([^\/?#]+)/i);if(pm&&!P.has('u'))try{P.set('u',decodeURIComponent(pm[1]))}catch(e){}}
+
 const fmt=n=>Number(n).toLocaleString('it-IT');
 const KINDS=Object.keys(A.KINDS);
 const prof=(did)=>`/profilo?${A.DEMO?'demo=1&':''}u=${encodeURIComponent(did)}`;

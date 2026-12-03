@@ -270,3 +270,10 @@ try:
     print(f"members.json: {members_sync.run(member, GUILD, SITE, write, roles_raw, STAFF_NAMES, plain_role)} profili")
 except Exception as e:
     print("members.json non aggiornato:", e.__class__.__name__)
+
+# ---------- pagine dei link staskys.it/u/<nome> (anteprime Discord/WhatsApp): non blocca il resto ----------
+try:
+    import make_profile_pages
+    print(f"pagine profilo: {make_profile_pages.run(SITE, stage=bool(os.environ.get("GITHUB_ACTIONS")))}")
+except Exception as e:
+    print("pagine profilo non aggiornate:", e.__class__.__name__)
