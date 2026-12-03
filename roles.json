@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02T18:23:51.533678+00:00",
+ "updated": "2026-12-03T19:45:34.799779+00:00",
  "groups": {
   "staff": [
    {
@@ -110,7 +110,7 @@
    {
     "name": "Member",
     "color": null,
-    "members": 1954,
+    "members": 1953,
     "how": "Si ottiene completando la verifica."
    }
   ],
@@ -118,13 +118,13 @@
    {
     "name": "Rosa",
     "color": "#ca618b",
-    "members": 228,
+    "members": 227,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Rosa chiaro",
     "color": "#ff90bb",
-    "members": 88,
+    "members": 89,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -136,7 +136,7 @@
    {
     "name": "Viola",
     "color": "#aa60c8",
-    "members": 270,
+    "members": 271,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -214,13 +214,13 @@
    {
     "name": "Verde scuro",
     "color": "#185519",
-    "members": 13,
+    "members": 14,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Blu",
     "color": "#3674b5",
-    "members": 184,
+    "members": 183,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -232,7 +232,7 @@
    {
     "name": "Blu scuro",
     "color": "#001a6e",
-    "members": 86,
+    "members": 85,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -256,7 +256,7 @@
    {
     "name": "Nero",
     "color": "#070707",
-    "members": 388,
+    "members": 387,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -276,7 +276,7 @@
    {
     "name": "Minecraft",
     "color": null,
-    "members": 140,
+    "members": 141,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -300,19 +300,19 @@
    {
     "name": "Brawl Stars",
     "color": null,
-    "members": 92,
+    "members": 93,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Roblox",
     "color": null,
-    "members": 138,
+    "members": 139,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Fortnite",
     "color": null,
-    "members": 64,
+    "members": 65,
     "how": "Scegli da Canali & Ruoli."
    }
   ],
@@ -320,25 +320,25 @@
    {
     "name": "Polls",
     "color": null,
-    "members": 439,
+    "members": 436,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Annunci",
     "color": null,
-    "members": 419,
+    "members": 415,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Giveaways",
     "color": null,
-    "members": 507,
+    "members": 505,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Events",
     "color": null,
-    "members": 357,
+    "members": 356,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -350,13 +350,13 @@
    {
     "name": "Revival Chat",
     "color": null,
-    "members": 549,
+    "members": 548,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Revival Vocal",
     "color": null,
-    "members": 468,
+    "members": 466,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -368,25 +368,25 @@
    {
     "name": "Confessioni",
     "color": null,
-    "members": 69,
+    "members": 70,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "film",
     "color": null,
-    "members": 76,
+    "members": 77,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "anime・manga",
     "color": null,
-    "members": 86,
+    "members": 87,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "musica",
     "color": null,
-    "members": 93,
+    "members": 94,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -433,12 +433,12 @@
   {
    "level": 5,
    "name": "Livello 5",
-   "members": 527
+   "members": 526
   },
   {
    "level": 10,
    "name": "Livello 10",
-   "members": 275
+   "members": 274
   },
   {
    "level": 15,
