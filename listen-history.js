@@ -3,7 +3,7 @@
    (stessa regola RLS di MUSICA-02). Se le tabelle non ci sono ancora, le sezioni restano nascoste. */
 (function(){
 const A=window.STASKYS,E=A.E,q=(s,r=document)=>r.querySelector(s);
-const HIGH=8,ACT_N=25,TOP_N=8;
+const HIGH=8,ACT_N=25,TOP_N=8,PREVIEW_N=3;
 let missing=false,did='';
 
 const demoPlays=()=>{
@@ -52,11 +52,10 @@ function crossovers(them,me){
 
 function playLine(p){
  const link=safeLink(p.track_url);
- const skip=p.skipped===true;
- const mid=skip?`saltata dopo ${E(fmtDur(p.listened_s))}`:`ascoltata per ${E(fmtDur(p.listened_s))}`;
+ const when=fmtWhen(p.ended_at);
  const inner=`<span class="lh-art">${artHTML(p.album_art_url)}</span>
   <span class="lh-txt"><b>${E(p.track)}</b>${p.artist?`<small>${E(p.artist)}</small>`:''}</span>
-  <span class="lh-meta"><span class="lh-tag${skip?' skip':''}">${skip?'Skip':'Intera'}</span><span class="lh-t">${mid}</span><time>${E(fmtWhen(p.ended_at))}</time></span>`;
+  ${when?`<time class="lh-when">${E(when)}</time>`:''}`;
  return`<li>${link?`<a href="${E(link)}" target="_blank" rel="noopener noreferrer">${inner}</a>`:`<div>${inner}</div>`}</li>`;
 }
 function rankLine(r,i,maxS,kind){
@@ -78,10 +77,12 @@ function paintListen(box,plays,tops,nick,isMe){
  const who=isMe?'hai ascoltato':`ha ascoltato ${E(nick)}`;
  const tracks=(tops&&tops.tracks)||[],artists=(tops&&tops.artists)||[];
  const maxT=tracks[0]?tracks[0].listened_s:0,maxA=artists[0]?artists[0].listened_s:0;
+ const list=plays.slice(0,ACT_N),head=list.slice(0,PREVIEW_N),rest=list.slice(PREVIEW_N);
  box.hidden=false;
  box.innerHTML=`<section class="card lh-card" id="lhact">
-   <div class="t10-head"><div><h3>Attività di ascolto</h3><p class="muted small">Cosa ${who} di recente, per quanto, e se il brano è stato saltato. Ultimi 90 giorni, solo se «Sta ascoltando» è acceso.</p></div></div>
-   <ol class="lh-list">${plays.slice(0,ACT_N).map(playLine).join('')}</ol>
+   <div class="t10-head"><div><h3>Attività di ascolto</h3><p class="muted small">Cosa ${who} di recente. Ultimi 90 giorni, solo se «Sta ascoltando» è acceso.</p></div></div>
+   <ol class="lh-list">${head.map(playLine).join('')}</ol>
+   ${rest.length?`<details class="lh-more"><summary><span class="lh-more-open">Mostra tutto <span class="muted">(${list.length})</span></span><span class="lh-more-close">Mostra meno</span></summary><ol class="lh-list">${rest.map(playLine).join('')}</ol></details>`:''}
   </section>
   <section class="card lh-card" id="lhrank">
    <div class="t10-head"><div><h3>Classifica ascolti</h3><p class="muted small">Di sempre (ultimi 90 giorni): brani e artisti più ascoltati, per tempo e numero di volte.</p></div></div>

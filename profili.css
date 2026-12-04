@@ -280,3 +280,19 @@ a.np-in:hover{border-color:rgba(30,215,96,.6)}
 .lh-bar{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.12);margin-top:.35rem;overflow:hidden}
 .lh-bar i{display:block;height:100%;background:#1ed760;border-radius:4px}
 @media(max-width:720px){.lh-cols{grid-template-columns:1fr}.lh-meta{align-items:flex-start;text-align:left}.lh-list>li>a,.lh-list>li>div{flex-wrap:wrap}}
+
+.lh-when{flex:none;color:var(--mut,#aaa);font-size:.72rem;white-space:nowrap}
+.lh-more{margin-top:.35rem}
+.lh-more>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;
+  position:relative;z-index:1;min-height:2.5rem;padding:.35rem .2rem;border-radius:10px;font-weight:600;font-size:.9rem;user-select:none}
+.lh-more>summary::-webkit-details-marker,.lh-more>summary::marker{display:none;content:''}
+.lh-more>summary::before{content:'';width:.45rem;height:.45rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+  transform:rotate(45deg);margin:.05rem .15rem 0 0;flex:none;transition:transform .15s ease}
+.lh-more[open]>summary::before{transform:rotate(225deg);margin-top:.2rem}
+.lh-more>summary:hover{background:rgba(255,255,255,.04)}
+.lh-more>summary:focus-visible{outline:2px solid var(--acc,#1ed760);outline-offset:3px}
+.lh-more[open] .lh-more-open,.lh-more:not([open]) .lh-more-close{display:none}
+@media(max-width:720px){
+  .lh-when{width:100%;text-align:left}
+  .lh-more>summary{min-height:44px;width:100%}
+}
