@@ -72,7 +72,7 @@ function addToggle(){const cz=q('#czsheet .cz');if(!cz||q('#npopt',cz))return;co
  getOptIn(me).then(v=>{if(v===null){msg.textContent='Si attiva appena il database è aggiornato.';return}cb.checked=v;cb.disabled=false});
  cb.onchange=async()=>{cb.disabled=true;const err=await setOptIn(cb.checked);cb.disabled=false;
   if(err){cb.checked=!cb.checked;msg.textContent=/now_playing|column|schema/i.test(err.message||'')?'Si attiva appena il database è aggiornato.':'Non sono riuscito a salvare. Riprova.';return}
-  msg.textContent=cb.checked?'Acceso: se ascolti Spotify con Discord aperto, comparirà qui entro pochi secondi.':'Spento: nessuno vede cosa ascolti.'}}
+  msg.textContent=cb.checked?'Acceso: se ascolti Spotify con Discord aperto, comparirà qui entro pochi secondi. Anche la cronologia e le classifiche di ascolto restano visibili solo se l\'opzione è accesa.':'Spento: nessuno vede cosa ascolti, e la cronologia viene cancellata.'}}
 new MutationObserver(addToggle).observe(document.body,{childList:true,subtree:true});
 
 /* avvio: aspetta che il profilo sia disegnato */

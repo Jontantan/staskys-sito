@@ -151,8 +151,10 @@ function pageHTML(u,ctx){
  <section class="pf-wrap">
  <div class="pf-main">
   ${passHTML(u,ctx)}
+  <div id="nplisten"></div>
   ${questMHTML(u)}
   ${ctx.showCmp?compareHTML(u,ctx.viewer,ctx.cmp):''}
+  ${ctx.showCmp?'<div id="npcross" hidden></div>':''}
   ${u.theme.order.map(k=>secs[k]||'').join('')}
  </div>
  <aside class="pf-side">
@@ -453,6 +455,7 @@ async function show(){
  const ctx={kind:KINDS.includes(P.get('tipo'))?P.get('tipo'):firstKind,viewer:viewerDid,cmp,showCmp,similar:S.similar(all,did),avColor:'',testing:false};CTX=ctx;
  ensureFont(u.theme.font);
  root.innerHTML=pageHTML(u,ctx);fillChess(u);
+ if(window.STASKYS_LISTEN)window.STASKYS_LISTEN.mount({did:u.did,themDid:u.did,meDid:viewerDid,nick:u.nick,isMe:u.isMe,themRatings:u.ratings,myRatings:viewerRows,viewerOk:!!viewerDid});
  const reload=async()=>{const [all2,P2]=await Promise.all([S.loadAll(),S.loadProfiles()]);applyCovers(u,all2.filter(r=>String(r.discord_id)===did));const pf=P2.get(did)||{};u.meta=pf.meta&&typeof pf.meta==='object'?pf.meta:{};setKind(ctx.kind)};
  const coversChanged=()=>{applyCovers(u,u.ratings.map(r=>r.custom?{...r,cover:r.ocover,custom:false}:r));rerenderPass();setKind(ctx.kind);const c=q('.cats',root);c&&(c.outerHTML=catsHTML(u))};
  const setKind=k=>{ctx.kind=k;const s=q('#stars');s&&(s.innerHTML=starsHTML(u,k));const t=q('#t10');t&&(t.innerHTML=topsHTML(u,k));qa('#skind button').forEach(b=>b.classList.toggle('active',b.dataset.k===k));bindT10()};

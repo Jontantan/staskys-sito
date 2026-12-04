@@ -1,0 +1,154 @@
+/* Staskys — cronologia ascolti, classifica di sempre e "titoli che lui ha votato alto e tu no".
+   Privacy: cronologia e classifiche si vedono solo se la persona ha acceso «Sta ascoltando»
+   (stessa regola RLS di MUSICA-02). Se le tabelle non ci sono ancora, le sezioni restano nascoste. */
+(function(){
+const A=window.STASKYS,E=A.E,q=(s,r=document)=>r.querySelector(s);
+const HIGH=8,ACT_N=25,TOP_N=8;
+let missing=false,did='';
+
+const demoPlays=()=>{
+ const t=Date.now(),ago=m=>new Date(t-m*60000).toISOString();
+ const art='https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/e8/43/5f/e8435ffa-b6b9-b171-40ab-4ff3959ab661/886443919266.jpg/600x600bb.jpg';
+ return[
+  {track:'Get Lucky',artist:'Daft Punk feat. Pharrell Williams',album:'Random Access Memories',album_art_url:art,track_url:'https://open.spotify.com/track/69kOkLUCkxIZYexIgSG8rq',started_at:ago(4),ended_at:ago(0.2),listened_s:228,duration_s:248,skipped:false},
+  {track:'Instant Crush',artist:'Daft Punk feat. Julian Casablancas',album:'Random Access Memories',album_art_url:art,started_at:ago(8),ended_at:ago(6),listened_s:95,duration_s:337,skipped:true},
+  {track:'Blinding Lights',artist:'The Weeknd',album:'After Hours',started_at:ago(55),ended_at:ago(52),listened_s:200,duration_s:200,skipped:false},
+  {track:'Nightcall',artist:'Kavinsky',album:'OutRun',started_at:ago(80),ended_at:ago(76),listened_s:120,duration_s:257,skipped:true},
+  {track:'Get Lucky',artist:'Daft Punk feat. Pharrell Williams',album:'Random Access Memories',album_art_url:art,started_at:ago(200),ended_at:ago(196),listened_s:248,duration_s:248,skipped:false},
+  {track:'One More Time',artist:'Daft Punk',album:'Discovery',started_at:ago(240),ended_at:ago(235),listened_s:320,duration_s:320,skipped:false}
+ ];
+};
+const demoTops=plays=>{
+ const tracks={},artists={};
+ plays.forEach(p=>{
+  const k=(p.track+'|'+(p.artist||'')).toLowerCase();
+  if(!tracks[k])tracks[k]={track:p.track,artist:p.artist,album:p.album,album_art_url:p.album_art_url,track_url:p.track_url,plays:0,listened_s:0,skips:0};
+  tracks[k].plays++;tracks[k].listened_s+=p.listened_s;if(p.skipped)tracks[k].skips++;
+  const a=p.artist||'Artista sconosciuto';
+  if(!artists[a])artists[a]={artist:a,plays:0,listened_s:0,tracks:new Set()};
+  artists[a].plays++;artists[a].listened_s+=p.listened_s;artists[a].tracks.add(p.track);
+ });
+ return{
+  tracks:Object.values(tracks).sort((a,b)=>b.listened_s-a.listened_s||b.plays-a.plays),
+  artists:Object.values(artists).map(x=>({...x,tracks:x.tracks.size})).sort((a,b)=>b.listened_s-a.listened_s)
+ };
+};
+
+const safeArt=u=>/^https:\/\/(i\.scdn\.co|mosaic\.scdn\.co|image-cdn-[a-z]+\.spotifycdn\.com|is[0-9]-ssl\.mzstatic\.com)\/[^\s"'<>]+$/.test(String(u||''))?u:'';
+const safeLink=u=>/^https:\/\/open\.spotify\.com\/track\/[A-Za-z0-9]+$/.test(String(u||''))?u:'';
+const fmtDur=s=>{s=Math.max(0,Math.round(+s||0));if(s>=3600)return Math.floor(s/3600)+' h '+Math.floor(s%3600/60)+' min';if(s>=60)return Math.floor(s/60)+' min'+(s%60?(' '+s%60+' s'):'');return s+' s'};
+const fmtWhen=iso=>{const t=Date.parse(iso);if(!t)return'';const d=(Date.now()-t)/1000;if(d<90)return'adesso';if(d<3600)return Math.floor(d/60)+' min fa';if(d<86400)return Math.floor(d/3600)+' h fa';return new Date(t).toLocaleDateString('it-IT',{day:'numeric',month:'short'})};
+const artHTML=(url,fallback='🎧')=>safeArt(url)?`<img src="${E(safeArt(url))}" alt="" loading="lazy">`:`<i>${fallback}</i>`;
+
+function seenKey(r){return r&&(r.status&&r.status!=='voglio')}
+function high(r){return A.hasR(r)&&+r.rating>=HIGH}
+function crossovers(them,me){
+ const seen=arr=>{const s=new Set();(arr||[]).forEach(r=>{if(seenKey(r))s.add(r.kind+':'+r.media_id)});return s};
+ const sMe=seen(me),sThem=seen(them);
+ const themYou=(them||[]).filter(r=>high(r)&&!sMe.has(r.kind+':'+r.media_id)).sort((a,b)=>+b.rating-+a.rating);
+ const youThem=(me||[]).filter(r=>high(r)&&!sThem.has(r.kind+':'+r.media_id)).sort((a,b)=>+b.rating-+a.rating);
+ return{themYou,youThem};
+}
+
+function playLine(p){
+ const link=safeLink(p.track_url);
+ const skip=p.skipped===true;
+ const mid=skip?`saltata dopo ${E(fmtDur(p.listened_s))}`:`ascoltata per ${E(fmtDur(p.listened_s))}`;
+ const inner=`<span class="lh-art">${artHTML(p.album_art_url)}</span>
+  <span class="lh-txt"><b>${E(p.track)}</b>${p.artist?`<small>${E(p.artist)}</small>`:''}</span>
+  <span class="lh-meta"><span class="lh-tag${skip?' skip':''}">${skip?'Skip':'Intera'}</span><span class="lh-t">${mid}</span><time>${E(fmtWhen(p.ended_at))}</time></span>`;
+ return`<li>${link?`<a href="${E(link)}" target="_blank" rel="noopener noreferrer">${inner}</a>`:`<div>${inner}</div>`}</li>`;
+}
+function rankLine(r,i,maxS,kind){
+ const label=kind==='artist'?E(r.artist):`${E(r.track)}${r.artist?` <small>${E(r.artist)}</small>`:''}`;
+ const pct=maxS?Math.max(6,Math.round(100*r.listened_s/maxS)):0;
+ return`<li><span class="lh-n">${i+1}</span><span class="lh-art sm">${artHTML(r.album_art_url,kind==='artist'?'🎤':'🎧')}</span>
+  <span class="lh-txt"><b>${label}</b><small>${r.plays} ${r.plays===1?'ascolto':'ascolti'} · ${E(fmtDur(r.listened_s))}${r.skips?` · ${r.skips} skip`:''}</small>
+  <span class="lh-bar" aria-hidden="true"><i style="width:${pct}%"></i></span></span></li>`;
+}
+function crossList(rows,empty){
+ if(!rows.length)return`<p class="muted small">${empty}</p>`;
+ return`<ul class="lh-cross">${rows.slice(0,8).map(r=>`<li><span class="cv xs">${r.cover?`<img src="${E(A.thumb?A.thumb(r.cover):r.cover)}" alt="" loading="lazy">`:`<i>${E((A.KINDS[r.kind]||{}).icon||'')}</i>`}<b class="rbadge">${E(A.fmtR(r.rating))}</b></span>
+  <span class="lh-txt"><b>${E(r.title)}</b><small>${E((A.KINDS[r.kind]||{}).t||r.kind)}${r.year?' · '+E(r.year):''}</small></span></li>`).join('')}</ul>`;
+}
+
+function paintListen(box,plays,tops,nick,isMe){
+ if(!box)return;
+ if(!plays||!plays.length){box.hidden=true;box.innerHTML='';return}
+ const who=isMe?'hai ascoltato':`ha ascoltato ${E(nick)}`;
+ const tracks=(tops&&tops.tracks)||[],artists=(tops&&tops.artists)||[];
+ const maxT=tracks[0]?tracks[0].listened_s:0,maxA=artists[0]?artists[0].listened_s:0;
+ box.hidden=false;
+ box.innerHTML=`<section class="card lh-card" id="lhact">
+   <div class="t10-head"><div><h3>Attività di ascolto</h3><p class="muted small">Cosa ${who} di recente, per quanto, e se il brano è stato saltato. Ultimi 90 giorni, solo se «Sta ascoltando» è acceso.</p></div></div>
+   <ol class="lh-list">${plays.slice(0,ACT_N).map(playLine).join('')}</ol>
+  </section>
+  <section class="card lh-card" id="lhrank">
+   <div class="t10-head"><div><h3>Classifica ascolti</h3><p class="muted small">Di sempre (ultimi 90 giorni): brani e artisti più ascoltati, per tempo e numero di volte.</p></div></div>
+   <div class="lh-cols">
+    <div><p class="label">Brani</p>${tracks.length?`<ol class="lh-rank">${tracks.slice(0,TOP_N).map((r,i)=>rankLine(r,i,maxT,'track')).join('')}</ol>`:'<p class="muted small">Ancora nessun ascolto.</p>'}</div>
+    <div><p class="label">Artisti</p>${artists.length?`<ol class="lh-rank">${artists.slice(0,TOP_N).map((r,i)=>rankLine(r,i,maxA,'artist')).join('')}</ol>`:'<p class="muted small">Ancora nessun artista.</p>'}</div>
+   </div>
+  </section>`;
+}
+function paintCross(box,them,me,nick,viewerOk){
+ if(!box)return;
+ if(!viewerOk){box.hidden=false;box.innerHTML=`<section class="card lh-card"><h3>Da scoprire insieme</h3><p class="muted small">Accedi con Discord e vota nel catalogo: qui vedi i titoli che ${E(nick)} ha votato alto e tu non hai ancora guardato, e viceversa.</p>${A.READY?'<button class="btn sm" id="lhlogin">Accedi con Discord</button>':''}</section>`;
+  const b=q('#lhlogin',box);b&&(b.onclick=()=>A.login());return}
+ const {themYou,youThem}=crossovers(them,me);
+ if(!themYou.length&&!youThem.length){box.hidden=true;box.innerHTML='';return}
+ box.hidden=false;
+ box.innerHTML=`<section class="card lh-card" id="lhcross">
+   <div class="t10-head"><div><h3>Da scoprire insieme</h3><p class="muted small">Titoli votati almeno ${HIGH} da uno dei due, che l'altro non ha ancora guardato (o ha solo in lista «voglio»).</p></div></div>
+   <div class="lh-cols">
+    <div><p class="label">Li ha votati alto ${E(nick)}, tu non li hai visti</p>${crossList(themYou,'Niente da consigliarti, per ora.')}</div>
+    <div><p class="label">Li hai votati alto tu, ${E(nick)} non li ha visti</p>${crossList(youThem,'Niente da consigliargli, per ora.')}</div>
+   </div>
+  </section>`;
+}
+
+async function fetchPlays(d){
+ if(A.DEMO)return demoPlays();
+ if(!A.sb||missing||!/^\d{5,25}$/.test(d))return[];
+ const {data,error}=await A.sb.from('listen_plays').select('track,artist,album,album_art_url,track_url,started_at,ended_at,listened_s,duration_s,skipped').eq('discord_id',d).order('ended_at',{ascending:false}).limit(40);
+ if(error){if(/listen_plays|schema|relation|does not exist/i.test(error.message||''))missing=true;return[]}
+ return data||[];
+}
+async function fetchTops(d){
+ if(A.DEMO)return demoTops(demoPlays());
+ if(!A.sb||missing||!/^\d{5,25}$/.test(d))return{tracks:[],artists:[]};
+ const [t,a]=await Promise.all([
+  A.sb.from('listen_top_tracks').select('track,artist,album,album_art_url,track_url,plays,listened_s,skips').eq('discord_id',d).order('listened_s',{ascending:false}).limit(12),
+  A.sb.from('listen_top_artists').select('artist,plays,listened_s,tracks').eq('discord_id',d).order('listened_s',{ascending:false}).limit(12)
+ ]);
+ if((t.error&&/listen_top|schema|relation|does not exist/i.test(t.error.message||''))||(a.error&&/listen_top|schema|relation|does not exist/i.test(a.error.message||''))){missing=true;return{tracks:[],artists:[]}}
+ return{tracks:t.data||[],artists:a.data||[]};
+}
+
+async function mount(opts){
+ opts=opts||{};
+ did=opts.did||'';
+ const nick=opts.nick||'questo membro',isMe=!!opts.isMe;
+ const box=q('#nplisten'),cross=q('#npcross');
+ try{
+  const [plays,tops]=await Promise.all([fetchPlays(did),fetchTops(did)]);
+  paintListen(box,plays,tops,nick,isMe);
+ }catch(e){if(box){box.hidden=true;box.innerHTML=''}}
+ if(isMe){if(cross){cross.hidden=true;cross.innerHTML=''}return}
+ try{
+  let them=opts.themRatings||[],me=opts.myRatings||[];
+  if(!A.DEMO&&A.sb&&opts.themDid&&opts.meDid&&!missing){
+   const {data,error}=await A.sb.rpc('rating_crossovers',{p_them:opts.themDid,p_me:opts.meDid,p_min:HIGH});
+   if(!error&&Array.isArray(data)){
+    them=data.filter(r=>r.direction==='them_you_missed');
+    me=data.filter(r=>r.direction==='you_them_missed');
+    paintCross(cross,them,me,nick,!!opts.meDid);
+    return;
+   }
+  }
+  paintCross(cross,them,me,nick,!!opts.viewerOk||!!opts.meDid||!!A.DEMO);
+ }catch(e){if(cross){cross.hidden=true;cross.innerHTML=''}}
+}
+
+window.STASKYS_LISTEN={mount,crossovers,closeDemo:demoPlays};
+})();
