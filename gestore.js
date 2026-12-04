@@ -17,6 +17,7 @@ const IDS=new Set(STYLES.map(s=>s.id));
 const DEFAULT='neon';
 const LS='staskys_gestore_look';
 const LS_BG='staskys_gestore_bg';
+const LS_AUD='staskys_gestore_bg_audio';
 const OLD=['expedition','sottosuolo','fontana','campo'];
 const BUCKET='gestore-bg';
 const PUB=new RegExp('^https://otxtpwojvuyxksrsfpdl\\.supabase\\.co/storage/v1/object/public/gestore-bg/[^\\s"\'<>]{1,350}$');
@@ -50,7 +51,9 @@ function cleanBg(v,allowBlob){
  const url=safeUrl(v.url,!!allowBlob);
  if(!type||!url)return null;
  const poster=safeUrl(v.poster||'',!!allowBlob);
- return poster?{type,url,poster}:{type,url}}
+ const row=poster?{type,url,poster}:{type,url};
+ if(v.hasAudio===true||v.hasAudio===false)row.hasAudio=v.hasAudio;
+ return row}
 function bgOf(u){
  const a=cleanBg(u&&u.gestoreBg,true);
  if(a)return a;
@@ -80,17 +83,132 @@ function bgHTML(bg){
   return `<div class="gs-userbg" aria-hidden="true">${poster?`<img class="gs-userbg-poster" src="${poster}" alt="">`:''}<video class="gs-userbg-vid" muted loop playsinline preload="metadata"${poster?` poster="${poster}"`:''} src="${url}"></video><i class="gs-userbg-dim"></i></div>`}
  return `<div class="gs-userbg" aria-hidden="true"><img src="${url}" alt=""><i class="gs-userbg-dim"></i></div>`}
 
-function strip(el){
- el.classList.remove('gs','gs-neon','gs-hasbg',...OLD.map(s=>'gs-'+s));
- el.removeAttribute('data-gs');
- qa('.gs-fx,.gs-mark,.gs-ui,.gs-userbg',el).forEach(n=>n.remove())}
+function reduceOn(){return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)}
 
-function playBg(el){
- const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function prefSound(){try{return localStorage.getItem(LS_AUD)==='on'}catch(e){return false}}
+function setPrefSound(on){try{on?localStorage.setItem(LS_AUD,'on'):localStorage.setItem(LS_AUD,'off')}catch(e){}}
+
+function scanAudio(buf){
+ if(!buf)return false;
+ const u=buf instanceof Uint8Array?buf:new Uint8Array(buf),n=u.length;
+ const tags=['soun','mp4a','Opus','A_OPUS','A_VORBIS','vorbis','fLaC','ac-3','sowt','twos'];
+ function find(str){
+  const b=[];for(let k=0;k<str.length;k++)b.push(str.charCodeAt(k));
+  outer:for(let i=0;i<=n-b.length;i++){for(let j=0;j<b.length;j++)if(u[i+j]!==b[j])continue outer;return true}
+  return false}
+ return tags.some(find)}
+
+async function urlHasAudio(url){
+ if(!url)return null;
+ try{
+  const blob=/^blob:/i.test(url);
+  const opt=blob?{}:{mode:'cors',headers:{Range:'bytes=0-1048575'}};
+  const r=await fetch(url,opt);
+  if(!r.ok&&r.status!==206)return null;
+  const buf=await r.arrayBuffer();
+  return scanAudio(blob?buf.slice(0,1048576):buf)}catch(e){return null}}
+
+function elHasAudio(v){
+ if(!v)return null;
+ if(typeof v.mozHasAudio==='boolean')return v.mozHasAudio;
+ if(v.audioTracks&&typeof v.audioTracks.length==='number')return v.audioTracks.length>0;
+ if(typeof v.webkitAudioDecodedByteCount==='number'&&v.webkitAudioDecodedByteCount>0)return true;
+ return null}
+
+const ICO_ON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9h4.2l5.3-4.2v14.4L7.7 15H3.5z" fill="currentColor"/><path d="M16 9.2c1.15.95 1.75 1.95 1.75 2.8s-.6 1.85-1.75 2.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/><path d="M18.4 7c1.85 1.55 2.7 3.2 2.7 5s-.85 3.45-2.7 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg>';
+const ICO_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9h4.2l5.3-4.2v14.4L7.7 15H3.5z" fill="currentColor"/><path d="M16.2 9.2l5.2 5.6M21.4 9.2l-5.2 5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg>';
+
+function syncBtn(btn,v){
+ if(!btn||!v)return;
+ const on=!v.muted;
+ btn.setAttribute('aria-pressed',on?'true':'false');
+ btn.setAttribute('aria-label',on?'Disattiva l\'audio dello sfondo':'Attiva l\'audio dello sfondo');
+ btn.title=on?'Audio acceso':'Audio spento';
+ btn.innerHTML=on?ICO_ON:ICO_OFF}
+
+function applySound(el,v,wantOn){
+ const wrap=q('.gs-userbg',el);
+ if(reduceOn()&&wrap)wrap.classList.add('gs-bg-live');
+ v.muted=!wantOn;
+ const p=v.play();
+ if(p&&p.catch)p.catch(()=>{v.muted=true;const q2=v.play();if(q2&&q2.catch)q2.catch(()=>{});syncBtn(q('.gs-snd',el),v)})
+ syncBtn(q('.gs-snd',el),v)}
+
+function onVis(){
+ const el=q('article.pass');if(!el)return;
+ const v=q('.gs-userbg-vid',el);if(!v)return;
+ if(document.hidden){v.pause();return}
+ const wrap=q('.gs-userbg',el);
+ if(reduceOn()&&!(wrap&&wrap.classList.contains('gs-bg-live')))return;
+ v.muted=!prefSound();
+ const p=v.play();
+ if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>{});syncBtn(q('.gs-snd',el),v)});
+ syncBtn(q('.gs-snd',el),v)}
+
+function bindVis(){
+ if(bindVis.on)return;bindVis.on=true;
+ document.addEventListener('visibilitychange',onVis)}
+
+function mountToggle(el,v){
+ if(!el||!v)return;
+ let btn=q('.gs-snd',el);
+ if(!btn){
+  btn=document.createElement('button');
+  btn.type='button';
+  btn.className='gs-snd';
+  btn.addEventListener('click',()=>{
+   const want=v.muted;
+   setPrefSound(want);
+   applySound(el,v,want);
+   requestAnimationFrame(()=>syncBtn(btn,v))});
+  const share=q('.pass-share',el)||q('#share',el),head=q('.pass-head',el);
+  if(share)share.insertAdjacentElement('afterend',btn);
+  else if(head)head.appendChild(btn);
+  else el.appendChild(btn);
+  el.classList.add('gs-hasaudio')}
+ if(prefSound()&&!reduceOn()){
+  v.muted=false;
+  const p=v.play();
+  if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>{});syncBtn(btn,v)})}
+ else v.muted=true;
+ syncBtn(btn,v)}
+
+async function bindAudio(el,bg){
+ const v=q('.gs-userbg-vid',el);
+ if(!v)return;
+ bindVis();
+ let known=bg&&(bg.hasAudio===true||bg.hasAudio===false)?bg.hasAudio:null;
+ if(known==null)known=elHasAudio(v);
+ if(known==null)known=await urlHasAudio(v.currentSrc||v.src);
+ if(known===true){mountToggle(el,v);return}
+ if(known===false)return;
+ const tryEl=()=>{const h=elHasAudio(v);if(h===true)mountToggle(el,v);return h};
+ v.addEventListener('loadedmetadata',tryEl);
+ v.addEventListener('playing',tryEl);
+ let n=0;
+ const t=setInterval(async()=>{
+  n++;
+  const h=tryEl();
+  if(h===true){clearInterval(t);return}
+  if(h===false||n>8){
+   clearInterval(t);
+   if(q('.gs-snd',el))return;
+   const again=await urlHasAudio(v.currentSrc||v.src);
+   if(again===true)mountToggle(el,v)}},250)}
+
+function strip(el){
+ el.classList.remove('gs','gs-neon','gs-hasbg','gs-hasaudio',...OLD.map(s=>'gs-'+s));
+ el.removeAttribute('data-gs');
+ qa('.gs-fx,.gs-mark,.gs-ui,.gs-userbg,.gs-snd',el).forEach(n=>n.remove())}
+
+function playBg(el,bg){
+ const reduce=reduceOn();
  qa('.gs-userbg-vid',el).forEach(v=>{
+  v.muted=true;
   if(reduce){v.pause();v.removeAttribute('autoplay');return}
   v.setAttribute('autoplay','');
-  const p=v.play();if(p&&p.catch)p.catch(()=>{})})}
+  const p=v.play();if(p&&p.catch)p.catch(()=>{})});
+ bindAudio(el,bg)}
 
 function paint(u){
  const el=q('article.pass');
@@ -110,7 +228,7 @@ function paint(u){
   wrap.innerHTML=bgHTML(bg);
   const node=wrap.firstElementChild;
   if(node)el.prepend(node);
-  playBg(el)}
+  playBg(el,bg)}
  const stats=q('.pass-stats',el);
  if(stats){
   const box=document.createElement('div');
@@ -220,7 +338,7 @@ function fillPicker(slot,u,rerender){
  if(!slot||!u||!u.isMe||!isGestore(u)){if(slot)slot.innerHTML='';return}
  const bg=bgOf(u);
  slot.innerHTML=`<p class="label">Sfondo del passaporto</p>
-  <p class="muted small gsbg-help">Solo tu puoi caricarlo, e lo vedono tutti sul tuo profilo, sotto lo stile neon. Foto PNG, JPG o WebP almeno 1920×1080, oppure un video MP4 o WebM in 1080p, 5–15 secondi, sotto gli 8 MB, in loop e senza audio.</p>
+  <p class="muted small gsbg-help">Solo tu puoi caricarlo, e lo vedono tutti sul tuo profilo, sotto lo stile neon. Foto PNG, JPG o WebP almeno 1920×1080, oppure un video MP4 o WebM in 1080p, 5–15 secondi, sotto gli 8 MB, in loop. Se il video ha l'audio, parte in silenzio e chi apre il profilo può accenderlo o spegnerlo.</p>
   <div class="gsbg-box${bg?' has':''}">
    <div class="gsbg-prev" id="gsbgprev">${bg?thumb(bg):'<span>Nessuno sfondo</span>'}</div>
    <div class="gsbg-act">

@@ -74,6 +74,23 @@
 .gsbg-pick{cursor:pointer;margin:0}
 
 @media (prefers-reduced-motion:reduce){
-  .gs-userbg:has(.gs-userbg-poster) .gs-userbg-vid{display:none}
+  .gs-userbg:has(.gs-userbg-poster):not(.gs-bg-live) .gs-userbg-vid{display:none}
   .gs-userbg-poster{display:block}
+  .gs-userbg.gs-bg-live .gs-userbg-vid{display:block}
+}
+
+/* Tasto audio accanto a Condividi, nel header del passaporto (visibile, sopra la barra del telefono) */
+.gs-snd{position:relative;z-index:6;pointer-events:auto;flex:none;align-self:flex-start;
+  width:2.35rem;height:2.35rem;display:inline-flex;align-items:center;justify-content:center;
+  margin:0 0 0 .45rem;padding:0;cursor:pointer;color:var(--gs-cp-y);background:rgba(10,10,8,.82);
+  border:1px solid var(--gs-cp-y);
+  clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);
+  box-shadow:0 0 0 1px rgba(0,240,255,.35),0 0 12px rgba(252,238,10,.18)}
+.gs-snd svg{width:1.2rem;height:1.2rem;display:block}
+.gs-snd:hover,.gs-snd:focus-visible{color:var(--gs-cp-c);border-color:var(--gs-cp-c)}
+.gs-snd:focus-visible{outline:2px solid var(--gs-cp-c);outline-offset:3px}
+.gs-snd[aria-pressed="true"]{color:var(--gs-cp-c);border-color:var(--gs-cp-c);box-shadow:0 0 0 1px var(--gs-cp-c),0 0 12px rgba(0,240,255,.4)}
+@media (max-width:700px){
+  /* In colonna il tasto finirebbe sotto la piega, coperta dalla barra: resta in alto a destra del header */
+  .gs-snd{position:absolute;top:.15rem;right:2.7rem;margin:0;width:2.55rem;height:2.55rem}
 }
