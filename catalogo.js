@@ -3,9 +3,14 @@
 (function(){
 const A=window.STASKYS,E=A.E,q=(s,r=document)=>r.querySelector(s),qa=(s,r=document)=>[...r.querySelectorAll(s)];
 let kind='anime',view='scopri',stFilter='',term='',mine={},seq=0,lastItems=[];
-const PH={anime:'Cerca un anime…',game:'Cerca un gioco…',movie:'Cerca un film…',tv:'Cerca una serie…',manga:'Cerca un manga…',book:'Cerca un libro o un autore…'};
+const PH={anime:'Cerca un anime…',game:'Cerca un gioco…',movie:'Cerca un film…',tv:'Cerca una serie…',manga:'Cerca un manga…',book:'Cerca un libro o un autore…',music:'Cerca un album, un brano o un artista…'};
+/* musica (iTunes, gratis e senza chiavi): tre tipi dentro la stessa categoria "music" del database.
+   L'ID salvato dice il tipo: ita… = album, itt… = brano, itr… = artista */
+let mtype='album';
+const MT={album:{t:'Album',icon:'💿',pre:'ita'},song:{t:'Brani',icon:'🎵',pre:'itt'},artist:{t:'Artisti',icon:'🎤',pre:'itr'}};
 const ST=['visto','in_corso','droppato','voglio'];
 const key=(k,id)=>k+':'+id;
+const mtypeOf=id=>{const p=String(id||'').slice(0,3);return p==='itt'?'song':p==='itr'?'artist':'album'};
 const CFG=window.GIOCHI_CONFIG||{};
 const HDR=A.LOCAL?{}:{apikey:CFG.SUPABASE_ANON_KEY,Authorization:'Bearer '+CFG.SUPABASE_ANON_KEY};
 
@@ -31,7 +36,8 @@ const DB={
  async remove(it){if(A.DEMO){delete mine[key(it.type,it.id)];localStorage.demo_ratings=JSON.stringify(mine);return null}
   const {error}=await A.sb.from('media_ratings').delete().eq('user_id',A.user.id).eq('kind',it.type).eq('media_id',it.id);if(!error)delete mine[key(it.type,it.id)];return error}
 };
-const errText=e=>/kind_check/.test(e.message||'')?'Manga e Libri si attivano appena il database è aggiornato (update 3): riprova più tardi.'
+const errText=e=>/kind_check/.test(e.message||'')&&kind==='music'?'La Musica si attiva appena il database è aggiornato: riprova più tardi.'
+ :/kind_check/.test(e.message||'')?'Manga e Libri si attivano appena il database è aggiornato (update 3): riprova più tardi.'
  :/media_ratings|schema|relation/.test(e.message||'')&&!/check|integer/.test(e.message||'')?'Il catalogo si attiva appena il database è pronto.'
  :/check|integer|invalid input/i.test(e.message||'')?'Voti con la virgola, “Droppato” e Serie si attivano appena il database è aggiornato (fase 3).':e.message==='login'?'Accedi con Discord per salvare.':'Non sono riuscito a salvare. Riprova.';
 
@@ -46,7 +52,44 @@ async function anilistDirect(t,type='ANIME'){/* AniList non chiede chiavi: anime
 async function openLib(t){const u=t?`https://openlibrary.org/search.json?q=${encodeURIComponent(t)}&fields=key,title,author_name,first_publish_year,cover_i,number_of_pages_median&limit=24`:'https://openlibrary.org/trending/weekly.json?limit=24';
  const r=await fetch(u);if(!r.ok)throw new Error('openlibrary');const j=await r.json();
  return ((t?j.docs:j.works)||[]).filter(d=>d.key&&d.title).map(d=>({id:'ol'+d.key.replace('/works/',''),type:'book',title:d.title,year:d.first_publish_year||null,cover:d.cover_i?`https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg`:null,sub:(d.author_name||[]).slice(0,2).join(', '),eps:d.number_of_pages_median||null}))}
+/* ---------- musica: iTunes Search API (Apple), dal browser, senza chiavi ---------- */
+const IT='https://itunes.apple.com';
+const bigArt=u=>typeof u==='string'?u.replace(/\/\d+x\d+bb\.(jpg|png)$/,'/600x600bb.$1'):u;
+const yr=d=>d&&/^\d{4}/.test(d)?+d.slice(0,4):null;
+const mins=ms=>ms?Math.round(ms/60000)+' min':null;
+function itAlbum(x){return{id:'ita'+x.collectionId,type:'music',mt:'album',title:x.collectionName,year:yr(x.releaseDate),cover:bigArt(x.artworkUrl100),sub:[x.artistName,x.trackCount?x.trackCount+(x.trackCount===1?' brano':' brani'):''].filter(Boolean).join(' · '),artist:x.artistName,artistId:x.artistId}}
+function itSong(x){return{id:'itt'+x.trackId,type:'music',mt:'song',title:x.trackName,year:yr(x.releaseDate),cover:bigArt(x.artworkUrl100),sub:[x.artistName,x.collectionName&&x.collectionName!==x.trackName?x.collectionName:''].filter(Boolean).join(' · '),artist:x.artistName,albumId:x.collectionId}}
+function itArtist(x,cover){return{id:'itr'+x.artistId,type:'music',mt:'artist',title:x.artistName,year:null,cover:cover||null,sub:['Artista',x.primaryGenreName].filter(Boolean).join(' · ')}}
+async function itGet(path){const r=await fetch(IT+path);if(!r.ok)throw new Error('itunes');return r.json()}
+async function itunes(t,mt){
+ if(!t){ /* senza testo: classifiche italiane di Apple */
+  if(mt==='artist'){const j=await itGet('/rss/topalbums/limit=40/country=it/json');const seen=new Set(),out=[];
+   for(const e of (j.feed&&j.feed.entry)||[]){const href=e['im:artist']&&e['im:artist'].attributes&&e['im:artist'].attributes.href||'';const m=href.match(/\/id(\d+)/)||href.match(/\/(\d+)(\?|$)/);
+    const aid=m?m[1]:null,name=e['im:artist'].label;if(!aid||seen.has(aid))continue;seen.add(aid);
+    const img=(e['im:image']||[]).slice(-1)[0];out.push(itArtist({artistId:aid,artistName:name},img?bigArt(img.label):null))}
+   return out.slice(0,24)}
+  const j=await itGet(`/rss/${mt==='song'?'topsongs':'topalbums'}/limit=24/country=it/json`);
+  return ((j.feed&&j.feed.entry)||[]).map(e=>{const img=(e['im:image']||[]).slice(-1)[0];const id=e.id&&e.id.attributes&&e.id.attributes['im:id'];
+   const album=e['im:collection']&&e['im:collection']['im:name']&&e['im:collection']['im:name'].label;
+   return{id:(mt==='song'?'itt':'ita')+id,type:'music',mt,title:e['im:name'].label,year:yr(e['im:releaseDate']&&e['im:releaseDate'].label),cover:img?bigArt(img.label):null,
+    sub:[e['im:artist'].label,mt==='song'&&album&&album!==e['im:name'].label?album:''].filter(Boolean).join(' · ')}})}
+ const ent={album:'album',song:'song',artist:'musicArtist'}[mt];
+ const j=await itGet(`/search?term=${encodeURIComponent(t)}&entity=${ent}&limit=25&country=it&media=music`);
+ const R=(j.results||[]);
+ if(mt==='artist')return R.filter(x=>x.artistId&&x.artistName).map(x=>itArtist(x));
+ if(mt==='song')return R.filter(x=>x.trackId&&x.trackName).map(itSong);
+ return R.filter(x=>x.collectionId&&x.collectionName).map(itAlbum)}
+/* dettaglio nel foglio: brani di un album, album di un artista */
+async function musicDetail(it){
+ const num=String(it.id).slice(3);
+ if(it.mt==='album'){const j=await itGet(`/lookup?id=${num}&entity=song&country=it`);const R=j.results||[];const al=R.find(x=>x.wrapperType==='collection')||{};
+  return{tracks:R.filter(x=>x.wrapperType==='track').map(x=>({n:x.trackNumber,title:x.trackName,ms:x.trackTimeMillis})),genre:al.primaryGenreName}}
+ if(it.mt==='artist'){const j=await itGet(`/lookup?id=${num}&entity=album&limit=13&country=it`);const R=j.results||[];
+  return{albums:R.filter(x=>x.wrapperType==='collection').map(itAlbum).slice(0,12)}}
+ return{}}
+
 async function search(k,t){
+ if(k==='music')return itunes(t,mtype);
  if(k==='manga')return anilistDirect(t,'MANGA');
  if(k==='book')return openLib(t);
  const u=A.SEARCH_URL+'?type='+k+'&q='+encodeURIComponent(t);
@@ -62,18 +105,18 @@ async function totalEps(it){const ck=key(it.type,it.id);if(ck in epsCache)return
 /* ---------- vista ---------- */
 const grid=q('#cgrid'),hint=q('#chint');
 function card(it){const m=mine[key(it.type,it.id)];const ep=m?A.progTxt(m):'';
- return`<button class="citem${m?' saved':''}" data-id="${E(it.id)}"><span class="ccover">${it.cover?`<img src="${E(A.thumb(it.cover))}" alt="" loading="lazy">`:`<i>${A.KINDS[it.type].icon}</i>`}${m&&A.hasR(m)?`<b class="rbadge">${A.fmtR(m.rating)}</b>`:''}${m&&m.status?`<span class="sdot s-${m.status}">${E(A.statusLabel(it.type,m.status))}${E(ep)}</span>`:''}</span><span class="ct">${E(it.title)}</span><span class="cm">${[it.year,it.sub].filter(Boolean).map(E).join(' · ')}</span></button>`}
+ return`<button class="citem${m?' saved':''}${it.type==='music'?' music':''}" data-id="${E(it.id)}"><span class="ccover">${it.cover?`<img src="${E(A.thumb(it.cover))}" alt="" loading="lazy">`:`<i>${A.KINDS[it.type].icon}</i>`}${m&&A.hasR(m)?`<b class="rbadge">${A.fmtR(m.rating)}</b>`:''}${m&&m.status?`<span class="sdot s-${m.status}">${E(A.statusLabel(it.type,m.status))}${E(ep)}</span>`:''}</span><span class="ct">${E(it.title)}</span><span class="cm">${[it.year,it.sub].filter(Boolean).map(E).join(' · ')}</span></button>`}
 function skeleton(){grid.innerHTML=Array.from({length:10},()=>'<div class="citem sk"><span class="ccover"></span><span class="ct"></span><span class="cm"></span></div>').join('')}
 function paint(items){lastItems=items;grid.innerHTML=items.length?items.map(card).join(''):`<div class="cempty"><p>${view==='mia'?'La tua lista è vuota qui. Cerca qualcosa in <b>Scopri</b> e dagli un voto.':'Nessun risultato. Prova con un altro titolo.'}</p></div>`;
  qa('.citem',grid).forEach(b=>b.onclick=()=>openSheet(lastItems.find(x=>x.id===b.dataset.id)))}
 function counts(){const n=Object.values(mine).filter(r=>r.kind===kind).length;q('#mycount').textContent=n||''}
 function stLabels(){qa('[data-st]').forEach(b=>{if(b.dataset.st)b.textContent=A.statusLabel(kind,b.dataset.st)})}
 async function render(){counts();stLabels();const my=++seq;
- if(view==='mia'){const items=Object.values(mine).filter(r=>r.kind===kind&&(!stFilter||r.status===stFilter)).sort((a,b)=>(A.hasR(b)?+b.rating:-1)-(A.hasR(a)?+a.rating:-1)||String(b.updated_at).localeCompare(a.updated_at)).map(r=>({id:r.media_id,type:r.kind,title:r.title,year:r.year,cover:r.cover,sub:'',eps:r.total_episodes||null}));
+ if(view==='mia'){const items=Object.values(mine).filter(r=>r.kind===kind&&(!stFilter||r.status===stFilter)&&(kind!=='music'||mtypeOf(r.media_id)===mtype)).sort((a,b)=>(A.hasR(b)?+b.rating:-1)-(A.hasR(a)?+a.rating:-1)||String(b.updated_at).localeCompare(a.updated_at)).map(r=>({id:r.media_id,type:r.kind,title:r.title,year:r.year,cover:r.cover,sub:'',eps:r.total_episodes||null}));
   hint.textContent=A.DEMO||A.user?'':'Accedi con Discord per salvare la tua lista.';paint(items.filter(it=>!term||it.title.toLowerCase().includes(term.toLowerCase())));return}
- hint.textContent=term?`Risultati per “${term}”`:'Di tendenza adesso';skeleton();
+ hint.textContent=term?`Risultati per “${term}”`:kind==='music'?`Più ascoltati in Italia adesso (${MT[mtype].t.toLowerCase()})`:'Di tendenza adesso';skeleton();
  try{const items=await search(kind,term);if(my!==seq)return;paint(items)}
- catch(e){if(my!==seq)return;grid.innerHTML=`<div class="cempty"><p><b>Ricerca ${({game:'giochi',movie:'film',tv:'serie',book:'libri',manga:'manga'})[kind]||''} non disponibile adesso.</b><br><span class="muted">${kind==='book'||kind==='manga'?'Il sito dei dati non risponde: riprova tra poco.':'Si accende appena la funzione di ricerca aggiornata è pubblicata su Supabase.'}</span></p></div>`}}
+ catch(e){if(my!==seq)return;grid.innerHTML=`<div class="cempty"><p><b>Ricerca ${({game:'giochi',movie:'film',tv:'serie',book:'libri',manga:'manga',music:'musica'})[kind]||''} non disponibile adesso.</b><br><span class="muted">${kind==='book'||kind==='manga'||kind==='music'?'Il sito dei dati non risponde: riprova tra poco.':'Si accende appena la funzione di ricerca aggiornata è pubblicata su Supabase.'}</span></p></div>`}}
 
 /* ---------- foglio a comparsa (riusato da voto e import) ---------- */
 const sheet=q('#csheet'),box=q('.csheet-in',sheet);
@@ -86,7 +129,8 @@ const hue=v=>Math.round(Math.max(0,Math.min(10,v))*12); /* 0 rosso → 10 verde 
 function openSheet(it){if(!it)return;const m=mine[key(it.type,it.id)]||{};
  let rating=A.hasR(m)?+m.rating:null,status=m.status||'',episodes=m.episodes||null,total=m.total_episodes||it.eps||null;
  const canSave=A.DEMO||A.user,K=A.KINDS[it.type];
- box.innerHTML=`<button class="cx" aria-label="Chiudi">×</button><div class="cs-top">${it.cover?`<img src="${E(it.cover)}" alt="">`:''}<div><p class="label">${K.t}</p><h3 id="cs-title">${E(it.title)}</h3><p class="muted small">${[it.year,it.sub].filter(Boolean).map(E).join(' · ')}</p></div></div>
+ box.innerHTML=`<button class="cx" aria-label="Chiudi">×</button><div class="cs-top${it.type==='music'?' music':''}">${it.cover?`<img src="${E(it.cover)}" alt="">`:''}<div><p class="label">${K.t}</p><h3 id="cs-title">${E(it.title)}</h3><p class="muted small">${[it.year,it.sub].filter(Boolean).map(E).join(' · ')}</p></div></div>
+ ${it.type==='music'?`<div class="mdet" id="mdet"><p class="muted small">Carico i dettagli…</p></div>`:''}
  ${canSave?`<div class="vote">
    <div class="vote-head"><p class="label">Il tuo voto</p><button class="linkbtn" id="novote">Senza voto</button></div>
    <div class="vote-big" id="vbig"><b id="vnum">–</b><small>/10</small></div>
@@ -120,7 +164,18 @@ function openSheet(it){if(!it)return;const m=mine[key(it.type,it.id)]||{};
   const keepEps=K.eps&&(status==='in_corso'||status==='droppato');
   const err=await DB.upsert([DB.row(it,rating,status,keepEps?episodes:(status==='visto'&&total?total:null),total)]);if(err){msg.textContent=errText(err);return}close();render()});
  q('#cs-del',box)&&(q('#cs-del',box).onclick=async()=>{const err=await DB.remove(it);if(!err){close();render()}});
+ if(it.type==='music')fillMusicDetail(it);
  openBox()}
+
+/* musica: brani dell'album / album dell'artista nel foglio */
+const fmtMs=ms=>{const s=Math.round(ms/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+async function fillMusicDetail(it){const el=q('#mdet',box);if(!el)return;const mt=it.mt||mtypeOf(it.id);
+ try{const d=await musicDetail({...it,mt});if(!el.isConnected)return;
+  if(mt==='album'){const T=d.tracks||[];el.innerHTML=T.length?`<p class="label">Brani <span class="muted">${T.length}</span></p><ol class="mtracks">${T.map(t=>`<li><span class="mn">${t.n||''}</span><span class="mt-t">${E(t.title)}</span><span class="muted mdur">${t.ms?fmtMs(t.ms):''}</span></li>`).join('')}</ol>`:''}
+  else if(mt==='artist'){const L=d.albums||[];el.innerHTML=L.length?`<p class="label">Album</p><div class="malbums">${L.map(a=>`<button class="malb" data-id="${E(a.id)}">${a.cover?`<img src="${E(a.cover)}" alt="" loading="lazy">`:'<i>💿</i>'}<span>${E(a.title)}</span><small class="muted">${a.year||''}</small></button>`).join('')}</div>`:''}
+  else el.innerHTML='';
+  qa('.malb',el).forEach(b=>b.onclick=()=>{const a=(d.albums||[]).find(x=>x.id===b.dataset.id);if(a)openSheet(a)})}
+ catch(e){if(el.isConnected)el.innerHTML=''}}
 
 /* ---------- import da altri siti (importa.js) ---------- */
 function openImport(){const I=window.STASKYS_IMPORT;if(!I)return;
@@ -128,13 +183,16 @@ function openImport(){const I=window.STASKYS_IMPORT;if(!I)return;
   done(){close();view='mia';qa('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view==='mia'));q('#cstat').hidden=false;render()}})}
 
 /* ---------- controlli ---------- */
-qa('#ctabs button').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;qa('#ctabs button').forEach(x=>x.classList.toggle('active',x===b));q('#q').placeholder=PH[kind];render()});
+const syncMT=()=>{const el=q('#mtypes');if(el)el.hidden=kind!=='music';qa('#mtypes button').forEach(x=>x.classList.toggle('active',x.dataset.mt===mtype))};
+qa('#ctabs button').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;qa('#ctabs button').forEach(x=>x.classList.toggle('active',x===b));q('#q').placeholder=PH[kind];syncMT();render()});
+qa('#mtypes button').forEach(b=>b.onclick=()=>{mtype=b.dataset.mt;syncMT();render()});
 qa('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;qa('[data-view]').forEach(x=>x.classList.toggle('active',x===b));q('#cstat').hidden=view!=='mia';render()});
 qa('[data-st]').forEach(b=>b.onclick=()=>{stFilter=b.dataset.st;qa('[data-st]').forEach(x=>x.classList.toggle('active',x===b));render()});
 q('#imp').onclick=openImport;
 let t;q('#q').addEventListener('input',e=>{clearTimeout(t);t=setTimeout(()=>{term=e.target.value.trim();render()},350)});
 const P=new URLSearchParams(location.search);if(P.get('tipo')&&A.KINDS[P.get('tipo')])kind=P.get('tipo');if(P.get('q')){term=P.get('q');q('#q').value=term}
 qa('#ctabs button').forEach(x=>x.classList.toggle('active',x.dataset.kind===kind));q('#q').placeholder=PH[kind];
+if(P.get('mt')&&MT[P.get('mt')])mtype=P.get('mt');syncMT();
 if(A.DEMO){q('#torank').href='/classifica?demo=1';q('main').insertAdjacentHTML('afterbegin','<div class="demo-ribbon">DEMO · anteprima con dati finti salvati solo in questo browser</div>');
  if(!localStorage.demo_ratings)localStorage.demo_ratings=JSON.stringify({'anime:al154587':{kind:'anime',media_id:'al154587',title:"Frieren: Beyond Journey's End",cover:'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx154587-qQTzQnEJJ3oB.jpg',year:2023,rating:9.8,status:'visto',total_episodes:28,episodes:28,updated_at:'2026-11-20'},
   'anime:al151807':{kind:'anime',media_id:'al151807',title:'Solo Leveling',cover:'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx151807-it355ZgzquUd.png',year:2024,rating:6.5,status:'droppato',episodes:4,total_episodes:12,updated_at:'2026-11-18'}})}

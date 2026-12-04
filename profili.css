@@ -214,3 +214,43 @@ a.chip{text-decoration:none;display:inline-flex;align-items:center}
 .rk-a{font-weight:800;font-size:1.15rem;min-width:2.4rem;text-align:right}
 @media(max-width:600px){.rk-bar{display:none}.podium{gap:.6rem}.pod-a{font-size:1.3rem}.pod.p1 .pod-a{font-size:1.6rem}.pod-t{font-size:.8rem}}
 @media(max-width:600px){.t10e .cv.xs{display:none}.t10b button{width:30px;height:30px}.t10e li{padding:.45rem .5rem}}
+
+/* ---------- musica (catalogo + "sta ascoltando" sul profilo) ---------- */
+.citem.music .ccover{aspect-ratio:1/1}
+.cs-top.music img{aspect-ratio:1/1;width:112px}
+.mdet{margin:.2rem 0 1.2rem}
+.mdet .label{margin:.6rem 0 .4rem}
+.mtracks{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;max-height:260px;overflow-y:auto}
+.mtracks li{display:flex;gap:.7rem;align-items:center;padding:.45rem .8rem;font-size:.88rem;border-top:1px solid var(--line)}
+.mtracks li:first-child{border-top:0}
+.mtracks .mn{width:1.6rem;color:var(--mut);font-variant-numeric:tabular-nums;text-align:right;flex:none}
+.mtracks .mt-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mtracks .mdur{font-variant-numeric:tabular-nums;font-size:.8rem}
+.malbums{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:.7rem}
+.malb{background:none;border:0;padding:0;color:var(--fg);text-align:left;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:.3rem}
+.malb img,.malb i{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--soft);font-style:normal;font-size:1.6rem}
+.malb span{font-size:.78rem;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.malb small{font-size:.7rem}
+.mtypes[hidden]{display:none}
+/* "🎧 Sta ascoltando" (Spotify via Discord) */
+.np{margin-top:.9rem;max-width:420px}
+.np[hidden]{display:none}
+.np-in{display:flex;gap:.8rem;align-items:center;padding:.6rem .8rem;border-radius:16px;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.14);color:inherit;text-decoration:none;backdrop-filter:blur(6px)}
+a.np-in:hover{border-color:rgba(30,215,96,.6)}
+.np-art{position:relative;width:58px;height:58px;flex:none;border-radius:10px;overflow:hidden;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:1.5rem}
+.np-art img{width:100%;height:100%;object-fit:cover}
+.np-eq{position:absolute;right:4px;bottom:4px;display:flex;gap:2px;align-items:flex-end;height:12px}
+.np-eq i{width:3px;background:#1ed760;border-radius:2px;animation:npeq 1s ease-in-out infinite}
+.np-eq i:nth-child(1){height:6px}.np-eq i:nth-child(2){height:11px;animation-delay:.2s}.np-eq i:nth-child(3){height:8px;animation-delay:.4s}
+@keyframes npeq{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.np-eq i{animation:none}}
+.np-txt{flex:1;min-width:0}
+.np-lab{margin:0;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#1ed760;font-weight:600}
+.np-sp{color:var(--mut);letter-spacing:.04em;text-transform:none;font-weight:500}
+.np-title{margin:.15rem 0 .35rem;font-size:.92rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.np-title b{color:#fff}
+.np-artist{color:#cfcfcf}
+.np-bar{height:4px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden}
+.np-fill{display:block;height:100%;width:0;background:#1ed760;border-radius:4px;transition:width 1s linear}
+.np-time{display:flex;justify-content:space-between;margin:.2rem 0 0;font-size:.68rem;color:var(--mut);font-variant-numeric:tabular-nums}
+.nptog{align-items:flex-start}.nptog small{display:block;font-weight:400}

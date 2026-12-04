@@ -38,11 +38,16 @@ const T={
  tlou:['tv','tv100088','The Last of Us',2023,'https://image.tmdb.org/t/p/w342/6WlffOd3bszyndGgsKGcUL6k28n.jpg',16],
  sq:['tv','tv93405','Squid Game',2021,'https://image.tmdb.org/t/p/w342/nW5rupC5zMeAGgGBYXkr8JL8Xq7.jpg',22],
  bear:['tv','tv136315','The Bear',2022,'https://image.tmdb.org/t/p/w342/eKfVzzEazSIjJMrw9ADa2x8ksLz.jpg',46],
- wed:['tv','tv119051','Mercoledì',2022,'https://image.tmdb.org/t/p/w342/sci4aAuTCWQsIs2uo7LoZVtMdD0.jpg',16]};
+ wed:['tv','tv119051','Mercoledì',2022,'https://image.tmdb.org/t/p/w342/sci4aAuTCWQsIs2uo7LoZVtMdD0.jpg',16],
+ /* musica (demo): copertine iTunes */
+ dpd:['music','ita697194953','Discovery',2001,'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/fd/4a/77/fd4a77db-0ebc-d043-41a2-f32fa1bb0fb4/dj.qrikkdwj.jpg/600x600bb.jpg'],
+ ram:['music','ita617154241','Random Access Memories',2013,'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/e8/43/5f/e8435ffa-b6b9-b171-40ab-4ff3959ab661/886443919266.jpg/600x600bb.jpg'],
+ ahrs:['music','ita1499385848','After Hours',2020,'https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/2b/b9/fe/2bb9fef5-d7f3-8345-25a9-db0e79fde4e4/20UMGIM11048.rgb.jpg/600x600bb.jpg'],
+ sbt:['music','itt1440870375','Starboy (feat. Daft Punk)',2016,'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/b5/92/bb/b592bb72-52e3-e756-9b26-9f56d08f47ab/16UMGIM67864.rgb.jpg/600x600bb.jpg']};
 const EPS={fr:28,jjk:24,csm:12,spy:25,op:1100,aot:25,ds:26,sl:12,nar:220};
 /* voto (numero, anche decimale), 'c' = in corso, 'd' = droppato, 'v' = voglio vederlo; "9c" = voto 9 e in corso */
 const U={
- demo:['Membro demo',2,'fr9.8 aot9.2 jjk8.7 csm8 spy7c op:v sl6.5d ds6 mc9 er10 zelda9c rl8 hades8.5 val5 hk:v dune9 inter10 yn9 spirit9.6 para8 incep9 opp:v bb9.7 arc9.4 st7.5c sq6d tlou:v'],
+ demo:['Membro demo',2,'fr9.8 aot9.2 jjk8.7 csm8 spy7c op:v sl6.5d ds6 mc9 er10 zelda9c rl8 hades8.5 val5 hk:v dune9 inter10 yn9 spirit9.6 para8 incep9 opp:v bb9.7 arc9.4 st7.5c sq6d tlou:v dpd9.5 ram10 ahrs8.6 sbt9'],
  aki:['Demo Aki',1,'fr10 jjk9 csm9 aot10 ds6 sl6 op8 er10 zelda10 hades9 mc8 inter10 yn9 spirit9 incep9 dune8 bb10 arc9 st8'],
  rin:['Demo Rin',3,'fr9 jjk7 csm6 spy8 aot8 nar7 mc7 rl9 val7 er8 dune8 inter8 yn10 para9 spirit8 arc8.5 tlou9 wed7'],
  kai:['Demo Kai',4,'fr6 jjk10 csm10 ds9 sl10 nar9 val10 fn9 rl8 er7 dune10 opp9 incep10 inter7 sq9 st9 bear6'],
@@ -252,8 +257,8 @@ async function saveMeta(patch){const did=A.DEMO?'demo-demo':(A.user?A.profile(A.
  const {error}=await A.sb.from('site_profiles').upsert({meta,updated_at:new Date().toISOString()},{onConflict:'user_id'});
  if(!error)P.set(did,{...cur,meta});return error}
 /* ---------- UPDATE 3: copertine personalizzate (site_profiles.covers = {"kind:media_id": url}) ---------- */
-const COVER_OK=/^https:\/\/(image\.tmdb\.org|s4\.anilist\.co|media\.rawg\.io|covers\.openlibrary\.org|otxtpwojvuyxksrsfpdl\.supabase\.co\/storage\/v1\/object\/public\/covers\/)[^\s"'<>]{1,400}$/;
-function cleanCovers(c){const o={};if(c&&typeof c==='object')Object.entries(c).slice(0,300).forEach(([k,v])=>{if(/^(anime|game|movie|tv|manga|book):[\w.-]{1,40}$/.test(k)&&COVER_OK.test(String(v||'')))o[k]=String(v)});return o}
+const COVER_OK=/^https:\/\/(image\.tmdb\.org|s4\.anilist\.co|media\.rawg\.io|covers\.openlibrary\.org|is[0-9]-ssl\.mzstatic\.com|otxtpwojvuyxksrsfpdl\.supabase\.co\/storage\/v1\/object\/public\/covers\/)[^\s"'<>]{1,400}$/;
+function cleanCovers(c){const o={};if(c&&typeof c==='object')Object.entries(c).slice(0,300).forEach(([k,v])=>{if(/^(anime|game|movie|tv|manga|book|music):[\w.-]{1,40}$/.test(k)&&COVER_OK.test(String(v||'')))o[k]=String(v)});return o}
 async function saveCovers(map){const did=A.DEMO?'demo-demo':(A.user?A.profile(A.user).discord:'');const P=await loadProfiles(),cur=P.get(did)||{};map=cleanCovers(map);
  if(A.DEMO){const row={...cur,covers:map};localStorage.demo_profile=JSON.stringify(row);P.set(did,row);return null}
  if(!A.sb||!A.user)return{message:'login'};

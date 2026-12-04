@@ -54,14 +54,16 @@ const A={sb,READY,E,LOCAL,user:null,
    .then(j=>{const o={t:Date.now(),v:j&&j.v>=3?j.v:0,trakt:!!(j&&j.trakt),mal:!!(j&&j.mal)};try{sessionStorage[ck]=JSON.stringify(o)}catch(e){}this._caps=null;return o}))},
  /* categorie del catalogo (update 3: Manga e Libri). unit = cosa si conta (episodi, capitoli, pagine), u1 = abbreviazione */
  KINDS:{anime:{t:'Anime',one:'anime',verb:'sta guardando',icon:'🎌',eps:true,unit:'Episodi',u1:'ep'},game:{t:'Giochi',one:'gioco',verb:'sta giocando',icon:'🎮'},movie:{t:'Film',one:'film',verb:'sta guardando',icon:'🎬'},tv:{t:'Serie',one:'serie',verb:'sta guardando',icon:'📺',eps:true,unit:'Episodi',u1:'ep'},
-  manga:{t:'Manga',one:'manga',verb:'sta leggendo',icon:'📚',eps:true,unit:'Capitoli',u1:'cap',read:true,neu:true},book:{t:'Libri',one:'libro',verb:'sta leggendo',icon:'📖',eps:true,unit:'Pagine',u1:'pag',read:true,neu:true}},
+  manga:{t:'Manga',one:'manga',verb:'sta leggendo',icon:'📚',eps:true,unit:'Capitoli',u1:'cap',read:true,neu:true},book:{t:'Libri',one:'libro',verb:'sta leggendo',icon:'📖',eps:true,unit:'Pagine',u1:'pag',read:true,neu:true},
+  music:{t:'Musica',one:'titolo',verb:'sta ascoltando',icon:'🎵',neu:true}},
  STATUS:{visto:'Visto',in_corso:'In corso',droppato:'Droppato',voglio:'Voglio vederlo'},
  statusLabel(kind,s){if(kind==='game')return{visto:'Giocato',in_corso:'Sto giocando',droppato:'Droppato',voglio:'Voglio giocarci'}[s]||s;
+  if(kind==='music')return{visto:'Ascoltato',in_corso:'Sto ascoltando',droppato:'Droppato',voglio:'Voglio ascoltarlo'}[s]||s;
   if(this.KINDS[kind]&&this.KINDS[kind].read)return{visto:'Letto',in_corso:'Sto leggendo',droppato:'Droppato',voglio:kind==='book'?'Voglio leggerlo':'Voglio leggerlo'}[s]||s;return this.STATUS[s]||s},
  /* " · ep 5/12" (o cap / pag) per chi è in corso o ha droppato */
  progTxt(r){const K=this.KINDS[r.kind]||{};return(r.status==='in_corso'||r.status==='droppato')&&r.episodes?` · ${K.u1||'ep'} ${r.episodes}${r.total_episodes?'/'+r.total_episodes:''}`:''},
  /* parole per "visti / da vedere" */
- doneWord(kind){return kind==='game'?['giocati','giocare']:this.KINDS[kind]&&this.KINDS[kind].read?['letti','leggere']:['visti','vedere']},
+ doneWord(kind){return kind==='game'?['giocati','giocare']:kind==='music'?['ascoltati','ascoltare']:this.KINDS[kind]&&this.KINDS[kind].read?['letti','leggere']:['visti','vedere']},
  /* voti 0–10 con un decimale: 0 è un voto valido, null = nessun voto */
  hasR:r=>r&&r.rating!=null&&r.rating!==''&&!isNaN(+r.rating),
  fmtR:v=>v==null||v===''?'':(Math.round(+v*10)/10).toLocaleString('it-IT',{minimumFractionDigits:+v%1?1:0,maximumFractionDigits:1}),

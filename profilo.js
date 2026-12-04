@@ -94,7 +94,7 @@ function passHTML(u,ctx){
  const now=u.ratings.filter(r=>r.status==='in_corso').sort((a,b)=>String(b.updated_at).localeCompare(a.updated_at))[0];
  const since=u.joined?new Date(u.joined).toLocaleDateString('it-IT',{month:'long',year:'numeric'}):'';
  const site=u.firstAt?Math.max(0,Math.floor((Date.now()-new Date(u.firstAt))/864e5)):null;
- return`<article class="pass bg-${t.bg} font-${t.font}${eq.bg?' dbg dbg-'+eq.bg:''}${banOf(u)!=='none'?' has-ban':''}" style="--c:${t.accent||ctx.avColor||'#555'}">
+ return`<article data-did="${E(u.did)}" class="pass bg-${t.bg} font-${t.font}${eq.bg?' dbg dbg-'+eq.bg:''}${banOf(u)!=='none'?' has-ban':''}" style="--c:${t.accent||ctx.avColor||'#555'}">
    ${banOf(u)!=='none'?banHTML(u,banOf(u)):''}
    ${eq.bg?D.bgHTML(eq.bg):''}
    ${ctx.testing?'<span class="test-ribbon">🧪 Modalità test · anteprima</span>':''}
@@ -106,7 +106,7 @@ function passHTML(u,ctx){
     <p class="pass-sub">${[u.username?'@'+E(u.username):'',since?`nel server da ${E(since)}`:'',site!=null?`sul sito da ${site===0?'oggi':site===1?'1 giorno':fmt(site)+' giorni'}`:'',!u.inServer?'non è più nel server':''].filter(Boolean).join(' · ')}</p>
     ${u.bio?`<p class="pass-bio">${E(u.bio)}</p>`:u.isMe?'<button class="pass-bio add" id="addbio">+ Aggiungi una bio</button>':''}
     ${likeHTML(u)}${dcHTML(u)}${now?`<span class="pill"><i class="live"></i>${E(A.KINDS[now.kind].verb)} <b>${E(now.title)}</b>${E(epTxt(now))}</span>`:''}
-    ${likersHTML(u)}</div>
+    ${likersHTML(u)}<div class="np" id="npbox" hidden></div></div>
     ${ctx.cmp&&ctx.cmp.n?`<div class="pass-match"><b>${ctx.cmp.pct}%</b><span>con te</span></div>`:''}
     ${u.isMe&&!u.demo?'<button class="btn ghost sm pass-out" id="logout">Esci</button>':''}
     <button class="btn ghost sm pass-share" id="share" aria-label="Condividi il profilo come immagine" title="Condividi il profilo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg><span>Condividi</span></button>
