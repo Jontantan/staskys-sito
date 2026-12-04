@@ -100,6 +100,17 @@ function reset(){cache=null}
 const musicPrefix=id=>String(id||'').slice(0,3).toLowerCase();
 const isMusicArtist=r=>r.kind==='music'&&musicPrefix(r.media_id)==='itr';
 const top10Scope=kind=>kind==='music_artists'?(r=>isMusicArtist(r)):kind==='music'?(r=>r.kind==='music'&&!isMusicArtist(r)):(r=>r.kind===kind);
+function musicKindOf(id){const p=musicPrefix(id);return p==='itt'?'song':p==='itr'?'artist':'album'}
+/* La Top 10 'music' può contenere album (ita…) e brani (itt…). Il titolo segue i titoli veri: di solito sono album. */
+function topLabel(slot,list){
+ if(slot==='music_artists')return'Artisti';
+ if(slot==='music'){
+  const kinds=new Set();
+  (list||[]).forEach(r=>{const k=musicKindOf(r&&r.media_id);if(k==='song'||k==='album')kinds.add(k)});
+  /* Sezione nata per gli album (ricerca catalogo predefinita). Solo se è tutta brani si chiama Brani. */
+  if(kinds.size===1&&kinds.has('song'))return'Brani';
+  return'Album'}
+ return ((window.STASKYS.KINDS||{})[slot]||{}).t||slot}
 const top10f=(r,k,meta)=>top10(r,k,meta);
 function artistPinsFromMeta(meta){const v=meta&&meta.top10_music_artists;return Array.isArray(v)?v:null}
 function top10(rows,kind,meta){const L=rows.filter(top10Scope(kind));
@@ -336,6 +347,6 @@ async function setCommentsOff(off){const did=A.DEMO?'demo-demo':(A.user?A.profil
  if(!A.sb||!A.user)return{message:'login'};
  const {error}=await A.sb.from('site_profiles').upsert({comments_off:!!off},{onConflict:'user_id'});
  if(!error&&pcache){const cur=pcache.get(did)||{};pcache.set(did,{...cur,comments_off:!!off})}return error}
-window.STASKYS_SOCIAL={MIN_VOTES,WEIGHT_M,loadAll,reset:()=>{cache=null;pcache=null;staffP=null;xcache=null;gcache=null;rolesP=null;modP=null},top10,top10Scope,isMusicArtist,saveTop10,compare,label,similar,byUser,ranking,loadRanking,DEMO_ME:'demo-demo',
+window.STASKYS_SOCIAL={MIN_VOTES,WEIGHT_M,loadAll,reset:()=>{cache=null;pcache=null;staffP=null;xcache=null;gcache=null;rolesP=null;modP=null},top10,top10Scope,isMusicArtist,musicKindOf,topLabel,saveTop10,compare,label,similar,byUser,ranking,loadRanking,DEMO_ME:'demo-demo',
  ASC,GAME_NAMES,points,chessPoints,loadGames,loadProfiles,saveProfile,saveLbLook,members,searchMembers,catStats,cleanCovers,saveCovers,isStaff,COVER_OK,NO_POINTS,HIDDEN_GAMES,loadExtra,toggleLike,statsFor,saveMeta,styled,siteRoles,canModerate,loadComments,addComment,deleteComment,setCommentsOff};
 })();

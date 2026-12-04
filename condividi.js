@@ -87,7 +87,7 @@ async function draw(u,ctx,opts){
   y+=bh*2+28;x.textAlign='center'}
  /* Top 5 delle sezioni scelte */
  for(const kind of opts.kinds){const L=S.top10(u.ratings,kind).list.slice(0,5),K=A.KINDS[kind];y+=70;
-  x.fillStyle='#fff';x.font='800 40px Inter,system-ui,sans-serif';x.fillText(`Top 5 ${K.t}`,cx,y);y+=40;
+  x.fillStyle='#fff';x.font='800 40px Inter,system-ui,sans-serif';x.fillText(`Top 5 ${kind==='music'?S.topLabel('music',L):K.t}`,cx,y);y+=40;
   const gap=(W-96-cw*5)/4,cv=await Promise.all(L.map(r=>img(r.cover)));
   for(let i=0;i<5;i++){const X=48+i*(cw+gap),r=L[i];rr(x,X,y,cw,ch,18);x.fillStyle='rgba(255,255,255,.06)';x.fill();
    if(r&&cv[i]){x.save();rr(x,X,y,cw,ch,18);x.clip();cover(x,cv[i],X,y,cw,ch);x.restore()}

@@ -21,6 +21,7 @@ async function fetchRow(){
 const safeUrl=u=>/^https:\/\/(i\.scdn\.co|mosaic\.scdn\.co|image-cdn-[a-z]+\.spotifycdn\.com|is[0-9]-ssl\.mzstatic\.com)\/[^\s"'<>]+$/.test(String(u||''))?u:'';
 const safeLink=u=>/^https:\/\/open\.spotify\.com\/track\/[A-Za-z0-9]+$/.test(String(u||''))?u:'';
 const fmtT=ms=>{const s=Math.max(0,Math.floor(ms/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const fmtArtists=s=>(window.STASKYS_LISTEN&&typeof STASKYS_LISTEN.fmtArtists==='function')?STASKYS_LISTEN.fmtArtists(s):String(s||'').replace(/\s*;\s*/g,', ');
 
 function progress(){const box=q('#npbox');if(!box||!cur)return;const bar=q('.np-fill',box),el=q('.np-pos',box);if(!bar)return;
  const a=Date.parse(cur.started_at),b=Date.parse(cur.ends_at);if(!(b>a)){bar.style.width='0%';return}
@@ -33,7 +34,7 @@ function paint(row){const box=q('#npbox');if(!box)return;
  cur=row;const art=safeUrl(row.album_art_url),link=safeLink(row.track_url);
  const inner=`<div class="np-art">${art?`<img src="${E(art)}" alt="" loading="lazy">`:'<i>🎧</i>'}<span class="np-eq" aria-hidden="true"><i></i><i></i><i></i></span></div>
   <div class="np-txt"><p class="np-lab">🎧 Sta ascoltando <span class="np-sp">su Spotify</span></p>
-   <p class="np-title"><b>${E(row.track)}</b>${row.artist?` <span class="np-sep">—</span> <span class="np-artist">${E(row.artist)}</span>`:''}</p>
+   <p class="np-title"><b>${E(row.track)}</b>${row.artist?` <span class="np-sep">—</span> <span class="np-artist">${E(fmtArtists(row.artist))}</span>`:''}</p>
    <div class="np-bar" aria-hidden="true"><i class="np-fill"></i></div><p class="np-time"><span class="np-pos">0:00</span><span class="np-dur">0:00</span></p></div>`;
  box.innerHTML=link?`<a class="np-in" href="${E(link)}" target="_blank" rel="noopener noreferrer" title="Apri su Spotify">${inner}</a>`:`<div class="np-in">${inner}</div>`;
  box.hidden=false;progress()}

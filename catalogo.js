@@ -3,7 +3,9 @@
 (function(){
 const A=window.STASKYS,E=A.E,q=(s,r=document)=>r.querySelector(s),qa=(s,r=document)=>[...r.querySelectorAll(s)];
 let kind='anime',view='scopri',stFilter='',term='',mine={},seq=0,lastItems=[];
-const PH={anime:'Cerca un anime…',game:'Cerca un gioco…',movie:'Cerca un film…',tv:'Cerca una serie…',manga:'Cerca un manga…',book:'Cerca un libro o un autore…',music:'Cerca un album, un brano o un artista…'};
+const PH={anime:'Cerca un anime…',game:'Cerca un gioco…',movie:'Cerca un film…',tv:'Cerca una serie…',manga:'Cerca un manga…',book:'Cerca un libro o un autore…',music:'Cerca un album…'};
+const PHM={album:'Cerca un album…',song:'Cerca un brano…',artist:'Cerca un artista…'};
+const phOf=()=>kind==='music'?(PHM[mtype]||PH.music):PH[kind];
 /* musica (iTunes, gratis e senza chiavi): tre tipi dentro la stessa categoria "music" del database.
    L'ID salvato dice il tipo: ita… = album, itt… = brano, itr… = artista */
 let mtype='album';
@@ -213,14 +215,14 @@ function openImport(){const I=window.STASKYS_IMPORT;if(!I)return;
 
 /* ---------- controlli ---------- */
 const syncMT=()=>{const el=q('#mtypes');if(el)el.hidden=kind!=='music';qa('#mtypes button').forEach(x=>x.classList.toggle('active',x.dataset.mt===mtype))};
-qa('#ctabs button').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;qa('#ctabs button').forEach(x=>x.classList.toggle('active',x===b));q('#q').placeholder=PH[kind];syncMT();render()});
-qa('#mtypes button').forEach(b=>b.onclick=()=>{mtype=b.dataset.mt;syncMT();render()});
+qa('#ctabs button').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;qa('#ctabs button').forEach(x=>x.classList.toggle('active',x===b));q('#q').placeholder=phOf();syncMT();render()});
+qa('#mtypes button').forEach(b=>b.onclick=()=>{mtype=b.dataset.mt;q('#q').placeholder=phOf();syncMT();render()});
 qa('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;qa('[data-view]').forEach(x=>x.classList.toggle('active',x===b));q('#cstat').hidden=view!=='mia';render()});
 qa('[data-st]').forEach(b=>b.onclick=()=>{stFilter=b.dataset.st;qa('[data-st]').forEach(x=>x.classList.toggle('active',x===b));render()});
 q('#imp').onclick=openImport;
 let t;q('#q').addEventListener('input',e=>{clearTimeout(t);t=setTimeout(()=>{term=e.target.value.trim();render()},350)});
 const P=new URLSearchParams(location.search);if(P.get('tipo')&&A.KINDS[P.get('tipo')])kind=P.get('tipo');if(P.get('q')){term=P.get('q');q('#q').value=term}
-qa('#ctabs button').forEach(x=>x.classList.toggle('active',x.dataset.kind===kind));q('#q').placeholder=PH[kind];
+qa('#ctabs button').forEach(x=>x.classList.toggle('active',x.dataset.kind===kind));q('#q').placeholder=phOf();
 if(P.get('mt')&&MT[P.get('mt')])mtype=P.get('mt');syncMT();
 if(A.DEMO){q('#torank').href='/classifica?demo=1';q('main').insertAdjacentHTML('afterbegin','<div class="demo-ribbon">DEMO · anteprima con dati finti salvati solo in questo browser</div>');
  if(!localStorage.demo_ratings)localStorage.demo_ratings=JSON.stringify({'anime:al154587':{kind:'anime',media_id:'al154587',title:"Frieren: Beyond Journey's End",cover:'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx154587-qQTzQnEJJ3oB.jpg',year:2023,rating:9.8,status:'visto',total_episodes:28,episodes:28,updated_at:'2026-11-20'},

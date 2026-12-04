@@ -46,14 +46,14 @@ function starsRow(u,slot){const {list}=S.top10(u.ratings,slot,u.meta),five=list.
 function starsHTML(u,kind){
  if(kind==='music'){const b=starsRow(u,'music'),a=starsRow(u,'music_artists');
   if(!b&&!a)return`<p class="pass-empty">${u.isMe?`Vota i tuoi album, brani e artisti preferiti nel <a href="/catalogo?${A.DEMO?'demo=1&':''}tipo=music">catalogo</a>: i primi della tua Top 10 finiscono qui.`:'Ancora nessun voto in questa categoria.'}</p>`;
-  return (b?`<p class="pass-label">Brani</p>${b}`:'')+(a?`<p class="pass-label">Artisti</p>${a}`:'')}
+  const lab=S.topLabel('music',S.top10(u.ratings,'music',u.meta).list);
+  return (b?`<p class="pass-label">${E(lab)}</p>${b}`:'')+(a?`<p class="pass-label">Artisti</p>${a}`:'')}
  const row=starsRow(u,kind);
  if(!row)return`<p class="pass-empty">${u.isMe?`Vota i tuoi ${A.KINDS[kind].t.toLowerCase()} preferiti nel <a href="/catalogo?${A.DEMO?'demo=1&':''}tipo=${kind}">catalogo</a>: i primi 5 della tua Top 10 finiscono qui.`:'Ancora nessun voto in questa categoria.'}</p>`;
  return row}
 const epTxt=r=>A.progTxt(r);
-const topLabel=slot=>slot==='music'?'Brani':slot==='music_artists'?'Artisti':(A.KINDS[slot]||{}).t||slot;
 function topHTML(u,slot){const {list,custom}=S.top10(u.ratings,slot,u.meta),dnd=u.isMe&&list.length>1,scope=S.top10Scope(slot);
- return`<div class="t10block" data-slot="${E(slot)}"><div class="t10-head"><div><h3>Top 10 ${E(topLabel(slot))}</h3><p class="muted small">${list.length?(custom?'Ordinata a mano':'Automatica: in ordine di voto')+(dnd?' · trascina ⋮⋮ per riordinare':''):'Ancora vuota'}</p></div>${u.isMe&&u.ratings.some(scope)?'<button class="btn ghost sm" data-t10edit="'+E(slot)+'">Modifica</button>':''}</div>
+ return`<div class="t10block" data-slot="${E(slot)}"><div class="t10-head"><div><h3>Top 10 ${E(S.topLabel(slot,list))}</h3><p class="muted small">${list.length?(custom?'Ordinata a mano':'Automatica: in ordine di voto')+(dnd?' · trascina ⋮⋮ per riordinare':''):'Ancora vuota'}</p></div>${u.isMe&&u.ratings.some(scope)?'<button class="btn ghost sm" data-t10edit="'+E(slot)+'">Modifica</button>':''}</div>
  ${list.length?`<ol class="t10${dnd?' dnd':''}" data-t10list="${E(slot)}">${t10Items(list,slot,dnd)}</ol><p class="t10msg muted small" data-t10msg="${E(slot)}" aria-live="polite"></p>`:''}</div>`}
 function topsHTML(u,kind){return kind==='music'?`<div class="t10stack">${topHTML(u,'music')}${topHTML(u,'music_artists')}</div>`:topHTML(u,kind)}
 const t10Items=(list,slot,dnd)=>list.map((r,i)=>`<li class="${i<3?'top':''}" data-id="${E(r.media_id)}">${dnd?'<span class="grip" aria-label="Trascina per spostare" title="Trascina per spostare">⋮⋮</span>':''}<span class="t10n">${i+1}</span>${cover(r,'xs')}<span class="t10t"><b>${E(r.title)}</b><small>${[r.year,A.statusLabel(r.kind||slot,r.status)+epTxt(r)].filter(Boolean).map(E).join(' · ')}</small></span>${A.hasR(r)?`<span class="t10r">${A.fmtR(r.rating)}</span>`:''}${STAFF&&!dnd&&r.custom?`<button class="cvstaff" data-cvk="${E((r.kind||slot)+':'+r.media_id)}" title="Staff: rimuovi questa copertina personalizzata" aria-label="Rimuovi copertina (staff)">🛡</button>`:''}</li>`).join('');
@@ -189,7 +189,7 @@ function editTop(u,kind,done){
  const byId=Object.fromEntries(pool.map(r=>[r.media_id,r]));
  const {box,close}=sheetOpen('t10sheet','','');box.classList.add('t10ed');
  const draw=()=>{const rest=pool.filter(r=>!sel.includes(r.media_id));
-  box.innerHTML=`<button class="cx" aria-label="Chiudi">×</button><p class="label">Top 10 ${E(topLabel(kind))}</p><h3 style="font-size:1.35rem;margin-bottom:.2rem">Scegli l'ordine</h3><p class="muted small">Usa ↑ ↓ per spostare, × per togliere. Massimo 10. Puoi anche trascinare direttamente nella pagina.</p>
+  box.innerHTML=`<button class="cx" aria-label="Chiudi">×</button><p class="label">Top 10 ${E(S.topLabel(kind,sel.map(id=>byId[id]).filter(Boolean)))}</p><h3 style="font-size:1.35rem;margin-bottom:.2rem">Scegli l'ordine</h3><p class="muted small">Usa ↑ ↓ per spostare, × per togliere. Massimo 10. Puoi anche trascinare direttamente nella pagina.</p>
   <ol class="t10e">${sel.map((id,i)=>{const r=byId[id];return`<li><span class="t10n">${i+1}</span>${cover(r,'xs')}<span class="t10t"><b>${E(r.title)}</b></span><span class="t10b"><button data-up="${i}" ${i?'':'disabled'} aria-label="Su">↑</button><button data-dn="${i}" ${i<sel.length-1?'':'disabled'} aria-label="Giù">↓</button><button data-rm="${i}" aria-label="Togli">×</button></span></li>`}).join('')||'<li class="muted small">Vuota: aggiungi titoli qui sotto.</li>'}</ol>
   ${rest.length?`<p class="label">Aggiungi dalla tua lista</p><div class="t10add">${rest.map(r=>`<button data-add="${E(r.media_id)}" ${sel.length>=10?'disabled':''}>${cover(r,'xs')}<span>${E(r.title)}</span><b>+</b></button>`).join('')}</div>`:''}
   <div class="cs-act"><button class="btn" id="t10save">Salva Top 10</button><button class="btn ghost" id="t10auto">Automatica</button></div><p class="muted small" id="t10emsg"></p>`;
