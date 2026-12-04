@@ -299,3 +299,9 @@ a.np-in:hover{border-color:rgba(30,215,96,.6)}
   .lh-when{width:100%;text-align:left}
   .lh-more>summary{min-height:44px;width:100%}
 }
+
+/* Classifica ascolti: una colonna, tasto Brani | Artisti */
+#lhrank .t10-head{flex-wrap:wrap;align-items:center;gap:.7rem 1rem}
+#lhrank .lh-seg{flex:none;margin:0}
+#lhrank .lh-pane{min-width:0;overflow:hidden}
+#lhrank .lh-rank>li{min-width:0}

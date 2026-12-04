@@ -2,7 +2,7 @@
    Privacy: cronologia e classifiche si vedono solo se la persona ha acceso «Sta ascoltando»
    (stessa regola RLS di MUSICA-02). Se le tabelle non ci sono ancora, le sezioni restano nascoste. */
 (function(){
-const A=window.STASKYS,E=A.E,q=(s,r=document)=>r.querySelector(s);
+const A=window.STASKYS,E=A.E,q=(s,r=document)=>r.querySelector(s),qa=(s,r=document)=>[...r.querySelectorAll(s)];
 const HIGH=8,ACT_N=25,TOP_N=8,PREVIEW_N=3;
 let missing=false,did='';
 
@@ -118,12 +118,19 @@ function paintListen(box,plays,tops,nick,isMe){
    ${rest.length?`<details class="lh-more"><summary><span class="lh-more-open">Mostra tutto <span class="muted">(${list.length})</span></span><span class="lh-more-close">Mostra meno</span></summary><ol class="lh-list">${rest.map(playLine).join('')}</ol></details>`:''}
   </section>
   <section class="card lh-card" id="lhrank">
-   <div class="t10-head"><div><h3>Classifica ascolti</h3><p class="muted small">Ultimi 90 giorni: brani e artisti più ascoltati, per tempo e numero di volte.</p></div></div>
-   <div class="lh-cols">
-    <div><p class="label">Brani</p>${tracks.length?`<ol class="lh-rank">${tracks.slice(0,TOP_N).map((r,i)=>rankLine(r,i,maxT,'track')).join('')}</ol>`:'<p class="muted small">Ancora nessun ascolto.</p>'}</div>
-    <div><p class="label">Artisti</p>${artists.length?`<ol class="lh-rank">${artists.slice(0,TOP_N).map((r,i)=>rankLine(r,i,maxA,'artist')).join('')}</ol>`:'<p class="muted small">Ancora nessun artista.</p>'}</div>
-   </div>
+   <div class="t10-head"><div><h3>Classifica ascolti</h3><p class="muted small">Ultimi 90 giorni: brani e artisti più ascoltati, per tempo e numero di volte.</p></div>
+    <div class="seg mini lh-seg" role="tablist" aria-label="Tipo di classifica">
+     <button type="button" role="tab" aria-selected="true" data-lh="tracks" class="active">Brani</button>
+     <button type="button" role="tab" aria-selected="false" data-lh="artists">Artisti</button>
+    </div></div>
+   <div class="lh-pane" data-lhpane="tracks">${tracks.length?`<ol class="lh-rank">${tracks.slice(0,TOP_N).map((r,i)=>rankLine(r,i,maxT,'track')).join('')}</ol>`:'<p class="muted small">Ancora nessun ascolto.</p>'}</div>
+   <div class="lh-pane" data-lhpane="artists" hidden>${artists.length?`<ol class="lh-rank">${artists.slice(0,TOP_N).map((r,i)=>rankLine(r,i,maxA,'artist')).join('')}</ol>`:'<p class="muted small">Ancora nessun artista.</p>'}</div>
   </section>`;
+ const rank=q('#lhrank',box);
+ if(rank)qa('[data-lh]',rank).forEach(b=>b.onclick=()=>{
+  qa('[data-lh]',rank).forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-selected',on?'true':'false')});
+  qa('[data-lhpane]',rank).forEach(p=>p.hidden=p.getAttribute('data-lhpane')!==b.dataset.lh);
+ });
 }
 function paintCross(box,them,me,nick,viewerOk){
  if(!box)return;

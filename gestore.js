@@ -214,7 +214,8 @@ async function saveBg(obj){
   try{row?localStorage.setItem(LS_BG,JSON.stringify(row)):localStorage.removeItem(LS_BG)}catch(e){}
   return {ok:true,local:true}}
  if(!A.sb||!A.user)return {ok:false,message:'Accedi con Discord per salvare.'};
- const {error}=await A.sb.from('site_profiles').upsert({user_id:A.user.id,gestore_bg:row,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ const did=String((A.profile&&A.user&&(A.profile(A.user).discord||A.profile(A.user).discord_id))||JONATHAN);
+ const {error}=await A.sb.from('site_profiles').upsert({user_id:A.user.id,discord_id:did,gestore_bg:row,updated_at:new Date().toISOString()},{onConflict:'user_id'});
  if(error)return {ok:false,pending:schemaErr(error.message),message:schemaErr(error.message)?PENDING:'Non sono riuscito a salvare. Riprova.'};
  try{localStorage.removeItem(LS_BG)}catch(e){}
  return {ok:true}}
