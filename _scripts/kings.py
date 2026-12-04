@@ -7,8 +7,12 @@ Tocca SOLO i ruoli King: li crea se mancano (sotto il ruolo più alto del bot),
 li assegna e li rimuove. Non modifica né elimina altri ruoli, canali o membri,
 e non invia messaggi.
 
-Uso:  STASKYS_BOT_TOKEN=... python3 _scripts/kings.py [--dry-run]
-Gli ID dei ruoli vengono salvati in _scripts/kings.json. Il token non viene mai stampato.
+I ruoli King li assegna il bot Discord (staskys_sync). Questo script non li tocca
+più, perché usava i punteggi di sempre (anche di prima dell'azzeramento) e si
+litigava i ruoli con il bot, che invece usa la classifica ufficiale del sito.
+
+Uso (non serve, resta solo per emergenza):  STASKYS_BOT_TOKEN=... python3 _scripts/kings.py --apply [--dry-run]
+Gli ID dei ruoli sono in _scripts/kings.json. Il token non viene mai stampato.
 """
 import os, sys, json, time, urllib.request, urllib.error, urllib.parse
 from datetime import datetime, timezone
@@ -21,7 +25,7 @@ SB_KEY = ("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6
           ".-TgsMJ2feBz8pT7tXGs7Es7IumpDWvKpopoy5Yt_hoE")  # chiave anon pubblica (già nel sito)
 DRY = "--dry-run" in sys.argv
 MAP_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kings.json")
-TOKEN = os.environ.get("STASKYS_BOT_TOKEN") or os.environ.get("STASKYS_DISCORD_BOT_TOKEN") or sys.exit("Imposta la variabile STASKYS_BOT_TOKEN")
+TOKEN = os.environ.get("STASKYS_BOT_TOKEN") or os.environ.get("STASKYS_DISCORD_BOT_TOKEN")
 
 # gioco: (nome ruolo, colore, più basso è meglio?)
 # Clicker veloce è stato tolto dal sito: il ruolo King Clicker resta su Discord, questo script non lo assegna più. I punteggi restano nel database.
@@ -74,21 +78,52 @@ def rome_midnight_utc():
     return now.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc).isoformat()
 
 
+def should_apply(argv=None) -> bool:
+    """True solo con --apply: di default lo script non tocca i ruoli (li gestisce il bot)."""
+    return "--apply" in (argv if argv is not None else sys.argv)
+
+
+def board_path(game, lower, *, now_utc: str | None = None) -> str:
+    """Percorso REST della classifica ufficiale del sito (dopo l'eventuale azzeramento).
+
+    Wordle resta sulle partite di oggi, come prima. Gli altri giochi non devono più
+    leggere /scores: lì restano anche i punteggi di prima del reset (es. i 121 ms di
+    ottobre a Tempo di reazione), e il n.1 non coincide con quello del sito.
+    """
+    game_q = urllib.parse.quote(game)
+    if game == "wordle":
+        start = now_utc if now_utc is not None else rome_midnight_utc()
+        return (f"/scores?select=discord_id,username,score,created_at&game=eq.{game_q}"
+                f"&discord_id=not.is.null&score=lte.6&created_at=gte.{urllib.parse.quote(start)}"
+                f"&order=score.asc,created_at.asc&limit=500")
+    order = "asc" if lower else "desc"
+    return (f"/leaderboard?select=discord_id,username,score,created_at&game=eq.{game_q}"
+            f"&discord_id=not.is.null&order=score.{order},created_at.asc&limit=500")
+
+
+def unique_best(rows):
+    """Un rigo per giocatore, nell'ordine già dato dalla classifica (il migliore prima)."""
+    seen, out = set(), []
+    for r in rows:
+        did = r.get("discord_id")
+        if did and did not in seen:
+            seen.add(did)
+            out.append(r)
+    return out
+
+
 def top_players(game, lower):
     """Candidati in ordine (miglior punteggio, poi chi l'ha fatto prima), un solo posto per utente."""
-    q = f"/scores?select=discord_id,username,score,created_at&game=eq.{urllib.parse.quote(game)}&discord_id=not.is.null"
-    if game == "wordle":
-        q += "&score=lte.6&created_at=gte." + urllib.parse.quote(rome_midnight_utc())
-    q += f"&order=score.{'asc' if lower else 'desc'},created_at.asc&limit=500"
-    seen, out = set(), []
-    for r in sb(q):
-        if r["discord_id"] not in seen:
-            seen.add(r["discord_id"]); out.append(r)
-    return out
+    return unique_best(sb(board_path(game, lower)))
 
 
 def main():
     log = (lambda s: print(("[PROVA] " if DRY else "") + s))
+    if not should_apply():
+        log("I ruoli King li assegna il bot Discord. Questo script non tocca più nulla.")
+        return
+    if not TOKEN:
+        sys.exit("Imposta la variabile STASKYS_BOT_TOKEN")
     me = dc("GET", "/users/@me")
     log(f"Bot: {me['username']} ({me['id']}) · server {GUILD}")
     roles = {r["id"]: r for r in dc("GET", f"/guilds/{GUILD}/roles")}
