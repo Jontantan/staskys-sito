@@ -30,7 +30,7 @@ async function loadUser(did,all,games,profiles,X){
  const mine=all.filter(r=>String(r.discord_id)===did);
  const st=S.statsFor(did,games,mine,profiles,X,NO_STATS),pf=profiles.get(did)||{},unl=D.unlocked(st);
  const meta=pf.meta&&typeof pf.meta==='object'?pf.meta:{},likers=X.likes.get(did)||new Set(),vw=VIEWER;
- const base=applyCovers({did,stats:st,rec:st.rec,streak:st.streak,unlocked:unl,bio:String(pf.bio||'').slice(0,160),theme:cleanTheme(pf.theme),equipped:sanitizeEq(pf.equipped,unl),lbLook:cleanLbLook(pf.lb_look,unl),covers:S.cleanCovers(pf.covers),badgePts:D.badgePoints(unl),likes:likers.size,liked:!!vw&&(likers.has(vw)||(A.user&&likers.has(A.user.id))),likesOk:X.ok.likes,likers:[...likers].map(String),firstAt:st.firstAt,goal:cleanGoal(meta.goal),commentsOff:!!pf.comments_off,siteRole:ROLES[did]||null},mine);
+ const base=applyCovers({did,stats:st,rec:st.rec,streak:st.streak,unlocked:unl,bio:String(pf.bio||'').slice(0,160),theme:cleanTheme(pf.theme),equipped:sanitizeEq(pf.equipped,unl),lbLook:cleanLbLook(pf.lb_look,unl),covers:S.cleanCovers(pf.covers),badgePts:D.badgePoints(unl),likes:likers.size,liked:!!vw&&(likers.has(vw)||(A.user&&likers.has(A.user.id))),likesOk:X.ok.likes,likers:[...likers].map(String),firstAt:st.firstAt,meta,goal:cleanGoal(meta.goal),commentsOff:!!pf.comments_off,siteRole:ROLES[did]||null},mine);
  if(A.DEMO){const L=base.ratings,me=did===S.DEMO_ME;
   return{...base,nick:L[0]?.username||st.name||'Membro demo',username:me?'demo_staskys':'',avatar:L[0]?.avatar_url||st.avatar||'',joined:me?'2024-03-12':'',inServer:true,demo:true,isMe:me,role:me?'Supervisor':did==='demo-aki'?'Helper':''}}
  const mem=await A.loadMembers(),m=mem[did]||{};
@@ -40,14 +40,23 @@ async function loadUser(did,all,games,profiles,X){
 /* ---------- pezzi di vista ---------- */
 const cover=(r,cls='')=>`<span class="cv ${cls}">${r.cover?`<img src="${E(A.thumb(r.cover))}" alt="" loading="lazy">`:`<i>${A.KINDS[r.kind]?.icon||''}</i>`}${A.hasR(r)?`<b class="rbadge">${A.fmtR(r.rating)}</b>`:''}</span>`;
 const kindTabs=(cur,id)=>`<div class="seg mini" id="${id}">${KINDS.map(k=>`<button data-k="${k}" class="${k===cur?'active':''}">${A.KINDS[k].icon} ${A.KINDS[k].t}</button>`).join('')}</div>`;
-function starsHTML(u,kind){const {list}=S.top10(u.ratings,kind),five=list.slice(0,5);
- if(!five.length)return`<p class="pass-empty">${u.isMe?`Vota i tuoi ${A.KINDS[kind].t.toLowerCase()} preferiti nel <a href="/catalogo?${A.DEMO?'demo=1&':''}tipo=${kind}">catalogo</a>: i primi 5 della tua Top 10 finiscono qui.`:'Ancora nessun voto in questa categoria.'}</p>`;
+function starsRow(u,slot){const {list}=S.top10(u.ratings,slot,u.meta),five=list.slice(0,5);
+ if(!five.length)return'';
  return`<div class="stars-row">${five.map((r,i)=>`<figure class="${i?'':'big'}">${cover(r)}<figcaption><span class="pos">${i+1}</span>${E(r.title)}</figcaption></figure>`).join('')}${Array.from({length:5-five.length},()=>'<figure class="empty"><span class="cv"></span></figure>').join('')}</div>`}
+function starsHTML(u,kind){
+ if(kind==='music'){const b=starsRow(u,'music'),a=starsRow(u,'music_artists');
+  if(!b&&!a)return`<p class="pass-empty">${u.isMe?`Vota i tuoi album, brani e artisti preferiti nel <a href="/catalogo?${A.DEMO?'demo=1&':''}tipo=music">catalogo</a>: i primi della tua Top 10 finiscono qui.`:'Ancora nessun voto in questa categoria.'}</p>`;
+  return (b?`<p class="pass-label">Brani</p>${b}`:'')+(a?`<p class="pass-label">Artisti</p>${a}`:'')}
+ const row=starsRow(u,kind);
+ if(!row)return`<p class="pass-empty">${u.isMe?`Vota i tuoi ${A.KINDS[kind].t.toLowerCase()} preferiti nel <a href="/catalogo?${A.DEMO?'demo=1&':''}tipo=${kind}">catalogo</a>: i primi 5 della tua Top 10 finiscono qui.`:'Ancora nessun voto in questa categoria.'}</p>`;
+ return row}
 const epTxt=r=>A.progTxt(r);
-function topHTML(u,kind){const {list,custom}=S.top10(u.ratings,kind),dnd=u.isMe&&list.length>1;
- return`<div class="t10-head"><div><h3>Top 10 ${A.KINDS[kind].t}</h3><p class="muted small">${list.length?(custom?'Ordinata a mano':'Automatica: in ordine di voto')+(dnd?' · trascina ⋮⋮ per riordinare':''):'Ancora vuota'}</p></div>${u.isMe&&u.ratings.some(r=>r.kind===kind)?'<button class="btn ghost sm" id="t10edit">Modifica</button>':''}</div>
- ${list.length?`<ol class="t10${dnd?' dnd':''}" id="t10list">${t10Items(list,kind,dnd)}</ol><p class="t10msg muted small" id="t10msg" aria-live="polite"></p>`:''}`}
-const t10Items=(list,kind,dnd)=>list.map((r,i)=>`<li class="${i<3?'top':''}" data-id="${E(r.media_id)}">${dnd?'<span class="grip" aria-label="Trascina per spostare" title="Trascina per spostare">⋮⋮</span>':''}<span class="t10n">${i+1}</span>${cover(r,'xs')}<span class="t10t"><b>${E(r.title)}</b><small>${[r.year,A.statusLabel(kind,r.status)+epTxt(r)].filter(Boolean).map(E).join(' · ')}</small></span>${A.hasR(r)?`<span class="t10r">${A.fmtR(r.rating)}</span>`:''}${STAFF&&!dnd&&r.custom?`<button class="cvstaff" data-cvk="${E(kind+':'+r.media_id)}" title="Staff: rimuovi questa copertina personalizzata" aria-label="Rimuovi copertina (staff)">🛡</button>`:''}</li>`).join('');
+const topLabel=slot=>slot==='music'?'Brani':slot==='music_artists'?'Artisti':(A.KINDS[slot]||{}).t||slot;
+function topHTML(u,slot){const {list,custom}=S.top10(u.ratings,slot,u.meta),dnd=u.isMe&&list.length>1,scope=S.top10Scope(slot);
+ return`<div class="t10block" data-slot="${E(slot)}"><div class="t10-head"><div><h3>Top 10 ${E(topLabel(slot))}</h3><p class="muted small">${list.length?(custom?'Ordinata a mano':'Automatica: in ordine di voto')+(dnd?' · trascina ⋮⋮ per riordinare':''):'Ancora vuota'}</p></div>${u.isMe&&u.ratings.some(scope)?'<button class="btn ghost sm" data-t10edit="'+E(slot)+'">Modifica</button>':''}</div>
+ ${list.length?`<ol class="t10${dnd?' dnd':''}" data-t10list="${E(slot)}">${t10Items(list,slot,dnd)}</ol><p class="t10msg muted small" data-t10msg="${E(slot)}" aria-live="polite"></p>`:''}</div>`}
+function topsHTML(u,kind){return kind==='music'?`<div class="t10stack">${topHTML(u,'music')}${topHTML(u,'music_artists')}</div>`:topHTML(u,kind)}
+const t10Items=(list,slot,dnd)=>list.map((r,i)=>`<li class="${i<3?'top':''}" data-id="${E(r.media_id)}">${dnd?'<span class="grip" aria-label="Trascina per spostare" title="Trascina per spostare">⋮⋮</span>':''}<span class="t10n">${i+1}</span>${cover(r,'xs')}<span class="t10t"><b>${E(r.title)}</b><small>${[r.year,A.statusLabel(r.kind||slot,r.status)+epTxt(r)].filter(Boolean).map(E).join(' · ')}</small></span>${A.hasR(r)?`<span class="t10r">${A.fmtR(r.rating)}</span>`:''}${STAFF&&!dnd&&r.custom?`<button class="cvstaff" data-cvk="${E((r.kind||slot)+':'+r.media_id)}" title="Staff: rimuovi questa copertina personalizzata" aria-label="Rimuovi copertina (staff)">🛡</button>`:''}</li>`).join('');
 function compareHTML(u,viewer,c){
  if(!viewer)return`<div class="cmp card"><h3>Compatibilità</h3><p class="muted small">Accedi con Discord e vota qualche titolo per scoprire quanto sei compatibile con ${E(u.nick)}.</p>${A.READY?'<button class="btn sm" id="cmplogin">Accedi con Discord</button>':''}</div>`;
  if(!c.n)return`<div class="cmp card"><h3>Tu e ${E(u.nick)}</h3><p class="muted small">Non avete ancora titoli votati in comune. Vota qualcosa nel <a href="/catalogo${dq}">catalogo</a>!</p></div>`;
@@ -121,7 +130,7 @@ function passHTML(u,ctx){
    ${t.stars?`<div class="stars"><div class="stars-head"><p class="pass-label">Le mie stelle</p>${kindTabs(ctx.kind,'skind')}</div><div id="stars">${starsHTML(u,ctx.kind)}</div></div>`:`<div class="stars-head solo">${kindTabs(ctx.kind,'skind')}</div>`}
   </article>`}
 function catsHTML(u){return`<section class="cats sec" data-sec="cats">
-   ${KINDS.map(k=>{const L=u.ratings.filter(r=>r.kind===k),c=s=>L.filter(r=>r.status===s).length,top=S.top10(u.ratings,k).list.slice(0,4);
+   ${KINDS.map(k=>{const L=u.ratings.filter(r=>r.kind===k),c=s=>L.filter(r=>r.status===s).length,top=S.top10(u.ratings,k,u.meta).list.slice(0,4);
     return`<a class="cat-card" href="/catalogo?${A.DEMO?'demo=1&':''}tipo=${k}"><header><span class="cat-ico">${A.KINDS[k].icon}</span><h3>${A.KINDS[k].t}</h3><b class="cat-n">${L.length}</b></header>
     <div class="cat-strip">${top.length?top.map(r=>cover(r,'sm')).join(''):'<span class="muted small">Ancora vuoto</span>'}</div>
     <div class="cat-foot"><span>${c('visto')} ${A.doneWord(k)[0]}</span><span>${c('in_corso')} in corso</span>${c('droppato')?`<span>${c('droppato')} droppati</span>`:''}<span>${c('voglio')} da ${A.doneWord(k)[1]}</span></div></a>`}).join('')}
@@ -137,7 +146,7 @@ async function fillChess(u){const box=q('#pfchess .pfc-body');if(!box)return;con
  const res=x=>{if(x.result==='1/2-1/2')return['½','pari'];const w=(x.result==='1-0')===(x.white_did===did);return w?['V','win']:['S','loss']};
  box.innerHTML=elo('live')+elo('corr')+(G.length?`<ol class="pfc-games">${G.map(x=>{const o=x.white_did===did?x.black_did:x.white_did,[t,c]=res(x);return`<li><span class="pfc-r ${c}">${t}</span><a href="/scacchi?g=${x.id}">vs ${E(A.nameOf(o,'')||'membro')}</a><small class="muted tiny">${x.ranked?'classificata':'amichevole'}</small></li>`}).join('')}</ol>`:`<p class="muted tiny">${u.isMe?'Non hai ancora giocato.':'Nessuna partita finita.'}</p>`)}
 function pageHTML(u,ctx){
- const secs={t10:`<section class="card t10card sec" data-sec="t10" id="t10">${topHTML(u,ctx.kind)}</section>`,cats:catsHTML(u),awards:u.isMe&&W&&(W.LIVE||A.DEMO)?awardsCard():''};
+ const secs={t10:`<section class="card t10card sec" data-sec="t10" id="t10">${topsHTML(u,ctx.kind)}</section>`,cats:catsHTML(u),awards:u.isMe&&W&&(W.LIVE||A.DEMO)?awardsCard():''};
  return`${u.demo?`<div class="demo-ribbon">DEMO · ${u.isMe?'profilo di esempio':'confronto di esempio'} con dati finti</div>`:''}
  <section class="pf-wrap">
  <div class="pf-main">
@@ -173,12 +182,12 @@ function sheetOpen(id,cls,html,onClose){let sh=q('#'+id);if(!sh){document.body.i
 
 /* ---------- modifica Top 10 (frecce) ---------- */
 function editTop(u,kind,done){
- let sel=S.top10(u.ratings,kind).list.map(r=>r.media_id);
- const pool=u.ratings.filter(r=>r.kind===kind).sort((a,b)=>(A.hasR(b)?+b.rating:-1)-(A.hasR(a)?+a.rating:-1)||a.title.localeCompare(b.title));
+ let sel=S.top10(u.ratings,kind,u.meta).list.map(r=>r.media_id);
+ const pool=u.ratings.filter(S.top10Scope(kind)).sort((a,b)=>(A.hasR(b)?+b.rating:-1)-(A.hasR(a)?+a.rating:-1)||a.title.localeCompare(b.title));
  const byId=Object.fromEntries(pool.map(r=>[r.media_id,r]));
  const {box,close}=sheetOpen('t10sheet','','');box.classList.add('t10ed');
  const draw=()=>{const rest=pool.filter(r=>!sel.includes(r.media_id));
-  box.innerHTML=`<button class="cx" aria-label="Chiudi">×</button><p class="label">Top 10 ${A.KINDS[kind].t}</p><h3 style="font-size:1.35rem;margin-bottom:.2rem">Scegli l'ordine</h3><p class="muted small">Usa ↑ ↓ per spostare, × per togliere. Massimo 10. Puoi anche trascinare direttamente nella pagina.</p>
+  box.innerHTML=`<button class="cx" aria-label="Chiudi">×</button><p class="label">Top 10 ${E(topLabel(kind))}</p><h3 style="font-size:1.35rem;margin-bottom:.2rem">Scegli l'ordine</h3><p class="muted small">Usa ↑ ↓ per spostare, × per togliere. Massimo 10. Puoi anche trascinare direttamente nella pagina.</p>
   <ol class="t10e">${sel.map((id,i)=>{const r=byId[id];return`<li><span class="t10n">${i+1}</span>${cover(r,'xs')}<span class="t10t"><b>${E(r.title)}</b></span><span class="t10b"><button data-up="${i}" ${i?'':'disabled'} aria-label="Su">↑</button><button data-dn="${i}" ${i<sel.length-1?'':'disabled'} aria-label="Giù">↓</button><button data-rm="${i}" aria-label="Togli">×</button></span></li>`}).join('')||'<li class="muted small">Vuota: aggiungi titoli qui sotto.</li>'}</ol>
   ${rest.length?`<p class="label">Aggiungi dalla tua lista</p><div class="t10add">${rest.map(r=>`<button data-add="${E(r.media_id)}" ${sel.length>=10?'disabled':''}>${cover(r,'xs')}<span>${E(r.title)}</span><b>+</b></button>`).join('')}</div>`:''}
   <div class="cs-act"><button class="btn" id="t10save">Salva Top 10</button><button class="btn ghost" id="t10auto">Automatica</button></div><p class="muted small" id="t10emsg"></p>`;
@@ -193,19 +202,19 @@ function editTop(u,kind,done){
  draw()}
 
 /* ---------- Top 10 trascinabile (mouse e touch, con Pointer Events) ---------- */
-function bindDrag(u,kind,done){const ol=q('#t10list');if(!ol||!ol.classList.contains('dnd'))return;
+function bindDrag(u,kind,done,ol){ol=ol||q('[data-t10list="'+kind+'"]');if(!ol||!ol.classList.contains('dnd'))return;
  ol.onpointerdown=e=>{const grip=e.target.closest('.grip');if(!grip||e.button>0)return;e.preventDefault();
   const li=grip.closest('li'),rect=li.getBoundingClientRect(),ids=qa('li',ol).map(x=>x.dataset.id),start=ids.join(),dragId=li.dataset.id;
   const ghost=li.cloneNode(true);ghost.classList.add('t10ghost');ghost.style.cssText=`width:${rect.width}px;left:${rect.left}px;top:${rect.top}px`;document.body.appendChild(ghost);
   const dx=e.clientX-rect.left,dy=e.clientY-rect.top;li.classList.add('dragging');ol.classList.add('sorting');
   const move=ev=>{ev.preventDefault();ghost.style.left=(ev.clientX-dx)+'px';ghost.style.top=(ev.clientY-dy)+'px';
-   const over=document.elementsFromPoint(ev.clientX,ev.clientY).find(el=>el.closest&&el.closest('#t10list li')&&!el.closest('.t10ghost'));
-   const tli=over&&over.closest('#t10list li');if(!tli||tli.dataset.id===dragId)return;
+   const over=document.elementsFromPoint(ev.clientX,ev.clientY).find(el=>el.closest&&ol.contains(el.closest('li'))&&!el.closest('.t10ghost'));
+   const tli=over&&over.closest('li');if(!tli||tli.dataset.id===dragId)return;
    const from=ids.indexOf(dragId),to=ids.indexOf(tli.dataset.id);ids.splice(from,1);ids.splice(to,0,dragId);
    const byId=Object.fromEntries(qa('li',ol).map(x=>[x.dataset.id,x]));ids.forEach((id,i)=>{const x=byId[id];ol.appendChild(x);x.querySelector('.t10n').textContent=i+1;x.classList.toggle('top',i<3)})};
   const up=async()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);ghost.remove();li.classList.remove('dragging');ol.classList.remove('sorting');
-   if(ids.join()===start)return;const msg=q('#t10msg');msg.textContent='Salvo il nuovo ordine…';
-   const err=await S.saveTop10(kind,ids);msg.textContent=err?(/set_top10|function|schema/.test(err.message||'')?'La Top 10 si attiva appena il database è aggiornato.':'Non sono riuscito a salvare. Riprova.'):'Top 10 salvata ✓';if(!err){await done();const m=q('#t10msg');m&&(m.textContent='Top 10 salvata ✓')}};
+   if(ids.join()===start)return;const msg=q('[data-t10msg="'+kind+'"]')||q('#t10msg');if(msg)msg.textContent='Salvo il nuovo ordine…';
+   const err=await S.saveTop10(kind,ids);if(msg)msg.textContent=err?(/set_top10|function|schema/.test(err.message||'')?'La Top 10 si attiva appena il database è aggiornato.':'Non sono riuscito a salvare. Riprova.'):'Top 10 salvata ✓';if(!err){await done();const m=q('[data-t10msg="'+kind+'"]');m&&(m.textContent='Top 10 salvata ✓')}};
   addEventListener('pointermove',move,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up)}}
 
 /* ---------- FIX-04: "Come ti vedono in classifica" ---------- */
@@ -444,10 +453,10 @@ async function show(){
  const ctx={kind:KINDS.includes(P.get('tipo'))?P.get('tipo'):firstKind,viewer:viewerDid,cmp,showCmp,similar:S.similar(all,did),avColor:'',testing:false};CTX=ctx;
  ensureFont(u.theme.font);
  root.innerHTML=pageHTML(u,ctx);fillChess(u);
- const reload=async()=>{const all2=await S.loadAll();applyCovers(u,all2.filter(r=>String(r.discord_id)===did));setKind(ctx.kind)};
+ const reload=async()=>{const [all2,P2]=await Promise.all([S.loadAll(),S.loadProfiles()]);applyCovers(u,all2.filter(r=>String(r.discord_id)===did));const pf=P2.get(did)||{};u.meta=pf.meta&&typeof pf.meta==='object'?pf.meta:{};setKind(ctx.kind)};
  const coversChanged=()=>{applyCovers(u,u.ratings.map(r=>r.custom?{...r,cover:r.ocover,custom:false}:r));rerenderPass();setKind(ctx.kind);const c=q('.cats',root);c&&(c.outerHTML=catsHTML(u))};
- const setKind=k=>{ctx.kind=k;const s=q('#stars');s&&(s.innerHTML=starsHTML(u,k));const t=q('#t10');t&&(t.innerHTML=topHTML(u,k));qa('#skind button').forEach(b=>b.classList.toggle('active',b.dataset.k===k));bindT10()};
- const bindT10=()=>{const e=q('#t10edit');e&&(e.onclick=()=>editTop(u,ctx.kind,reload));bindDrag(u,ctx.kind,reload);
+ const setKind=k=>{ctx.kind=k;const s=q('#stars');s&&(s.innerHTML=starsHTML(u,k));const t=q('#t10');t&&(t.innerHTML=topsHTML(u,k));qa('#skind button').forEach(b=>b.classList.toggle('active',b.dataset.k===k));bindT10()};
+ const bindT10=()=>{qa('[data-t10edit]').forEach(e=>e.onclick=()=>editTop(u,e.dataset.t10edit,reload));qa('[data-t10list]').forEach(ol=>bindDrag(u,ol.dataset.t10list,reload,ol));
   qa('.cvstaff',root).forEach(b=>b.onclick=async()=>{if(!confirm('Rimuovere questa copertina caricata da '+u.nick+'? Tornerà quella originale.'))return;b.disabled=true;
    const err=await window.STASKYS_COVERS.staffRemove(u,b.dataset.cvk);if(err){alert('Non sono riuscito a rimuoverla: '+(err.message||err));b.disabled=false;return}delete u.covers[b.dataset.cvk];coversChanged()})};
  const bindPass=()=>{qa('#skind button').forEach(b=>b.onclick=()=>setKind(b.dataset.k));

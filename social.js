@@ -43,11 +43,13 @@ const T={
  dpd:['music','ita697194953','Discovery',2001,'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/fd/4a/77/fd4a77db-0ebc-d043-41a2-f32fa1bb0fb4/dj.qrikkdwj.jpg/600x600bb.jpg'],
  ram:['music','ita617154241','Random Access Memories',2013,'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/e8/43/5f/e8435ffa-b6b9-b171-40ab-4ff3959ab661/886443919266.jpg/600x600bb.jpg'],
  ahrs:['music','ita1499385848','After Hours',2020,'https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/2b/b9/fe/2bb9fef5-d7f3-8345-25a9-db0e79fde4e4/20UMGIM11048.rgb.jpg/600x600bb.jpg'],
- sbt:['music','itt1440870375','Starboy (feat. Daft Punk)',2016,'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/b5/92/bb/b592bb72-52e3-e756-9b26-9f56d08f47ab/16UMGIM67864.rgb.jpg/600x600bb.jpg']};
+ sbt:['music','itt1440870375','Starboy (feat. Daft Punk)',2016,'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/b5/92/bb/b592bb72-52e3-e756-9b26-9f56d08f47ab/16UMGIM67864.rgb.jpg/600x600bb.jpg'],
+ tf:['music','itr123456789','Toby Fox',null,null],
+ dpk:['music','itr123000001','Daft Punk',null,null]};
 const EPS={fr:28,jjk:24,csm:12,spy:25,op:1100,aot:25,ds:26,sl:12,nar:220};
 /* voto (numero, anche decimale), 'c' = in corso, 'd' = droppato, 'v' = voglio vederlo; "9c" = voto 9 e in corso */
 const U={
- demo:['Membro demo',2,'fr9.8 aot9.2 jjk8.7 csm8 spy7c op:v sl6.5d ds6 mc9 er10 zelda9c rl8 hades8.5 val5 hk:v dune9 inter10 yn9 spirit9.6 para8 incep9 opp:v bb9.7 arc9.4 st7.5c sq6d tlou:v dpd9.5 ram10 ahrs8.6 sbt9'],
+ demo:['Membro demo',2,'fr9.8 aot9.2 jjk8.7 csm8 spy7c op:v sl6.5d ds6 mc9 er10 zelda9c rl8 hades8.5 val5 hk:v dune9 inter10 yn9 spirit9.6 para8 incep9 opp:v bb9.7 arc9.4 st7.5c sq6d tlou:v dpd9.5 ram10 ahrs8.6 sbt9 tf10 dpk9'],
  aki:['Demo Aki',1,'fr10 jjk9 csm9 aot10 ds6 sl6 op8 er10 zelda10 hades9 mc8 inter10 yn9 spirit9 incep9 dune8 bb10 arc9 st8'],
  rin:['Demo Rin',3,'fr9 jjk7 csm6 spy8 aot8 nar7 mc7 rl9 val7 er8 dune8 inter8 yn10 para9 spirit8 arc8.5 tlou9 wed7'],
  kai:['Demo Kai',4,'fr6 jjk10 csm10 ds9 sl10 nar9 val10 fn9 rl8 er7 dune10 opp9 incep10 inter7 sq9 st9 bear6'],
@@ -61,7 +63,7 @@ function demoRows(){const rows=[];let t=0;
   rows.push({discord_id:'demo-'+id,username:name,avatar_url:`https://cdn.discordapp.com/embed/avatars/${av}.png`,kind,media_id,title,year,cover,rating,status,episodes,total_episodes:tot,updated_at:new Date(Date.UTC(2026,(t%11),1+(t++%25))).toISOString(),top_pos:null})});
  let saved=null;try{saved=JSON.parse(localStorage.demo_top10||'null')}catch(e){}
  const top=saved||Object.fromEntries(Object.entries(DEMO_TOP).map(([k,ids])=>[k,ids.map(x=>T[x][1])]));
- rows.filter(r=>r.discord_id==='demo-demo').forEach(r=>{const i=(top[r.kind]||[]).indexOf(r.media_id);r.top_pos=i>=0?i+1:null});
+ rows.filter(r=>r.discord_id==='demo-demo').forEach(r=>{const key=isMusicArtist(r)?'music_artists':r.kind;let i=(top[key]||[]).indexOf(r.media_id);if(i<0&&isMusicArtist(r))i=(top.music||[]).indexOf(r.media_id);r.top_pos=i>=0?i+1:null});
  return rows}
 
 /* ---------- caricamento ---------- */
@@ -92,15 +94,39 @@ function lastName(L){let b=null;L.forEach(r=>{if(r.username&&(!b||String(r.updat
 function reset(){cache=null}
 
 /* ---------- Top 10 ---------- */
-/* ordine scelto dall'utente (top_pos), poi completata coi voti più alti */
-const top10f=(r,k)=>top10(r,k);
-function top10(rows,kind){const L=rows.filter(r=>r.kind===kind);
+/* ordine scelto dall'utente (top_pos), poi completata coi voti più alti.
+   Musica è divisa in due classifiche: 'music' = album (ita…) e brani (itt…);
+   'music_artists' = artisti (itr…). I voti restano tutti in kind=music. */
+const musicPrefix=id=>String(id||'').slice(0,3).toLowerCase();
+const isMusicArtist=r=>r.kind==='music'&&musicPrefix(r.media_id)==='itr';
+const top10Scope=kind=>kind==='music_artists'?(r=>isMusicArtist(r)):kind==='music'?(r=>r.kind==='music'&&!isMusicArtist(r)):(r=>r.kind===kind);
+const top10f=(r,k,meta)=>top10(r,k,meta);
+function artistPinsFromMeta(meta){const v=meta&&meta.top10_music_artists;return Array.isArray(v)?v:null}
+function top10(rows,kind,meta){const L=rows.filter(top10Scope(kind));
+ if(kind==='music_artists'){const pins=artistPinsFromMeta(meta);
+  if(pins){if(!pins.length){const rest=L.filter(has).sort((a,b)=>b.rating-a.rating||String(b.updated_at).localeCompare(a.updated_at));return{list:rest.slice(0,10),custom:false}}
+   const byId=Object.fromEntries(L.map(r=>[r.media_id,r]));return{list:pins.map(id=>byId[id]).filter(Boolean).slice(0,10),custom:true}}}
  const pinned=L.filter(r=>r.top_pos).sort((a,b)=>a.top_pos-b.top_pos);
  const custom=pinned.length>0;
  const rest=custom?[]:L.filter(has).sort((a,b)=>b.rating-a.rating||String(b.updated_at).localeCompare(a.updated_at));
  return{list:(custom?pinned:rest).slice(0,10),custom}}
+const legacyTop10Err=e=>/PGRST202|42883|Categoria non valida|Could not find the function|schema cache/i.test(String(e&&(e.message||e.code)||''));
+async function saveArtistTopMeta(ids){const err=await saveMeta({top10_music_artists:ids});reset();return err}
+/* Prima dello SQL MUSICA-03, set_top10('music') azzera anche la posizione degli artisti: li copiamo in meta. */
+async function stashArtistsBeforeMusicSave(){try{const did=A.user?A.profile(A.user).discord:'';if(!did)return;
+  const P=await loadProfiles(),pf=P.get(did)||{},meta=pf.meta&&typeof pf.meta==='object'?pf.meta:{};
+  if(Array.isArray(meta.top10_music_artists))return;
+  const ids=(cache||[]).filter(r=>String(r.discord_id)===String(did)&&isMusicArtist(r)&&r.top_pos).sort((a,b)=>a.top_pos-b.top_pos).map(r=>r.media_id);
+  if(ids.length)await saveMeta({top10_music_artists:ids})}catch(e){}}
 async function saveTop10(kind,ids){
+ ids=Array.isArray(ids)?ids.slice():[];
+ if(kind==='music')ids=ids.filter(id=>musicPrefix(id)!=='itr');
+ else if(kind==='music_artists')ids=ids.filter(id=>musicPrefix(id)==='itr');
  if(A.DEMO){let s={};try{s=JSON.parse(localStorage.demo_top10||'null')||Object.fromEntries(Object.entries(DEMO_TOP).map(([k,v])=>[k,v.map(x=>T[x][1])]))}catch(e){}s[kind]=ids;localStorage.demo_top10=JSON.stringify(s);reset();return null}
+ if(kind==='music_artists'){const r=await Promise.resolve(A.sb.rpc('set_top10',{p_kind:'music_artists',p_ids:ids})).catch(e=>({error:e}));
+  if(!r.error){await saveMeta({top10_music_artists:null}).catch(()=>{});reset();return null}
+  if(legacyTop10Err(r.error))return saveArtistTopMeta(ids);reset();return r.error}
+ if(kind==='music')await stashArtistsBeforeMusicSave();
  const {error}=await A.sb.rpc('set_top10',{p_kind:kind,p_ids:ids});reset();return error}
 
 /* ---------- compatibilità (patch 2.2) ---------- */
@@ -310,6 +336,6 @@ async function setCommentsOff(off){const did=A.DEMO?'demo-demo':(A.user?A.profil
  if(!A.sb||!A.user)return{message:'login'};
  const {error}=await A.sb.from('site_profiles').upsert({comments_off:!!off},{onConflict:'user_id'});
  if(!error&&pcache){const cur=pcache.get(did)||{};pcache.set(did,{...cur,comments_off:!!off})}return error}
-window.STASKYS_SOCIAL={MIN_VOTES,WEIGHT_M,loadAll,reset:()=>{cache=null;pcache=null;staffP=null;xcache=null;gcache=null;rolesP=null;modP=null},top10,saveTop10,compare,label,similar,byUser,ranking,loadRanking,DEMO_ME:'demo-demo',
+window.STASKYS_SOCIAL={MIN_VOTES,WEIGHT_M,loadAll,reset:()=>{cache=null;pcache=null;staffP=null;xcache=null;gcache=null;rolesP=null;modP=null},top10,top10Scope,isMusicArtist,saveTop10,compare,label,similar,byUser,ranking,loadRanking,DEMO_ME:'demo-demo',
  ASC,GAME_NAMES,points,chessPoints,loadGames,loadProfiles,saveProfile,saveLbLook,members,searchMembers,catStats,cleanCovers,saveCovers,isStaff,COVER_OK,NO_POINTS,HIDDEN_GAMES,loadExtra,toggleLike,statsFor,saveMeta,styled,siteRoles,canModerate,loadComments,addComment,deleteComment,setCommentsOff};
 })();

@@ -254,3 +254,9 @@ a.np-in:hover{border-color:rgba(30,215,96,.6)}
 .np-fill{display:block;height:100%;width:0;background:#1ed760;border-radius:4px;transition:width 1s linear}
 .np-time{display:flex;justify-content:space-between;margin:.2rem 0 0;font-size:.68rem;color:var(--mut);font-variant-numeric:tabular-nums}
 .nptog{align-items:flex-start}.nptog small{display:block;font-weight:400}
+
+/* Top 10 Musica: Brani e Artisti uno sotto l'altro */
+.t10stack{display:flex;flex-direction:column;gap:1.6rem}
+.t10stack .t10block+.t10block{border-top:1px solid var(--line);padding-top:1.5rem}
+.stars .pass-label{margin:0.9rem 0 .45rem}
+.stars .pass-label:first-child{margin-top:0}
