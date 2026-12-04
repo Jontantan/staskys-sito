@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 GUILD = "1244253666295283713"
 NEWS_CHANNEL = "1245379873548144661"     # ︲📣┋updates
 STAFFS_CHANNEL = "1364072469564100678"   # ︲⚡┋staffs
-HIGH_ROLES = ["Founder", "Co-owner", "Manager", "Admin", "Supervisor"]
+HIGH_ROLES = ["Founder", "Co-owner", "Manager", "Trusted", "Admin", "Supervisor"]
 API = "https://discord.com/api/v10"
 
 TOKEN = os.environ.get("STASKYS_BOT_TOKEN") or sys.exit("Imposta la variabile STASKYS_BOT_TOKEN")
