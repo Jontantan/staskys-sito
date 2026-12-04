@@ -62,7 +62,7 @@ function rankLine(r,i,maxS,kind){
  const label=kind==='artist'?E(r.artist):`${E(r.track)}${r.artist?` <small>${E(r.artist)}</small>`:''}`;
  const pct=maxS?Math.max(6,Math.round(100*r.listened_s/maxS)):0;
  return`<li><span class="lh-n">${i+1}</span><span class="lh-art sm">${artHTML(r.album_art_url,kind==='artist'?'🎤':'🎧')}</span>
-  <span class="lh-txt"><b>${label}</b><small>${r.plays} ${r.plays===1?'ascolto':'ascolti'} · ${E(fmtDur(r.listened_s))}${r.skips?` · ${r.skips} skip`:''}</small>
+  <span class="lh-txt"><b>${label}</b><small>${r.plays} ${r.plays===1?'ascolto':'ascolti'} · ${E(fmtDur(r.listened_s))}</small>
   <span class="lh-bar" aria-hidden="true"><i style="width:${pct}%"></i></span></span></li>`;
 }
 function crossList(rows,empty){
