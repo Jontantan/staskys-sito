@@ -1,4 +1,4 @@
-/* Staskys — cronologia ascolti, classifica di sempre e "titoli che lui ha votato alto e tu no".
+/* Staskys — cronologia ascolti, classifica (ultimi 90 giorni) e "titoli che lui ha votato alto e tu no".
    Privacy: cronologia e classifiche si vedono solo se la persona ha acceso «Sta ascoltando»
    (stessa regola RLS di MUSICA-02). Se le tabelle non ci sono ancora, le sezioni restano nascoste. */
 (function(){
@@ -15,22 +15,47 @@ const demoPlays=()=>{
   {track:'Blinding Lights',artist:'The Weeknd',album:'After Hours',started_at:ago(55),ended_at:ago(52),listened_s:200,duration_s:200,skipped:false},
   {track:'Nightcall',artist:'Kavinsky',album:'OutRun',started_at:ago(80),ended_at:ago(76),listened_s:120,duration_s:257,skipped:true},
   {track:'Get Lucky',artist:'Daft Punk feat. Pharrell Williams',album:'Random Access Memories',album_art_url:art,started_at:ago(200),ended_at:ago(196),listened_s:248,duration_s:248,skipped:false},
-  {track:'One More Time',artist:'Daft Punk',album:'Discovery',started_at:ago(240),ended_at:ago(235),listened_s:320,duration_s:320,skipped:false}
+  {track:'One More Time',artist:'Daft Punk',album:'Discovery',started_at:ago(240),ended_at:ago(235),listened_s:320,duration_s:320,skipped:false},
+  {track:'Until the Night',artist:'Lorien Testard; Alice Duport-Percier; Victor Borba',started_at:ago(300),ended_at:ago(296),listened_s:240,duration_s:240,skipped:false},
+  {track:'Spider Dance',artist:'Toby Fox; Camellia',started_at:ago(360),ended_at:ago(356),listened_s:180,duration_s:180,skipped:false}
  ];
 };
+function splitArtists(s){
+ s=String(s||'').replace(/\u00a0/g,' ').trim();
+ if(!s)return[];
+ const parts=s.split(/\s*;\s*|\s*,\s*|\s+[(\[]?\s*(?:feat\.?|ft\.?|featuring)\s*|\s+&\s+/i)
+  .map(x=>x.replace(/^[(\[]|[)\]]$/g,'').trim())
+  .filter(Boolean);
+ const seen=new Set(),out=[];
+ parts.forEach(p=>{const k=p.toLowerCase();if(seen.has(k))return;seen.add(k);out.push(p)});
+ return out.length?out:[s];
+}
+function fmtArtists(s){return splitArtists(s).join(', ')}
+function mergeArtists(rows){
+ const map={};
+ (rows||[]).forEach(r=>{
+  const names=splitArtists(r&&r.artist);
+  if(!names.length)return;
+  const plays=+r.plays||0, time=+r.listened_s||0, tracks=+r.tracks||0;
+  names.forEach(name=>{
+   const k=name.toLowerCase();
+   if(!map[k])map[k]={artist:name,plays:0,listened_s:0,tracks:0};
+   map[k].plays+=plays;map[k].listened_s+=time;map[k].tracks+=tracks;
+  });
+ });
+ return Object.values(map).sort((a,b)=>b.listened_s-a.listened_s||b.plays-a.plays);
+}
 const demoTops=plays=>{
- const tracks={},artists={};
+ const tracks={},artistRows=[];
  plays.forEach(p=>{
   const k=(p.track+'|'+(p.artist||'')).toLowerCase();
   if(!tracks[k])tracks[k]={track:p.track,artist:p.artist,album:p.album,album_art_url:p.album_art_url,track_url:p.track_url,plays:0,listened_s:0,skips:0};
   tracks[k].plays++;tracks[k].listened_s+=p.listened_s;if(p.skipped)tracks[k].skips++;
-  const a=p.artist||'Artista sconosciuto';
-  if(!artists[a])artists[a]={artist:a,plays:0,listened_s:0,tracks:new Set()};
-  artists[a].plays++;artists[a].listened_s+=p.listened_s;artists[a].tracks.add(p.track);
+  artistRows.push({artist:p.artist||'Artista sconosciuto',plays:1,listened_s:p.listened_s,tracks:1});
  });
  return{
   tracks:Object.values(tracks).sort((a,b)=>b.listened_s-a.listened_s||b.plays-a.plays),
-  artists:Object.values(artists).map(x=>({...x,tracks:x.tracks.size})).sort((a,b)=>b.listened_s-a.listened_s)
+  artists:mergeArtists(artistRows)
  };
 };
 
@@ -38,7 +63,13 @@ const safeArt=u=>/^https:\/\/(i\.scdn\.co|mosaic\.scdn\.co|image-cdn-[a-z]+\.spo
 const safeLink=u=>/^https:\/\/open\.spotify\.com\/track\/[A-Za-z0-9]+$/.test(String(u||''))?u:'';
 const fmtDur=s=>{s=Math.max(0,Math.round(+s||0));if(s>=3600)return Math.floor(s/3600)+' h '+Math.floor(s%3600/60)+' min';if(s>=60)return Math.floor(s/60)+' min'+(s%60?(' '+s%60+' s'):'');return s+' s'};
 const fmtWhen=iso=>{const t=Date.parse(iso);if(!t)return'';const d=(Date.now()-t)/1000;if(d<90)return'adesso';if(d<3600)return Math.floor(d/60)+' min fa';if(d<86400)return Math.floor(d/3600)+' h fa';return new Date(t).toLocaleDateString('it-IT',{day:'numeric',month:'short'})};
-const artHTML=(url,fallback='🎧')=>safeArt(url)?`<img src="${E(safeArt(url))}" alt="" loading="lazy">`:`<i>${fallback}</i>`;
+function hueOf(s){let h=0;String(s||'').split('').forEach(c=>h=(h*31+c.charCodeAt(0))>>>0);return[200,158,28,265,332,188][h%6]}
+function initialOf(s){const t=String(s||'').trim();const ch=t?t[0].toUpperCase():'?';return /[A-Z0-9À-ÖØ-Ý]/.test(ch)?ch:'·'}
+const artHTML=(url,fallback='🎧',name)=>{
+ if(safeArt(url))return`<img src="${E(safeArt(url))}" alt="" loading="lazy">`;
+ if(name)return`<span class="lh-av" style="--lh-h:${hueOf(name)}" aria-hidden="true">${E(initialOf(name))}</span>`;
+ return`<i>${fallback}</i>`;
+};
 
 function seenKey(r){return r&&(r.status&&r.status!=='voglio')}
 function high(r){return A.hasR(r)&&+r.rating>=HIGH}
@@ -54,14 +85,16 @@ function playLine(p){
  const link=safeLink(p.track_url);
  const when=fmtWhen(p.ended_at);
  const inner=`<span class="lh-art">${artHTML(p.album_art_url)}</span>
-  <span class="lh-txt"><b>${E(p.track)}</b>${p.artist?`<small>${E(p.artist)}</small>`:''}</span>
+  <span class="lh-txt"><b>${E(p.track)}</b>${p.artist?`<small>${E(fmtArtists(p.artist))}</small>`:''}</span>
   ${when?`<time class="lh-when">${E(when)}</time>`:''}`;
  return`<li>${link?`<a href="${E(link)}" target="_blank" rel="noopener noreferrer">${inner}</a>`:`<div>${inner}</div>`}</li>`;
 }
 function rankLine(r,i,maxS,kind){
- const label=kind==='artist'?E(r.artist):`${E(r.track)}${r.artist?` <small>${E(r.artist)}</small>`:''}`;
+ const who=fmtArtists(r.artist);
+ const label=kind==='artist'?E(who):`${E(r.track)}${who?` <small>${E(who)}</small>`:''}`;
  const pct=maxS?Math.max(6,Math.round(100*r.listened_s/maxS)):0;
- return`<li><span class="lh-n">${i+1}</span><span class="lh-art sm">${artHTML(r.album_art_url,kind==='artist'?'🎤':'🎧')}</span>
+ const thumb=kind==='artist'?artHTML('', '·', who||r.artist):artHTML(r.album_art_url,'🎧');
+ return`<li><span class="lh-n">${i+1}</span><span class="lh-art sm">${thumb}</span>
   <span class="lh-txt"><b>${label}</b><small>${r.plays} ${r.plays===1?'ascolto':'ascolti'} · ${E(fmtDur(r.listened_s))}</small>
   <span class="lh-bar" aria-hidden="true"><i style="width:${pct}%"></i></span></span></li>`;
 }
@@ -85,7 +118,7 @@ function paintListen(box,plays,tops,nick,isMe){
    ${rest.length?`<details class="lh-more"><summary><span class="lh-more-open">Mostra tutto <span class="muted">(${list.length})</span></span><span class="lh-more-close">Mostra meno</span></summary><ol class="lh-list">${rest.map(playLine).join('')}</ol></details>`:''}
   </section>
   <section class="card lh-card" id="lhrank">
-   <div class="t10-head"><div><h3>Classifica ascolti</h3><p class="muted small">Di sempre (ultimi 90 giorni): brani e artisti più ascoltati, per tempo e numero di volte.</p></div></div>
+   <div class="t10-head"><div><h3>Classifica ascolti</h3><p class="muted small">Ultimi 90 giorni: brani e artisti più ascoltati, per tempo e numero di volte.</p></div></div>
    <div class="lh-cols">
     <div><p class="label">Brani</p>${tracks.length?`<ol class="lh-rank">${tracks.slice(0,TOP_N).map((r,i)=>rankLine(r,i,maxT,'track')).join('')}</ol>`:'<p class="muted small">Ancora nessun ascolto.</p>'}</div>
     <div><p class="label">Artisti</p>${artists.length?`<ol class="lh-rank">${artists.slice(0,TOP_N).map((r,i)=>rankLine(r,i,maxA,'artist')).join('')}</ol>`:'<p class="muted small">Ancora nessun artista.</p>'}</div>
@@ -123,7 +156,7 @@ async function fetchTops(d){
   A.sb.from('listen_top_artists').select('artist,plays,listened_s,tracks').eq('discord_id',d).order('listened_s',{ascending:false}).limit(12)
  ]);
  if((t.error&&/listen_top|schema|relation|does not exist/i.test(t.error.message||''))||(a.error&&/listen_top|schema|relation|does not exist/i.test(a.error.message||''))){missing=true;return{tracks:[],artists:[]}}
- return{tracks:t.data||[],artists:a.data||[]};
+ return{tracks:t.data||[],artists:mergeArtists(a.data||[])};
 }
 
 async function mount(opts){
@@ -151,5 +184,5 @@ async function mount(opts){
  }catch(e){if(cross){cross.hidden=true;cross.innerHTML=''}}
 }
 
-window.STASKYS_LISTEN={mount,crossovers,closeDemo:demoPlays};
+window.STASKYS_LISTEN={mount,crossovers,closeDemo:demoPlays,splitArtists,fmtArtists,mergeArtists,paintListen};
 })();

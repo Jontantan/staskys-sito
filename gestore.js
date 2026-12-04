@@ -1,21 +1,11 @@
-/* Staskys — look esclusivo del passaporto per il Gestore sito.
-   Ispirato (non copiato) a Cyberpunk 2077: solo CSS e SVG disegnati qui.
-   Niente sprite, loghi, font ufficiali o schermate dei giochi,
-   e niente decorazioni copiate da Discord.
-   Chi lo vede: il profilo di chi ha il ruolo Discord "Gestore sito" (quando c'è nei dati
-   sincronizzati), oppure, finché il ruolo non esiste, l'account di Jonathan.
-   Nessun altro può attivarlo da Personalizza o copiando un valore in site_profiles.
-   Lo sfondo (foto o video) lo carica solo il Gestore; lo vedono tutti sul suo profilo. */
+/* Staskys — sfondo personale del passaporto, solo per il Gestore sito.
+   Foto o video caricati da lui, visibili a tutti sul suo profilo, con tasto audio se c'è il suono.
+   Lo carica solo chi ha il ruolo Discord "Gestore sito", oppure l'account di Jonathan. */
 (function(){
 const A=window.STASKYS,E=A.E,q=(s,r=document)=>r.querySelector(s),qa=(s,r=document)=>[...r.querySelectorAll(s)];
 const JONATHAN='760448374196404236';
 const ROLE_RE=/gestore\s*sito/i;
-const STYLES=[
- {id:'neon',t:'Distretto neon',sub:'Cyberpunk 2077',sw:['#0a0a08','#FCEE0A','#00F0FF']}
-];
-const IDS=new Set(STYLES.map(s=>s.id));
-const DEFAULT='neon';
-const LS='staskys_gestore_look';
+const STYLES=[];
 const LS_BG='staskys_gestore_bg';
 const LS_AUD='staskys_gestore_bg_audio';
 const OLD=['expedition','sottosuolo','fontana','campo'];
@@ -31,15 +21,6 @@ function isGestore(u){
  if((u.roleNames||[]).some(n=>ROLE_RE.test(String(n||''))))return true;
  if(ROLE_RE.test(String(u.role||'')))return true;
  return String(u.did)===JONATHAN}
-
-function cleanId(v){v=String(v||'').toLowerCase();return IDS.has(v)?v:''}
-function fromQuery(){
- try{const p=new URLSearchParams(location.search).get('gs');return cleanId(p)}catch(e){return ''}}
-function fromStore(u){
- const a=cleanId(u&&u.gestoreLook);
- if(a)return a;
- try{return cleanId(localStorage.getItem(LS))}catch(e){return ''}}
-function current(u){return fromQuery()||fromStore(u)||DEFAULT}
 
 function safeUrl(u,allowBlob){
  u=String(u||'');
@@ -61,20 +42,6 @@ function bgOf(u){
 function pathOf(url){
  const s=String(url||''), m=s.match(/\/storage\/v1\/object\/public\/gestore-bg\/([^?#]+)/);
  return m?decodeURIComponent(m[1]):''}
-
-const MARK=`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 16h5l3-7 2 14 3-7h7" fill="none" stroke="#FCEE0A" stroke-width="2.2" stroke-linecap="square"/></svg>`;
-
-function dots(n,cls){return `<span class="${cls||'gs-bits'}">${Array.from({length:n},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</span>`}
-
-function layers(){
- return `
-  <div class="gs-scanlines"></div>
-  <div class="gs-hex">${['1C','3A','F0','0A','7E','B2','FF','09','C4','E1','A0','5D','12','88','F7','2B'].map((h,i)=>`<em style="--i:${i}">${h}</em>`).join('')}</div>
-  <div class="gs-signs"><span>夜</span><span>街</span><span>接続</span></div>
-  ${dots(10,'gs-rain')}`}
-
-function ui(){
- return `<div class="gs-hud gs-cut"><b>NETRUNNING</b><small>BREACH PROTOCOL</small></div>`}
 
 function bgHTML(bg){
  if(!bg)return '';
@@ -162,7 +129,14 @@ function mountToggle(el,v){
    applySound(el,v,want);
    requestAnimationFrame(()=>syncBtn(btn,v))});
   const share=q('.pass-share',el)||q('#share',el),head=q('.pass-head',el);
-  if(share)share.insertAdjacentElement('afterend',btn);
+  if(share){
+   let bar=share.closest('.gs-sharebar');
+   if(!bar){
+    bar=document.createElement('div');
+    bar.className='gs-sharebar';
+    el.appendChild(bar);
+    bar.appendChild(share)}
+   bar.appendChild(btn)}
   else if(head)head.appendChild(btn);
   else el.appendChild(btn);
   el.classList.add('gs-hasaudio')}
@@ -199,7 +173,14 @@ async function bindAudio(el,bg){
 function strip(el){
  el.classList.remove('gs','gs-neon','gs-hasbg','gs-hasaudio',...OLD.map(s=>'gs-'+s));
  el.removeAttribute('data-gs');
- qa('.gs-fx,.gs-mark,.gs-ui,.gs-userbg,.gs-snd',el).forEach(n=>n.remove())}
+ qa('.gs-fx,.gs-mark,.gs-ui,.gs-userbg,.gs-snd',el).forEach(n=>n.remove());
+ const bar=q('.gs-sharebar',el);
+ if(bar){
+  const share=q('.pass-share',bar)||q('#share',bar);
+  const head=q('.pass-head',el);
+  if(share&&head)head.insertBefore(share,head.firstChild);
+  else if(share)bar.parentNode.insertBefore(share,bar);
+  bar.remove()}}
 
 function playBg(el,bg){
  const reduce=reduceOn();
@@ -215,29 +196,14 @@ function paint(u){
  if(!el)return;
  strip(el);
  if(!isGestore(u))return;
- const id=current(u);
  const bg=bgOf(u);
- el.classList.add('gs','gs-'+id);
- if(bg)el.classList.add('gs-hasbg');
- el.setAttribute('data-gs',id);
- const fx=document.createElement('div');
- fx.className='gs-fx';fx.setAttribute('aria-hidden','true');fx.innerHTML=layers();
- el.prepend(fx);
- if(bg){
-  const wrap=document.createElement('div');
-  wrap.innerHTML=bgHTML(bg);
-  const node=wrap.firstElementChild;
-  if(node)el.prepend(node);
-  playBg(el,bg)}
- const stats=q('.pass-stats',el);
- if(stats){
-  const box=document.createElement('div');
-  box.className='gs-ui';box.setAttribute('aria-hidden','true');box.innerHTML=ui();
-  stats.parentNode.insertBefore(box,stats)}
- const name=q('.pname',el);
- if(name&&!q('.gs-mark',el)){
-  name.insertAdjacentHTML('afterend',`<span class="gs-mark" title="Look esclusivo Gestore sito · Distretto neon">${MARK}</span>`)}
-}
+ if(!bg)return;
+ el.classList.add('gs','gs-hasbg');
+ const wrap=document.createElement('div');
+ wrap.innerHTML=bgHTML(bg);
+ const node=wrap.firstElementChild;
+ if(node)el.prepend(node);
+ playBg(el,bg)}
 
 function schemaErr(msg){return /gestore_bg|column|schema|bucket|not found|does not exist/i.test(String(msg||''))}
 
@@ -338,7 +304,7 @@ function fillPicker(slot,u,rerender){
  if(!slot||!u||!u.isMe||!isGestore(u)){if(slot)slot.innerHTML='';return}
  const bg=bgOf(u);
  slot.innerHTML=`<p class="label">Sfondo del passaporto</p>
-  <p class="muted small gsbg-help">Solo tu puoi caricarlo, e lo vedono tutti sul tuo profilo, sotto lo stile neon. Foto PNG, JPG o WebP almeno 1920×1080, oppure un video MP4 o WebM in 1080p, 5–15 secondi, sotto gli 8 MB, in loop. Se il video ha l'audio, parte in silenzio e chi apre il profilo può accenderlo o spegnerlo.</p>
+  <p class="muted small gsbg-help">Solo tu puoi caricarlo, e lo vedono tutti sul tuo profilo, Foto PNG, JPG o WebP almeno 1920×1080, oppure un video MP4 o WebM in 1080p, 5–15 secondi, sotto gli 8 MB, in loop. Se il video ha l'audio, parte in silenzio e chi apre il profilo può accenderlo o spegnerlo.</p>
   <div class="gsbg-box${bg?' has':''}">
    <div class="gsbg-prev" id="gsbgprev">${bg?thumb(bg):'<span>Nessuno sfondo</span>'}</div>
    <div class="gsbg-act">
@@ -375,9 +341,9 @@ function fillPicker(slot,u,rerender){
   try{localStorage.removeItem(LS_BG)}catch(e){}
   if(typeof rerender==='function')rerender();
   fillPicker(slot,u,rerender);
-  const m=q('#gsbgmsg',slot);if(m)m.textContent='Sfondo rimosso: resta solo lo stile neon.';
+  const m=q('#gsbgmsg',slot);if(m)m.textContent='Sfondo rimosso.';
  });
 }
 
-window.STASKYS_GESTORE={STYLES,isGestore,paint,current,cleanId,cleanBg,bgOf,fillPicker};
+window.STASKYS_GESTORE={STYLES,isGestore,paint,cleanBg,bgOf,fillPicker};
 })();

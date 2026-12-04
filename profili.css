@@ -269,17 +269,20 @@ a.np-in:hover{border-color:rgba(30,215,96,.6)}
 .lh-art{width:44px;height:44px;flex:none;border-radius:8px;overflow:hidden;background:var(--soft,#222);display:flex;align-items:center;justify-content:center}
 .lh-art img{width:100%;height:100%;object-fit:cover}
 .lh-art.sm{width:36px;height:36px;border-radius:7px}
-.lh-txt{flex:1;min-width:0}
+.lh-av{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.95rem;color:#f2f2f2;background:hsl(var(--lh-h,210) 16% 28%)}
+.lh-txt{flex:1;min-width:0;overflow:hidden}
 .lh-txt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lh-txt small{display:block;color:var(--mut,#aaa);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lh-meta{display:flex;flex-direction:column;align-items:flex-end;gap:.2rem;flex:none;text-align:right;font-size:.72rem;color:var(--mut,#aaa)}
 .lh-tag{display:inline-block;padding:.1rem .4rem;border-radius:999px;background:rgba(30,215,96,.18);color:#1ed760;font-weight:600;letter-spacing:.02em}
 .lh-tag.skip{background:rgba(251,191,36,.16);color:#fbbf24}
-.lh-cols{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:.4rem}
+.lh-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem;margin-top:.4rem}
+.lh-cols>div{min-width:0;overflow:hidden}
+.lh-rank>li,.lh-cross>li{min-width:0}
 .lh-n{width:1.4rem;flex:none;color:var(--mut,#aaa);font-variant-numeric:tabular-nums;font-weight:600}
-.lh-bar{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.12);margin-top:.35rem;overflow:hidden}
-.lh-bar i{display:block;height:100%;background:#1ed760;border-radius:4px}
-@media(max-width:720px){.lh-cols{grid-template-columns:1fr}.lh-meta{align-items:flex-start;text-align:left}.lh-list>li>a,.lh-list>li>div{flex-wrap:wrap}}
+.lh-bar{display:block;height:4px;max-width:100%;border-radius:4px;background:rgba(255,255,255,.12);margin-top:.35rem;overflow:hidden}
+.lh-bar i{display:block;height:100%;max-width:100%;background:#1ed760;border-radius:4px}
+@media(max-width:720px){.lh-cols{grid-template-columns:minmax(0,1fr)}.lh-meta{align-items:flex-start;text-align:left}.lh-list>li>a,.lh-list>li>div{flex-wrap:wrap}}
 
 .lh-when{flex:none;color:var(--mut,#aaa);font-size:.72rem;white-space:nowrap}
 .lh-more{margin-top:.35rem}

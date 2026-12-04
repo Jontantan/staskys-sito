@@ -1,70 +1,17 @@
-/* Look esclusivo Gestore sito — CSS e SVG originali, ispirati a Cyberpunk 2077. */
+/* Sfondo personale del Gestore sito: foto o video, visibile a tutti sul suo profilo. */
 
-.gs{--gs-cp-y:#FCEE0A;--gs-cp-c:#00F0FF;--gs-cp-r:#FF2A2A;position:relative}
-.gs .gs-fx{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit}
-/* il look esclusivo copre sfondo e banner delle decorazioni, che altrimenti lo nascondono */
+.gs{position:relative}
+/* Lo sfondo caricato copre banner e sfondo delle decorazioni, che altrimenti lo nascondono */
 .gs .dbg-layer,.gs .pass-ban{display:none!important}
-.gs .pass-glow,.gs .pass-head,.gs .pass-tools,.gs .pass-stats,.gs .stars,.gs .stars-head,.gs .pass-share,.gs .pass-out,.gs .pass-match,.gs .np,.gs .test-ribbon,.gs .gs-ui{position:relative;z-index:1}
-.gs-mark{display:inline-flex;align-items:center;justify-content:center;width:1.15em;height:1.15em;margin-left:.35em;vertical-align:middle;flex:none}
-.gs-mark svg{width:70%;height:70%;display:block}
+.gs-sharebar{position:absolute;top:1.2rem;left:1.2rem;z-index:6;display:inline-flex;align-items:center;gap:.45rem;pointer-events:none}
+.gs-sharebar .pass-share{position:static;top:auto;left:auto;margin:0;pointer-events:auto}
 
-.gs-ui{position:relative;z-index:1;margin:.3rem 0 1.1rem}
-.gs-ui .gs-cut{position:static!important;display:inline-block;margin:0 0 .7rem}
-
-/* ——— Distretto neon: HUD Cyberpunk 2077 (giallo FCEE0A, cyan, rosso) ——— */
-.gs-neon{background:#0a0a08!important;border:1px solid var(--gs-cp-y);
-  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
-  box-shadow:0 0 0 1px var(--gs-cp-c),inset 0 0 60px rgba(252,238,10,.05);padding-bottom:2.6rem}
-.gs-neon .gs-scanlines{position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 2px,rgba(0,0,0,.28) 2px 3px);
-  animation:gs-scan 6s linear infinite;opacity:.7;mix-blend-mode:multiply}
-.gs-neon .gs-hex{position:absolute;top:18%;left:16px;width:46%;display:grid;grid-template-columns:repeat(8,1fr);gap:2px 6px;
-  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.55rem;color:var(--gs-cp-y);opacity:.8;z-index:2}
-.gs-neon .gs-hex em{font-style:normal;animation:gs-hex 2.2s steps(4,end) infinite;animation-delay:calc(var(--i) * -.12s)}
-.gs-neon .gs-signs{position:absolute;top:14%;right:4%;display:flex;flex-direction:column;gap:8px;z-index:2}
-.gs-neon .gs-signs span{font-family:Georgia,"Noto Serif CJK JP","Source Han Serif",serif;font-size:1.35rem;color:var(--gs-cp-r);
-  text-shadow:0 0 8px var(--gs-cp-r),0 0 18px #ff4a4a;writing-mode:vertical-rl;border:1px solid var(--gs-cp-r);
-  padding:.25rem .15rem;background:rgba(20,0,0,.45)}
-.gs-neon .gs-cut{color:var(--gs-cp-y);
-  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.58rem;letter-spacing:.14em;
-  border:1px solid var(--gs-cp-y);padding:.25rem .5rem;
-  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
-.gs-neon .gs-cut small{display:block;color:var(--gs-cp-c);letter-spacing:.1em;font-size:.5rem}
-.gs-neon .gs-rain i{position:absolute;width:1px;height:22%;left:calc(5% + var(--i) * 9%);top:-20%;
-  background:linear-gradient(180deg,transparent,var(--gs-cp-c));opacity:.6;animation:gs-rain 2.2s linear infinite;
-  animation-delay:calc(var(--i) * -.18s)}
-.gs-neon .pname{font-weight:800;color:var(--gs-cp-y);letter-spacing:-.03em;
-  text-shadow:2px 0 var(--gs-cp-r),-2px 0 var(--gs-cp-c),0 0 18px rgba(252,238,10,.55);
-  animation:gs-hack 2.8s steps(1,end) infinite}
-.gs-neon .gs-mark{color:var(--gs-cp-y);background:#0a0a08;border-radius:0;
-  clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px);
-  box-shadow:0 0 0 1px var(--gs-cp-y)}
-.gs-neon .pass-label{color:var(--gs-cp-c);letter-spacing:.24em}
-
-@keyframes gs-rain{to{transform:translateY(140%)}}
-@keyframes gs-scan{to{background-position:0 12px}}
-@keyframes gs-hex{0%,80%,100%{opacity:.75;color:var(--gs-cp-y)}40%{opacity:1;color:var(--gs-cp-c)}}
-@keyframes gs-hack{0%,88%,100%{transform:none;text-shadow:2px 0 var(--gs-cp-r),-2px 0 var(--gs-cp-c),0 0 18px rgba(252,238,10,.55)}
-  90%{transform:translateX(3px) skewX(-4deg);text-shadow:4px 0 var(--gs-cp-r),-4px 0 var(--gs-cp-c)}
-  93%{transform:translateX(-3px);color:#fff}
-  96%{transform:none}}
-
-@media (prefers-reduced-motion:reduce){
-  .gs-neon .gs-rain i,.gs-neon .pname,.gs-neon .gs-scanlines,.gs-neon .gs-hex em{animation:none}
-  .gs-neon .pname{text-shadow:2px 0 var(--gs-cp-r),-2px 0 var(--gs-cp-c),0 0 18px rgba(252,238,10,.55)}
-}
-
-@media (max-width:700px){
-  .gs-neon .gs-signs span{font-size:1.05rem}
-  .gs-neon .gs-hex{top:14%;width:58%}
-}
-
-/* Sfondo caricato dal Gestore (sotto il look neon, con velo scuro per il testo) */
-.gs-userbg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;border-radius:inherit}
+/* sotto il contenuto (z-index -1: sopra lo sfondo CSS della card, sotto testo e pulsanti) */
+.gs-userbg{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;border-radius:inherit}
 .gs-userbg img,.gs-userbg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .gs-userbg-dim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,4,6,.55) 0%,rgba(4,4,6,.72) 42%,rgba(4,4,6,.88) 100%);z-index:1}
 .gs-userbg-poster{z-index:0}
 .gs-userbg-vid{z-index:0}
-.gs-hasbg .gs-fx{z-index:1}
 
 .gsbg-help{margin:.15rem 0 .55rem}
 .gsbg-box{display:flex;gap:.8rem;align-items:center;margin:.2rem 0 .35rem;flex-wrap:wrap}
@@ -79,18 +26,16 @@
   .gs-userbg.gs-bg-live .gs-userbg-vid{display:block}
 }
 
-/* Tasto audio accanto a Condividi, nel header del passaporto (visibile, sopra la barra del telefono) */
-.gs-snd{position:relative;z-index:6;pointer-events:auto;flex:none;align-self:flex-start;
+/* Tasto audio accanto a Condividi, in alto a sinistra del passaporto */
+.gs-snd{position:relative;z-index:6;pointer-events:auto;flex:none;
   width:2.35rem;height:2.35rem;display:inline-flex;align-items:center;justify-content:center;
-  margin:0 0 0 .45rem;padding:0;cursor:pointer;color:var(--gs-cp-y);background:rgba(10,10,8,.82);
-  border:1px solid var(--gs-cp-y);
-  clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);
-  box-shadow:0 0 0 1px rgba(0,240,255,.35),0 0 12px rgba(252,238,10,.18)}
-.gs-snd svg{width:1.2rem;height:1.2rem;display:block}
-.gs-snd:hover,.gs-snd:focus-visible{color:var(--gs-cp-c);border-color:var(--gs-cp-c)}
-.gs-snd:focus-visible{outline:2px solid var(--gs-cp-c);outline-offset:3px}
-.gs-snd[aria-pressed="true"]{color:var(--gs-cp-c);border-color:var(--gs-cp-c);box-shadow:0 0 0 1px var(--gs-cp-c),0 0 12px rgba(0,240,255,.4)}
+  margin:0;padding:0;cursor:pointer;color:inherit;
+  background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.28);border-radius:999px}
+.gs-snd svg{width:1.15rem;height:1.15rem;display:block}
+.gs-snd:hover,.gs-snd:focus-visible{background:rgba(0,0,0,.5);border-color:rgba(255,255,255,.5)}
+.gs-snd:focus-visible{outline:2px solid var(--acc,#8b5cf6);outline-offset:3px}
+.gs-snd[aria-pressed="true"]{border-color:rgba(255,255,255,.65)}
 @media (max-width:700px){
-  /* In colonna il tasto finirebbe sotto la piega, coperta dalla barra: resta in alto a destra del header */
-  .gs-snd{position:absolute;top:.15rem;right:2.7rem;margin:0;width:2.55rem;height:2.55rem}
+  .gs-sharebar{top:.7rem;left:.7rem}
+  .gs-snd{width:2.55rem;height:2.55rem}
 }
