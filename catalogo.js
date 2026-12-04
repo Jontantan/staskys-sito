@@ -66,7 +66,7 @@ async function itunes(t,mt){
   if(mt==='artist'){const j=await itGet('/rss/topalbums/limit=40/country=it/json');const seen=new Set(),out=[];
    for(const e of (j.feed&&j.feed.entry)||[]){const href=e['im:artist']&&e['im:artist'].attributes&&e['im:artist'].attributes.href||'';const m=href.match(/\/id(\d+)/)||href.match(/\/(\d+)(\?|$)/);
     const aid=m?m[1]:null,name=e['im:artist'].label;if(!aid||seen.has(aid))continue;seen.add(aid);
-    const img=(e['im:image']||[]).slice(-1)[0];out.push(itArtist({artistId:aid,artistName:name},img?bigArt(img.label):null))}
+    out.push(itArtist({artistId:aid,artistName:name}))}   /* la foto dell'artista arriva da Deezer (fillArtistPics) */
    return out.slice(0,24)}
   const j=await itGet(`/rss/${mt==='song'?'topsongs':'topalbums'}/limit=24/country=it/json`);
   return ((j.feed&&j.feed.entry)||[]).map(e=>{const img=(e['im:image']||[]).slice(-1)[0];const id=e.id&&e.id.attributes&&e.id.attributes['im:id'];
@@ -79,6 +79,33 @@ async function itunes(t,mt){
  if(mt==='artist')return R.filter(x=>x.artistId&&x.artistName).map(x=>itArtist(x));
  if(mt==='song')return R.filter(x=>x.trackId&&x.trackName).map(itSong);
  return R.filter(x=>x.collectionId&&x.collectionName).map(itAlbum)}
+/* foto degli artisti: Deezer (gratis, senza chiavi). Deezer non permette le richieste dirette dal browser (niente CORS),
+   quindi si usa JSONP: uno <script> che chiama una funzione nostra. Serve api.deezer.com in script-src della CSP (catalogo.html). */
+const dzCache={};
+let dzSeq=0;
+function dzJsonp(path){return new Promise((res,rej)=>{
+ const cb='__dzcb'+(++dzSeq),sc=document.createElement('script');let done=false;
+ const end=(fn,v)=>{if(done)return;done=true;clearTimeout(tm);try{delete window[cb]}catch(e){window[cb]=undefined}sc.remove();fn(v)};
+ const tm=setTimeout(()=>end(rej,new Error('deezer timeout')),7000);
+ window[cb]=d=>end(res,d);
+ sc.onerror=()=>end(rej,new Error('deezer'));
+ sc.src='https://api.deezer.com'+path+(path.includes('?')?'&':'?')+'output=jsonp&callback='+cb;
+ document.head.appendChild(sc)})}
+const dzNorm=n=>String(n||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
+const dzPic=u=>typeof u==='string'&&/^https:\/\/(cdn-images|e-cdns-images)\.dzcdn\.net\/images\/artist\/[0-9a-f]{10,}\//.test(u)?u.replace(/\/\d+x\d+-/,  '/500x500-'):null;
+async function dzArtistPic(name){const k=dzNorm(name);if(!k)return null;if(k in dzCache)return dzCache[k];
+ let pic=null;
+ try{const j=await dzJsonp('/search/artist?q='+encodeURIComponent(name)+'&limit=5');
+  const hit=(j&&j.data||[]).find(a=>dzNorm(a.name)===k);   /* solo se il nome coincide: meglio nessuna foto che quella di un altro artista */
+  pic=hit?dzPic(hit.picture_big||hit.picture_medium):null}catch(e){}
+ return dzCache[k]=pic}
+/* riempie le foto mancanti degli artisti (in parallelo, max 4 alla volta) e aggiorna le card già disegnate */
+async function fillArtistPics(items){const todo=items.filter(it=>it.mt==='artist'&&!it.cover&&it.title);let i=0;
+ const worker=async()=>{while(i<todo.length){const it=todo[i++];const pic=await dzArtistPic(it.title);if(!pic)continue;it.cover=pic;
+   const img=grid.querySelector(`.citem[data-id="${CSS.escape(it.id)}"] .ccover`);
+   if(img&&!img.querySelector('img')){const old=img.querySelector('i');const n=document.createElement('img');n.src=pic;n.alt='';n.loading='lazy';if(old)old.replaceWith(n);else img.prepend(n)}}};
+ await Promise.all(Array.from({length:4},worker))}
+
 /* dettaglio nel foglio: brani di un album, album di un artista */
 async function musicDetail(it){
  const num=String(it.id).slice(3);
@@ -113,9 +140,10 @@ function counts(){const n=Object.values(mine).filter(r=>r.kind===kind).length;q(
 function stLabels(){qa('[data-st]').forEach(b=>{if(b.dataset.st)b.textContent=A.statusLabel(kind,b.dataset.st)})}
 async function render(){counts();stLabels();const my=++seq;
  if(view==='mia'){const items=Object.values(mine).filter(r=>r.kind===kind&&(!stFilter||r.status===stFilter)&&(kind!=='music'||mtypeOf(r.media_id)===mtype)).sort((a,b)=>(A.hasR(b)?+b.rating:-1)-(A.hasR(a)?+a.rating:-1)||String(b.updated_at).localeCompare(a.updated_at)).map(r=>({id:r.media_id,type:r.kind,title:r.title,year:r.year,cover:r.cover,sub:'',eps:r.total_episodes||null}));
-  hint.textContent=A.DEMO||A.user?'':'Accedi con Discord per salvare la tua lista.';paint(items.filter(it=>!term||it.title.toLowerCase().includes(term.toLowerCase())));return}
+  hint.textContent=A.DEMO||A.user?'':'Accedi con Discord per salvare la tua lista.';const shown=items.filter(it=>!term||it.title.toLowerCase().includes(term.toLowerCase()));paint(shown);if(kind==='music'&&mtype==='artist')fillArtistPics(shown).catch(()=>{})
+  return}
  hint.textContent=term?`Risultati per “${term}”`:kind==='music'?`Più ascoltati in Italia adesso (${MT[mtype].t.toLowerCase()})`:'Di tendenza adesso';skeleton();
- try{const items=await search(kind,term);if(my!==seq)return;paint(items)}
+ try{const items=await search(kind,term);if(my!==seq)return;paint(items);if(kind==='music'&&mtype==='artist')fillArtistPics(items).catch(()=>{})}
  catch(e){if(my!==seq)return;grid.innerHTML=`<div class="cempty"><p><b>Ricerca ${({game:'giochi',movie:'film',tv:'serie',book:'libri',manga:'manga',music:'musica'})[kind]||''} non disponibile adesso.</b><br><span class="muted">${kind==='book'||kind==='manga'||kind==='music'?'Il sito dei dati non risponde: riprova tra poco.':'Si accende appena la funzione di ricerca aggiornata è pubblicata su Supabase.'}</span></p></div>`}}
 
 /* ---------- foglio a comparsa (riusato da voto e import) ---------- */
@@ -170,6 +198,7 @@ function openSheet(it){if(!it)return;const m=mine[key(it.type,it.id)]||{};
 /* musica: brani dell'album / album dell'artista nel foglio */
 const fmtMs=ms=>{const s=Math.round(ms/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
 async function fillMusicDetail(it){const el=q('#mdet',box);if(!el)return;const mt=it.mt||mtypeOf(it.id);
+ if(mt==='artist'&&!it.cover){dzArtistPic(it.title).then(pic=>{if(!pic||!el.isConnected)return;it.cover=pic;const top=q('.cs-top',box);if(top&&!q('img',top)){const n=document.createElement('img');n.src=pic;n.alt='';top.prepend(n)}}).catch(()=>{})}
  try{const d=await musicDetail({...it,mt});if(!el.isConnected)return;
   if(mt==='album'){const T=d.tracks||[];el.innerHTML=T.length?`<p class="label">Brani <span class="muted">${T.length}</span></p><ol class="mtracks">${T.map(t=>`<li><span class="mn">${t.n||''}</span><span class="mt-t">${E(t.title)}</span><span class="muted mdur">${t.ms?fmtMs(t.ms):''}</span></li>`).join('')}</ol>`:''}
   else if(mt==='artist'){const L=d.albums||[];el.innerHTML=L.length?`<p class="label">Album</p><div class="malbums">${L.map(a=>`<button class="malb" data-id="${E(a.id)}">${a.cover?`<img src="${E(a.cover)}" alt="" loading="lazy">`:'<i>💿</i>'}<span>${E(a.title)}</span><small class="muted">${a.year||''}</small></button>`).join('')}</div>`:''}

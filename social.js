@@ -257,7 +257,7 @@ async function saveMeta(patch){const did=A.DEMO?'demo-demo':(A.user?A.profile(A.
  const {error}=await A.sb.from('site_profiles').upsert({meta,updated_at:new Date().toISOString()},{onConflict:'user_id'});
  if(!error)P.set(did,{...cur,meta});return error}
 /* ---------- UPDATE 3: copertine personalizzate (site_profiles.covers = {"kind:media_id": url}) ---------- */
-const COVER_OK=/^https:\/\/(image\.tmdb\.org|s4\.anilist\.co|media\.rawg\.io|covers\.openlibrary\.org|is[0-9]-ssl\.mzstatic\.com|otxtpwojvuyxksrsfpdl\.supabase\.co\/storage\/v1\/object\/public\/covers\/)[^\s"'<>]{1,400}$/;
+const COVER_OK=/^https:\/\/(image\.tmdb\.org|s4\.anilist\.co|media\.rawg\.io|covers\.openlibrary\.org|is[0-9]-ssl\.mzstatic\.com|(cdn-images|e-cdns-images)\.dzcdn\.net|otxtpwojvuyxksrsfpdl\.supabase\.co\/storage\/v1\/object\/public\/covers\/)[^\s"'<>]{1,400}$/;
 function cleanCovers(c){const o={};if(c&&typeof c==='object')Object.entries(c).slice(0,300).forEach(([k,v])=>{if(/^(anime|game|movie|tv|manga|book|music):[\w.-]{1,40}$/.test(k)&&COVER_OK.test(String(v||'')))o[k]=String(v)});return o}
 async function saveCovers(map){const did=A.DEMO?'demo-demo':(A.user?A.profile(A.user).discord:'');const P=await loadProfiles(),cur=P.get(did)||{};map=cleanCovers(map);
  if(A.DEMO){const row={...cur,covers:map};localStorage.demo_profile=JSON.stringify(row);P.set(did,row);return null}
