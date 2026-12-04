@@ -35,7 +35,7 @@ async function loadUser(did,all,games,profiles,X){
   return{...base,nick:L[0]?.username||st.name||'Membro demo',username:me?'demo_staskys':'',avatar:L[0]?.avatar_url||st.avatar||'',joined:me?'2024-03-12':'',inServer:true,demo:true,isMe:me,role:me?'Supervisor':did==='demo-aki'?'Helper':''}}
  const mem=await A.loadMembers(),m=mem[did]||{};
  const me=A.user&&A.profile(A.user).discord===did?A.profile(A.user):null,r0=base.ratings[0]||{};
- return{...base,nick:A.clean(m.nick||me?.name||st.name||r0.username||'Membro'),username:m.username||'',avatar:A.avList(did,m.avatar,st.avatar,r0.avatar_url)[0],joined:m.joined||'',banner:A.bannerOf(did),inServer:m.in_server!==false,isMe:!!me,role:m.in_server!==false?m.role||'':'',roleColor:m.role_color||'',roleNames:Array.isArray(m.role_names)?m.role_names:[],gestoreLook:pf.gestore_look||''}}
+ return{...base,nick:A.clean(m.nick||me?.name||st.name||r0.username||'Membro'),username:m.username||'',avatar:A.avList(did,m.avatar,st.avatar,r0.avatar_url)[0],joined:m.joined||'',banner:A.bannerOf(did),inServer:m.in_server!==false,isMe:!!me,role:m.in_server!==false?m.role||'':'',roleColor:m.role_color||'',roleNames:Array.isArray(m.role_names)?m.role_names:[],gestoreLook:pf.gestore_look||'',gestoreBg:pf.gestore_bg||null}}
 
 /* ---------- pezzi di vista ---------- */
 const cover=(r,cls='')=>`<span class="cv ${cls}">${r.cover?`<img src="${E(A.thumb(r.cover))}" alt="" loading="lazy">`:`<i>${A.KINDS[r.kind]?.icon||''}</i>`}${A.hasR(r)?`<b class="rbadge">${A.fmtR(r.rating)}</b>`:''}</span>`;
@@ -280,6 +280,7 @@ function openCustomize(u,rerender,openCovers){
     <label class="czc custom${t.accent&&!D.PALETTE.includes(t.accent)?' on':''}" title="Colore personalizzato" style="--sw:${t.accent||'#888'}"><input type="color" id="czpick" value="${t.accent||'#8b5cf6'}" aria-label="Colore personalizzato"></label>
     <button class="czauto${t.accent?'':' on'}" data-c="">Auto (avatar)</button></div>
    <p class="label">Sfondo</p><div class="czrow">${sw('bg',D.SFONDI,t.bg)}</div>
+   ${window.STASKYS_GESTORE&&STASKYS_GESTORE.isGestore(u)&&u.isMe?'<div id="gsbgslot"></div>':''}
    <p class="label">Banner</p><div class="czgrid">${u.banner?`<button class="czo ban-discord${banOf({...u,theme:t})==='discord'?' on':''}" data-g="ban" data-v="discord"><i class="ban-discord" style="background-image:url('${E(u.banner)}')"></i><span>Discord</span></button>`:''}${sw('ban',D.BANNER,banOf({...u,theme:t}))}</div>
    <p class="label">Forma avatar</p><div class="czrow">${sw('shape',D.CORNICI,t.frame)}</div>
    <p class="label">Font del nome</p><div class="czrow fonts">${Object.entries(D.FONT).map(([k,v])=>`<button class="czo font-${k}${t.font===k?' on':''}" data-g="font" data-v="${k}"><b style="font-family:'${v[1]}',Inter,sans-serif">Aa</b><span>${E(v[0])}</span></button>`).join('')}</div>
@@ -303,6 +304,7 @@ function openCustomize(u,rerender,openCovers){
   qa('[data-ou]',box).forEach(b=>b.onclick=()=>{const i=+b.dataset.ou;[t.order[i-1],t.order[i]]=[t.order[i],t.order[i-1]];live();draw()});
   qa('[data-od]',box).forEach(b=>b.onclick=()=>{const i=+b.dataset.od;[t.order[i+1],t.order[i]]=[t.order[i],t.order[i+1]];live();draw()});
   q('#czreset',box).onclick=()=>{t=cleanTheme({});live();draw()};
+  window.STASKYS_GESTORE&&STASKYS_GESTORE.fillPicker(q('#gsbgslot',box),u,rerender);
   q('#czsave',box).onclick=async()=>{q('#czmsg',box).textContent='Salvataggio…';const err=await S.saveProfile({bio,theme:t});
    if(err){q('#czmsg',box).textContent=/site_profiles|schema|relation/.test(err.message||'')?'La personalizzazione si salva appena il database è aggiornato (fase 3).':'Non sono riuscito a salvare. Riprova.';return}saved=true;close()}};
  draw()}

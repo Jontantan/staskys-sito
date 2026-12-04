@@ -57,3 +57,23 @@
   .gs-neon .gs-signs span{font-size:1.05rem}
   .gs-neon .gs-hex{top:14%;width:58%}
 }
+
+/* Sfondo caricato dal Gestore (sotto il look neon, con velo scuro per il testo) */
+.gs-userbg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;border-radius:inherit}
+.gs-userbg img,.gs-userbg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gs-userbg-dim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,4,6,.55) 0%,rgba(4,4,6,.72) 42%,rgba(4,4,6,.88) 100%);z-index:1}
+.gs-userbg-poster{z-index:0}
+.gs-userbg-vid{z-index:0}
+.gs-hasbg .gs-fx{z-index:1}
+
+.gsbg-help{margin:.15rem 0 .55rem}
+.gsbg-box{display:flex;gap:.8rem;align-items:center;margin:.2rem 0 .35rem;flex-wrap:wrap}
+.gsbg-prev{width:7.2rem;height:4.05rem;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;flex:none;color:rgba(255,255,255,.5);font-size:.72rem;text-align:center;padding:.2rem}
+.gsbg-th,.gsbg-prev video,.gsbg-prev img{width:100%;height:100%;object-fit:cover;display:block}
+.gsbg-act{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.gsbg-pick{cursor:pointer;margin:0}
+
+@media (prefers-reduced-motion:reduce){
+  .gs-userbg:has(.gs-userbg-poster) .gs-userbg-vid{display:none}
+  .gs-userbg-poster{display:block}
+}
