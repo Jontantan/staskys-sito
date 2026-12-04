@@ -35,7 +35,7 @@ async function loadUser(did,all,games,profiles,X){
   return{...base,nick:L[0]?.username||st.name||'Membro demo',username:me?'demo_staskys':'',avatar:L[0]?.avatar_url||st.avatar||'',joined:me?'2024-03-12':'',inServer:true,demo:true,isMe:me,role:me?'Supervisor':did==='demo-aki'?'Helper':''}}
  const mem=await A.loadMembers(),m=mem[did]||{};
  const me=A.user&&A.profile(A.user).discord===did?A.profile(A.user):null,r0=base.ratings[0]||{};
- return{...base,nick:A.clean(m.nick||me?.name||st.name||r0.username||'Membro'),username:m.username||'',avatar:A.avList(did,m.avatar,st.avatar,r0.avatar_url)[0],joined:m.joined||'',banner:A.bannerOf(did),inServer:m.in_server!==false,isMe:!!me,role:m.in_server!==false?m.role||'':'',roleColor:m.role_color||''}}
+ return{...base,nick:A.clean(m.nick||me?.name||st.name||r0.username||'Membro'),username:m.username||'',avatar:A.avList(did,m.avatar,st.avatar,r0.avatar_url)[0],joined:m.joined||'',banner:A.bannerOf(did),inServer:m.in_server!==false,isMe:!!me,role:m.in_server!==false?m.role||'':'',roleColor:m.role_color||'',roleNames:Array.isArray(m.role_names)?m.role_names:[],gestoreLook:pf.gestore_look||''}}
 
 /* ---------- pezzi di vista ---------- */
 const cover=(r,cls='')=>`<span class="cv ${cls}">${r.cover?`<img src="${E(A.thumb(r.cover))}" alt="" loading="lazy">`:`<i>${A.KINDS[r.kind]?.icon||''}</i>`}${A.hasR(r)?`<b class="rbadge">${A.fmtR(r.rating)}</b>`:''}</span>`;
@@ -476,8 +476,8 @@ async function show(){
  const bindQuest=QB=()=>{qa('[data-qtest]',root).forEach(b=>b.onclick=()=>openDecos(u,rerenderPass,{test:true}));
   qa('[data-qdel]',root).forEach(b=>b.onclick=async()=>{if(!confirm('Togliere il tuo obiettivo?'))return;const err=await S.saveMeta({goal:null});if(err){alert('Non sono riuscito a toglierlo. Riprova.');return}u.goal=null;refreshQuest(u)})};
  /* ridisegna solo il passaporto + l'ordine delle sezioni (anteprima dal vivo) */
- const rerenderPass=()=>{const old=q('.pass',root);old.outerHTML=passHTML(u,ctx);const main=q('.pf-main',root);u.theme.order.forEach(k=>{const s=q(`.sec[data-sec="${k}"]`,main);s&&main.appendChild(s)});bindPass()};
- bindPass();bindT10();bindQuest();
+ const rerenderPass=()=>{const old=q('.pass',root);old.outerHTML=passHTML(u,ctx);const main=q('.pf-main',root);u.theme.order.forEach(k=>{const s=q(`.sec[data-sec="${k}"]`,main);s&&main.appendChild(s)});bindPass();window.STASKYS_GESTORE&&STASKYS_GESTORE.paint(u)};
+ bindPass();bindT10();bindQuest();window.STASKYS_GESTORE&&STASKYS_GESTORE.paint(u);
  /* obiettivo completato: la Quest sparisce (e l'obiettivo si cancella da solo) */
  if(u.isMe&&u.goal&&!questActive(u))S.saveMeta({goal:null}).then(()=>{u.goal=null});
  const cl=q('#cmplogin');cl&&(cl.onclick=()=>A.login());

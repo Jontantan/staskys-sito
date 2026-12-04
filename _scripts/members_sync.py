@@ -39,6 +39,28 @@ def _ids(site):
             print(f"members: {table} non letta ({e.__class__.__name__})")
     return sorted(ids)
 
+
+_GESTORE = re.compile(r"gestore\s*sito", re.I)
+
+def _role_names(m, roles_raw, show, plain):
+    """Nomi dei ruoli speciali del membro (staff e 'Gestore sito'), per il look esclusivo del profilo."""
+    if not roles_raw:
+        return []
+    by_id = {r["id"]: r for r in roles_raw}
+    names, seen = [], set()
+    for rid in m.get("roles") or []:
+        r = by_id.get(rid)
+        if not r:
+            continue
+        n = plain(r["name"])
+        if not n or n in seen:
+            continue
+        if n in (show or ()) or _GESTORE.search(n):
+            seen.add(n)
+            names.append(n)
+    return names
+
+
 def _role_of(m, roles_raw, show, plain):
     """Ruolo dello staff più alto del membro (patch 4.2: compare sul profilo del sito). Nome e colore, oppure None."""
     if not roles_raw or not show:
@@ -77,6 +99,9 @@ def run(member, guild, site, write, roles_raw=None, show_roles=None, plain_role=
         ro = _role_of(m, roles_raw, show_roles, plain_role)
         if ro:
             out[uid]["role"], out[uid]["role_color"] = ro
+        names = _role_names(m, roles_raw, show_roles, plain_role)
+        if names:
+            out[uid]["role_names"] = names
     from datetime import datetime, timezone
     write("members.json", json.dumps({"updated": datetime.now(timezone.utc).isoformat(), "members": out},
                                      ensure_ascii=False, indent=1))
