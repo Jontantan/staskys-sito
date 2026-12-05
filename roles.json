@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-05T12:32:06.630356+00:00",
+ "updated": "2026-12-05T12:36:44.381691+00:00",
  "groups": {
   "staff": [
    {
@@ -110,7 +110,7 @@
    {
     "name": "Member",
     "color": null,
-    "members": 1953,
+    "members": 1952,
     "how": "Si ottiene completando la verifica."
    }
   ],
@@ -118,7 +118,7 @@
    {
     "name": "Rosa",
     "color": "#ca618b",
-    "members": 227,
+    "members": 226,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -320,7 +320,7 @@
    {
     "name": "Polls",
     "color": null,
-    "members": 436,
+    "members": 435,
     "how": "Scegli da Canali & Ruoli."
    },
    {
