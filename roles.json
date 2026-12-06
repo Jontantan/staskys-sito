@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06T20:20:49.703976+00:00",
+ "updated": "2026-12-06T20:25:49.228394+00:00",
  "groups": {
   "staff": [
    {
@@ -110,7 +110,7 @@
    {
     "name": "Member",
     "color": null,
-    "members": 1950,
+    "members": 1951,
     "how": "Si ottiene completando la verifica."
    }
   ],
@@ -124,13 +124,13 @@
    {
     "name": "Rosa chiaro",
     "color": "#ff90bb",
-    "members": 89,
+    "members": 90,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Rosa scuro",
     "color": "#ac1754",
-    "members": 46,
+    "members": 47,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -326,7 +326,7 @@
    {
     "name": "Annunci",
     "color": null,
-    "members": 415,
+    "members": 416,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -338,7 +338,7 @@
    {
     "name": "Events",
     "color": null,
-    "members": 356,
+    "members": 357,
     "how": "Scegli da Canali & Ruoli."
    },
    {
