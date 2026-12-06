@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06T20:25:49.228394+00:00",
+ "updated": "2026-12-06T20:27:50.564223+00:00",
  "groups": {
   "staff": [
    {
@@ -110,7 +110,7 @@
    {
     "name": "Member",
     "color": null,
-    "members": 1951,
+    "members": 1952,
     "how": "Si ottiene completando la verifica."
    }
   ],
