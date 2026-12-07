@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T10:44:06.176417+00:00",
+ "updated": "2026-12-07T10:47:16.948112+00:00",
  "members": {
   "1101442673769992204": {
    "in_server": true,
@@ -121,7 +121,12 @@
    "avatar": "https://cdn.discordapp.com/avatars/569904228684791818/4a3167f431dc64628b0ca5c60610f13b.png?size=256",
    "global_avatar": "https://cdn.discordapp.com/avatars/569904228684791818/4a3167f431dc64628b0ca5c60610f13b.png?size=256",
    "banner": "",
-   "joined": "2026-12-07"
+   "joined": "2026-12-07",
+   "role": "Manager",
+   "role_color": "",
+   "role_names": [
+    "Manager"
+   ]
   },
   "605799325716578317": {
    "in_server": true,
