@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T07:50:18.435275+00:00",
+ "updated": "2026-12-07T07:55:15.960877+00:00",
  "members": {
   "1101442673769992204": {
    "in_server": true,
@@ -115,19 +115,7 @@
    "joined": "2026-06-28"
   },
   "569904228684791818": {
-   "in_server": true,
-   "nick": "cle chadi| WGF nubi's bf",
-   "username": "chadisecsi",
-   "avatar": "https://cdn.discordapp.com/avatars/569904228684791818/4a3167f431dc64628b0ca5c60610f13b.png?size=256",
-   "global_avatar": "https://cdn.discordapp.com/avatars/569904228684791818/4a3167f431dc64628b0ca5c60610f13b.png?size=256",
-   "banner": "",
-   "joined": "2025-05-01",
-   "role": "Manager",
-   "role_color": "",
-   "role_names": [
-    "gestore sito",
-    "Manager"
-   ]
+   "in_server": false
   },
   "605799325716578317": {
    "in_server": true,

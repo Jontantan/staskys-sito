@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T07:50:14.729329+00:00",
+ "updated": "2026-12-07T07:55:12.650857+00:00",
  "groups": {
   "staff": [
    {
@@ -17,7 +17,7 @@
    {
     "name": "Manager",
     "color": null,
-    "members": 1,
+    "members": null,
     "how": "Candidature staff o promozione interna."
    },
    {
@@ -110,7 +110,7 @@
    {
     "name": "Member",
     "color": null,
-    "members": 1953,
+    "members": 1952,
     "how": "Si ottiene completando la verifica."
    }
   ],
@@ -136,7 +136,7 @@
    {
     "name": "Viola",
     "color": "#aa60c8",
-    "members": 272,
+    "members": 271,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -148,7 +148,7 @@
    {
     "name": "Viola scuro",
     "color": "#69247c",
-    "members": 89,
+    "members": 88,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -276,13 +276,13 @@
    {
     "name": "Minecraft",
     "color": null,
-    "members": 141,
+    "members": 140,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Valorant",
     "color": null,
-    "members": 49,
+    "members": 48,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -300,13 +300,13 @@
    {
     "name": "Brawl Stars",
     "color": null,
-    "members": 93,
+    "members": 92,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Roblox",
     "color": null,
-    "members": 139,
+    "members": 138,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -332,7 +332,7 @@
    {
     "name": "Giveaways",
     "color": null,
-    "members": 504,
+    "members": 503,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -433,62 +433,62 @@
   {
    "level": 5,
    "name": "Livello 5",
-   "members": 530
+   "members": 529
   },
   {
    "level": 10,
    "name": "Livello 10",
-   "members": 274
+   "members": 273
   },
   {
    "level": 15,
    "name": "Livello 15",
-   "members": 189
+   "members": 188
   },
   {
    "level": 20,
    "name": "Livello 20",
-   "members": 149
+   "members": 148
   },
   {
    "level": 30,
    "name": "Livello 30",
-   "members": 90
+   "members": 89
   },
   {
    "level": 40,
    "name": "Livello 40",
-   "members": 61
+   "members": 60
   },
   {
    "level": 50,
    "name": "Livello 50",
-   "members": 36
+   "members": 35
   },
   {
    "level": 60,
    "name": "Livello 60",
-   "members": 27
+   "members": 26
   },
   {
    "level": 70,
    "name": "Livello 70",
-   "members": 18
+   "members": 17
   },
   {
    "level": 80,
    "name": "Livello 80",
-   "members": 13
+   "members": 12
   },
   {
    "level": 90,
    "name": "Livello 90",
-   "members": 8
+   "members": 7
   },
   {
    "level": 100,
    "name": "Livello 100",
-   "members": 8
+   "members": 7
   },
   {
    "level": 150,
