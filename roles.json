@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T12:02:08.722245+00:00",
+ "updated": "2026-12-07T12:07:09.614350+00:00",
  "groups": {
   "staff": [
    {
@@ -110,7 +110,7 @@
    {
     "name": "Member",
     "color": null,
-    "members": 1953,
+    "members": 1952,
     "how": "Si ottiene completando la verifica."
    }
   ],
@@ -196,7 +196,7 @@
    {
     "name": "Rosso scuro",
     "color": "#7d0a0a",
-    "members": 81,
+    "members": 80,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -276,7 +276,7 @@
    {
     "name": "Minecraft",
     "color": null,
-    "members": 140,
+    "members": 139,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -306,7 +306,7 @@
    {
     "name": "Roblox",
     "color": null,
-    "members": 138,
+    "members": 137,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -320,7 +320,7 @@
    {
     "name": "Polls",
     "color": null,
-    "members": 436,
+    "members": 435,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -338,19 +338,19 @@
    {
     "name": "Events",
     "color": null,
-    "members": 357,
+    "members": 356,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Mini events",
     "color": "#95a5a6",
-    "members": 96,
+    "members": 95,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Revival Chat",
     "color": null,
-    "members": 550,
+    "members": 549,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -368,25 +368,25 @@
    {
     "name": "Confessioni",
     "color": null,
-    "members": 70,
+    "members": 69,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "film",
     "color": null,
-    "members": 77,
+    "members": 76,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "anime・manga",
     "color": null,
-    "members": 87,
+    "members": 86,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "musica",
     "color": null,
-    "members": 96,
+    "members": 95,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -433,12 +433,12 @@
   {
    "level": 5,
    "name": "Livello 5",
-   "members": 530
+   "members": 529
   },
   {
    "level": 10,
    "name": "Livello 10",
-   "members": 274
+   "members": 273
   },
   {
    "level": 15,
