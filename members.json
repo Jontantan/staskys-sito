@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T10:35:33.430917+00:00",
+ "updated": "2026-12-07T10:38:52.530079+00:00",
  "members": {
   "1101442673769992204": {
    "in_server": true,
@@ -115,7 +115,13 @@
    "joined": "2026-06-28"
   },
   "569904228684791818": {
-   "in_server": false
+   "in_server": true,
+   "nick": "chadisecsi",
+   "username": "chadisecsi",
+   "avatar": "https://cdn.discordapp.com/avatars/569904228684791818/4a3167f431dc64628b0ca5c60610f13b.png?size=256",
+   "global_avatar": "https://cdn.discordapp.com/avatars/569904228684791818/4a3167f431dc64628b0ca5c60610f13b.png?size=256",
+   "banner": "",
+   "joined": "2026-12-07"
   },
   "605799325716578317": {
    "in_server": true,
