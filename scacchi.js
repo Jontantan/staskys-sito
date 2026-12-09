@@ -16,7 +16,9 @@ let mineChan=null,readySent='',me=null,myDid='',off=0,G=null,view=null,timer=0,c
 const nameOf=(did,fb)=>A.nameOf(did,fb)||fb||'Membro';
 const av=(did)=>`<img class="cav" ${A.avAttr(did,'')} alt="">`;
 const now=()=>Date.now()+off;
-const toast=(t,bad)=>{let el=q('#ctoast');if(!el){el=document.createElement('div');el.id='ctoast';document.body.appendChild(el)}el.textContent=t;el.className=bad?'bad on':'on';clearTimeout(toast.t);toast.t=setTimeout(()=>el.className='',bad?Math.max(6000,t.length*70):3800)};
+const toast=(t,bad)=>{let el=q('#ctoast');if(!el){el=document.createElement('div');el.id='ctoast';document.body.appendChild(el)}el.textContent=t;el.className=bad?'bad on':'on';
+ /* DESIGN: in partita l'avviso sta al centro della scacchiera (mai sopra nomi, orologi o schede) */
+ if(document.body.classList.contains('cplaying')){const bw=q('.cbwrap');if(bw){const r=bw.getBoundingClientRect();document.body.style.setProperty('--ctoast-y',Math.round(r.top+scrollY+r.height/2-el.offsetHeight/2)+'px');document.body.style.setProperty('--ctoast-x',Math.round(r.left+scrollX+r.width/2)+'px')}}clearTimeout(toast.t);toast.t=setTimeout(()=>el.className='',bad?Math.max(6000,t.length*70):3800)};
 const errMsg=e=>{const m=String(e&&e.message||e||'');return/fetch|network|Failed/i.test(m)?'Connessione assente, riprova.':m.replace(/^.*?ERROR:\s*/,'')||'Qualcosa è andato storto.'};
 /* PATCH 5.1.6: sfida inviabile con un link. ?sfida=<uuid> è il link; ?sfida=<id Discord> resta la precompilazione dal passaporto. */
 const SFIDA_ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -152,7 +154,7 @@ const roleKey=()=>!G?'':(isPlayer()?'p'+myColor():'s')+(G.white||'');
 const specTalk=()=>!!G&&!G.ranked&&!Object.values(G.spec_talk_off||{}).some(v=>v===true);
 function rebuild(){ch=new Chess(G.start_fen);const H=[];for(const u of G.moves||[]){try{H.push(ch.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}))}catch(e){break}}return H}
 let HIST=[];
-async function openGame(id){stopGame();view='game';document.body.classList.add('cplaying');scrollTo(0,0);history.replaceState(null,'','?g='+id);G=null;analysis=null;pvMode=null;combo={w:0,b:0};
+async function openGame(id){stopGame();view='game';document.body.classList.add('cplaying');panelTab='mosse';chatUnread=0;scrollTo(0,0);history.replaceState(null,'','?g='+id);G=null;analysis=null;pvMode=null;combo={w:0,b:0};
  root.innerHTML='<p class="muted">Carico la partita…</p>';
  try{G=await rpc('chess_get',{p_id:id})}catch(e){root.innerHTML=`<p class="muted">${E(errMsg(e))}</p><a class="btn sm" href="/scacchi">← Scacchi</a>`;return}
  await loadRatings();HIST=rebuild();ply=HIST.length;flip=myColor()==='b';buildGame();apply(G,true);
@@ -169,6 +171,7 @@ async function openGame(id){stopGame();view='game';document.body.classList.add('
 function stopGame(){stopMateOverlay();mateFx=null;matePlayed='';clearInterval(timer);if(chan){try{A.sb.removeChannel(chan)}catch(e){}chan=null}hideLofi(true)}
 let polling=false,pollN=0;async function poll(){if(polling||!G)return;polling=true;try{apply(await rpc('chess_get',{p_id:G.id}));if(me&&!(chan&&chan.state==='joined')&&++pollN%2===0)loadChat(true)}catch(e){}polling=false}
 function buildGame(){const pl=isPlayer();
+ /* DESIGN: un solo pannello a destra con schede Mosse · Chat · Spettatori; suoni e impostazioni in un menu ⚙ */
  root.innerHTML=`<div class="cgame" id="cgame">
   <div class="cboard-col">
    <div class="cbar top" id="pbTop"></div>
@@ -177,15 +180,31 @@ function buildGame(){const pl=isPlayer();
    <div class="cnav"><button data-nav="first" title="Inizio">⏮</button><button data-nav="prev" title="Indietro">◀</button><button data-nav="next" title="Avanti">▶</button><button data-nav="last" title="Ultima mossa">⏭</button><button data-nav="flip" title="Gira la scacchiera">⇅</button><button data-nav="full" id="cfull" title="Schermo intero (F)">⛶</button><button type="button" id="ctema" title="Tema scuro della scacchiera" aria-pressed="false"><span class="ctema-ico" aria-hidden="true"></span></button></div>
   </div>
   <aside class="cside">
-   <div class="card cpanel"><div class="cstatus" id="cstat"></div><div class="cmoves" id="cmv"></div><div class="cverd" id="cverd" hidden></div><div class="cacts" id="cact"></div></div>
-   <div class="card cpanel" id="canal" hidden></div>
-   <div class="card cpanel cwatch" id="cwatch" hidden></div>
-   <div class="card cpanel cchat" id="cchat" ${me?'':'hidden'}><div class="chead"><h4 id="cchath">Chat della partita</h4><button class="chip" id="cmute"></button></div><div class="ctabs" id="ctabs" hidden></div><div class="cmsgs" id="cmsgs"></div><form id="cform"><input id="cin" maxlength="300" placeholder="${pl?'Scrivi all\'avversario…':'Scrivi…'}" autocomplete="off"><button class="btn sm">Invia</button></form><div id="ctalk"></div></div>
-   <div class="ctools">
-    <div class="cvolw"><button class="cvico" id="csnd" title="Suoni"></button><input type="range" class="crange" id="cvol" min="0" max="1" step=".05" value="${SND.vol}" aria-label="Volume suoni"></div>
-    <select class="chip csel" id="cpack" title="Tipo di suoni">${Object.entries(SND.PACKS).map(([k,n])=>`<option value="${k}" ${SND.pack===k?'selected':''}>🔊 ${n}</option>`).join('')}</select>
-    <button class="chip" id="clofi">🎧 Lofi</button><button class="chip${fast?' on':''}" id="cfast" title="Toglie animazioni, effetti, sfocature, lofi e combo">⚡ Modalità veloce</button><a class="chip" href="/scacchi" id="cback">← Lobby</a></div>
+   <div class="card cpanel cmain">
+    <div class="cptabs" role="tablist">
+     <button type="button" class="cptab" data-ptab="mosse" role="tab">Mosse</button>
+     <button type="button" class="cptab" data-ptab="chat" role="tab" ${me?'':'hidden'}>Chat <i class="cbdg" id="cbdg" hidden></i></button>
+     <button type="button" class="cptab" data-ptab="watch" role="tab" hidden>Spettatori <i class="cptn" id="cptn" hidden></i></button>
+     <div class="cpmenuw"><button type="button" class="cpgear" id="cpgear" title="Suoni e impostazioni" aria-label="Suoni e impostazioni" aria-expanded="false">⚙</button>
+      <div class="cpmenu" id="cpmenu" hidden>
+       <p class="cpmt">🔊 Suoni</p>
+       <div class="cvolw"><button class="cvico" id="csnd" title="Suoni"></button><input type="range" class="crange" id="cvol" min="0" max="1" step=".05" value="${SND.vol}" aria-label="Volume suoni"></div>
+       <select class="chip csel" id="cpack" title="Tipo di suoni">${Object.entries(SND.PACKS).map(([k,n])=>`<option value="${k}" ${SND.pack===k?'selected':''}>🔊 ${n}</option>`).join('')}</select>
+       <button class="chip" id="clofi">🎧 Lofi</button>
+       <p class="cpmt">Impostazioni</p>
+       <button class="chip${fast?' on':''}" id="cfast" title="Toglie animazioni, effetti, sfocature, lofi e combo">⚡ Modalità veloce</button>
+       <a class="chip" href="/scacchi" id="cback">← Torna alla lobby</a>
+      </div></div>
+    </div>
+    <section class="cptane" data-pane="mosse">
+     <div class="cstatus" id="cstat"></div><div class="cmoves" id="cmv"></div><div class="cverd" id="cverd" hidden></div><div class="cacts" id="cact"></div>
+     <div class="canalbox" id="canal" hidden></div>
+    </section>
+    <section class="cptane cchat" id="cchat" data-pane="chat" hidden><div class="chead"><h4 id="cchath">Chat della partita</h4><button class="chip" id="cmute"></button></div><div class="ctabs" id="ctabs" hidden></div><div class="cmsgs" id="cmsgs"></div><form id="cform"><input id="cin" maxlength="300" placeholder="${pl?"Scrivi all'avversario…":'Scrivi…'}" autocomplete="off"><button class="btn sm">Invia</button></form><div id="ctalk"></div></section>
+    <section class="cptane cwatch" id="cwatch" data-pane="watch" hidden></section>
+   </div>
   </aside></div>`;
+ bindPanelTabs();
  q('#cback').onclick=e=>{e.preventDefault();exitFull();history.replaceState(null,'','/scacchi');lobby()};
  qa('.cnav [data-nav]').forEach(b=>b.onclick=()=>nav(b.dataset.nav));applyBoardTheme();q('#ctema').onclick=toggleBoardTheme;
  const sndL=()=>{const v=SND.muted?0:SND.vol;q('#csnd').textContent=SND.muted?'🔇':v<.34?'🔈':v<.67?'🔉':'🔊';paintRange(q('#cvol'),SND.muted?0:SND.vol)};sndL();
@@ -200,6 +219,22 @@ function buildGame(){const pl=isPlayer();
  boardEvents();
  document.onfullscreenchange=()=>{const g=q('#cgame');if(g)g.classList.toggle('cfs',!!document.fullscreenElement||g.classList.contains('cfs-fb'))};
  if(!buildGame.k){buildGame.k=1;addEventListener('keydown',navKey)}}
+/* DESIGN: schede del pannello (Mosse · Chat · Spettatori) e menu ⚙ delle impostazioni */
+let panelTab='mosse',chatUnread=0;
+function setPanelTab(k){panelTab=k;const g=q('#cgame');if(!g)return;
+ qa('.cptab',g).forEach(b=>{const on=b.dataset.ptab===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+ qa('.cptane',g).forEach(s=>{s.hidden=s.dataset.pane!==k});
+ if(k==='chat'){chatUnread=0;const b=q('#cbdg');if(b)b.hidden=true}}
+function bindPanelTabs(){const g=q('#cgame');if(!g)return;
+ qa('.cptab',g).forEach(b=>b.onclick=()=>setPanelTab(b.dataset.ptab));
+ const gear=q('#cpgear',g),menu=q('#cpmenu',g);
+ gear.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;gear.setAttribute('aria-expanded',!menu.hidden);gear.classList.toggle('on',!menu.hidden)};
+ menu.onclick=e=>e.stopPropagation();
+ if(!bindPanelTabs.k){bindPanelTabs.k=1;document.addEventListener('pointerdown',e=>{const m=q('#cpmenu');if(m&&!m.hidden&&!m.contains(e.target)&&e.target.id!=='cpgear'){m.hidden=true;const gg=q('#cpgear');if(gg){gg.setAttribute('aria-expanded','false');gg.classList.remove('on')}}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=q('#cpmenu');if(m)m.hidden=true}})}
+ setPanelTab(panelTab)}
+function chatPing(list){if(panelTab==='chat'||chatMuted)return;const room=myRoom(),n=list.filter(m=>m.user_id!==(me&&me.id)&&(m.room||'p')===room).length;if(!n)return;
+ chatUnread+=n;const b=q('#cbdg');if(b){b.hidden=false;b.textContent=chatUnread>9?'9+':chatUnread}}
 /* PATCH 5.1: barre del volume colorate */
 function paintRange(el,v){if(el)el.style.setProperty('--v',Math.round((+v)*100)+'%')}
 /* PATCH 5.1.5: tema scuro della scacchiera, si può cambiare anche in partita e resta salvato */
@@ -495,8 +530,8 @@ function coinFace(s){return s==='testa'?'<span class="cface t"><img src="assets/
 
 /* ---------- chat ---------- */
 async function loadChat(quiet){if(!me||!G)return;const {data}=await A.sb.from('chess_chat').select('*').eq('game_id',G.id).order('id').limit(300);const L=data||[];if(quiet&&L.length===chat.length)return;
- const roomNow=myRoom();if(quiet&&L.length>chat.length&&!chatMuted){const nw=L.slice(chat.length);if(nw.some(m=>m.user_id!==me.id&&(m.room||'p')===roomNow))SND.tick()}chat=L;renderChat()}
-function addChat(m){if(chat.some(x=>x.id===m.id))return;chat.push(m);renderChat();if(!chatMuted&&m.user_id!==me.id&&(m.room||'p')===myRoom())SND.tick()}
+ const roomNow=myRoom();if(quiet&&L.length>chat.length&&!chatMuted){const nw=L.slice(chat.length);if(nw.some(m=>m.user_id!==me.id&&(m.room||'p')===roomNow))SND.tick()}if(quiet&&L.length>chat.length)chatPing(L.slice(chat.length));chat=L;renderChat()}
+function addChat(m){if(chat.some(x=>x.id===m.id))return;chat.push(m);renderChat();chatPing([m]);if(!chatMuted&&m.user_id!==me.id&&(m.room||'p')===myRoom())SND.tick()}
 /* PATCH 5.1: stanze della chat. 'p' = con i giocatori, 's' = solo spettatori */
 function myRoom(){if(isPlayer())return'p';if(!specTalk())return's';return chatRoom}
 function renderChat(){const b=q('#cmsgs');if(!b||!me||!G)return;const pl=isPlayer(),room=myRoom(),talk=specTalk();
@@ -520,7 +555,8 @@ function drawWatch(){const b=q('#cwatch');if(!b)return;const W=(G.watchers||[]).
  subs.forEach(r=>{if(r.by_spec&&r.player===myDid&&pl)h+=`<div class="coffer csub">🔄 <b>${name(r.spec)}</b> vuole giocare al tuo posto <button class="btn sm" data-sa="${r.id}">Accetta</button><button class="btn ghost sm" data-sd="${r.id}">No</button></div>`;
   else if(!r.by_spec&&r.spec===myDid)h+=`<div class="coffer csub">🔄 <b>${name(r.player)}</b> ti offre il suo posto in partita <button class="btn sm" data-sa="${r.id}">Gioca</button><button class="btn ghost sm" data-sd="${r.id}">No</button></div>`;
   else if((r.by_spec&&r.spec===myDid)||(!r.by_spec&&r.player===myDid))h+=`<p class="muted small">⏳ Richiesta di sostituzione inviata a ${name(r.by_spec?r.player:r.spec)}…</p>`});
- if(!W.length&&!h){b.hidden=true;b.innerHTML='';return}b.hidden=false;
+ const wt=q('.cptab[data-ptab="watch"]'),wn=q('#cptn');if(wt){wt.hidden=!W.length&&!h;if(wn){wn.hidden=!W.length;wn.textContent=W.length}}
+ if(!W.length&&!h){b.innerHTML='';if(panelTab==='watch')setPanelTab('mosse');if(panelTab!=='watch')b.hidden=true;return}
  const pend=d=>subs.some(r=>(r.spec===myDid&&r.player===d)||(r.player===myDid&&r.spec===d));
  b.innerHTML=`<h4>👀 Stanno guardando <span class="cwn">${W.length}</span></h4>${h}<div class="cwl">${W.map(d=>`<div class="cwr">${av(d)}<span>${name(d)}${d===myDid?' <small class="muted">(tu)</small>':''}</span>${canSub&&pl&&d!==myDid&&!pend(d)?`<button class="chip" data-offer="${E(d)}" title="La partita continua dalla stessa posizione con lo stesso tempo">Fai giocare al mio posto</button>`:''}</div>`).join('')||'<p class="muted small">Nessuno</p>'}</div>
   ${canSub&&!pl&&W.includes(myDid)?`<div class="csubq"><small class="muted">Sostituisci un giocatore (te ne restano ${Math.max(0,2-used)} su 2):</small>${[G.white_did,G.black_did].map(d=>`<button class="chip" data-ask="${E(d)}" ${used>=2||subs.some(r=>r.spec===myDid)?'disabled':''}>Chiedi di sostituire ${name(d)}</button>`).join('')}</div>`:''}`;
