@@ -176,7 +176,7 @@ function buildGame(){const pl=isPlayer();
   <div class="cboard-col">
    <div class="cbar top" id="pbTop"></div>
    <div class="ctkbar" id="ctkbar" hidden><span class="ctklab">🧠 <b>THINKING</b> — simulazione</span><button type="button" class="ctkexit" id="ctkback">↩ Torna alla partita</button></div>
-   <div class="cbwrap"><div class="cevalbar" id="ceval" hidden><i></i><b></b></div><div class="cboard" id="cb"></div><svg class="carrows" id="carr" viewBox="0 0 8 8" preserveAspectRatio="none"></svg><div class="cover" id="cover" hidden></div></div>
+   <div class="cbwrap"><div class="cevalbar" id="ceval" hidden><i></i><b></b></div><div class="cboard" id="cb"></div><svg class="carrows" id="carr" viewBox="0 0 8 8" preserveAspectRatio="none"></svg><div class="cboard cbtk" id="cbtk" aria-hidden="true"></div><svg class="carrows carrtk" id="carrtk" viewBox="0 0 8 8" preserveAspectRatio="none"></svg><div class="cover" id="cover" hidden></div></div>
    <div class="cbar bot" id="pbBot"></div>
    <div class="cnav"><button data-nav="first" title="Inizio">⏮</button><button data-nav="prev" title="Indietro">◀</button><button data-nav="next" title="Avanti">▶</button><button data-nav="last" title="Ultima mossa">⏭</button><button data-nav="flip" title="Gira la scacchiera">⇅</button><button data-nav="full" id="cfull" title="Schermo intero (F)">⛶</button><button type="button" id="ctema" title="Tema scuro della scacchiera" aria-pressed="false"><span class="ctema-ico" aria-hidden="true"></span></button></div>
   </div>
@@ -234,7 +234,8 @@ function tkReset(silent){const was=TK.on;TK.on=false;TK.mem=null;TK.c=null;TK.dr
  const b=q('#ctkban');if(b)b.remove();const c=q('#ctkchoose');if(c)c.remove();
  if(was&&!silent){tkUi(false)}}
 function tkUi(on){const g=q('#cgame');if(g)g.classList.toggle('cthinking',on);const r=q('#ctkbar');if(r)r.hidden=!on;
- const tab=q('#ctktab');if(tab)tab.classList.toggle('live',on)}
+ const tab=q('#ctktab');if(tab)tab.classList.toggle('live',on);
+ }
 function tkSync(){const tab=q('#ctktab');if(!tab||!G)return;tab.hidden=!(G.status==='active'||TK.on);if(TK.on){const sg=[(TK.c&&TK.c.history().length),TK.redo.length,HIST.length,G.status].join('|');if(sg!==TK.sig)tkPanel()}}
 function tkTab(){if(TK.on){setPanelTab('think');return}if(!G||G.status!=='active'){toast('Il Thinking si usa durante una partita in corso');return}
  if(TK.mem){tkChoose();return}tkEnter('new')}
@@ -249,12 +250,12 @@ function tkEnter(mode){if(!G||G.status!=='active'||TK.on)return;closePromo(null)
  TK.mem=null;TK.sel=null;TK.arrows=[];TK.marks.clear();TK.drag=null;TK.rdown=null;TK.endFx=null;TK.on=true;
  const mine=(G.subs||[]).filter(r=>(r.by_spec&&r.player===myDid&&isPlayer())||(!r.by_spec&&r.spec===myDid)).map(r=>r.id).join(',');TK.subSig=mine;
  tkUi(true);setPanelTab('think');drawBars();tkDraw();tkPanel()}
-function tkExit(){if(!TK.on)return;closePromo(null);TK.drag=null;const c=q('#cb');if(c)c.classList.remove('dragging');
+function tkExit(){if(!TK.on)return;closePromo(null);TK.drag=null;const c=q('#cbtk');if(c)c.classList.remove('dragging');
  const keep=TK.c&&(TK.c.history().length||TK.redo.length);TK.mem=keep?{c:TK.c,base:TK.base,baseLen:TK.baseLen,redo:TK.redo}:null;
  TK.on=false;TK.sel=null;const b=q('#ctkban');if(b)b.remove();tkUi(false);if(panelTab==='think')setPanelTab('mosse');
  drawAll();const fx=TK.endFx;TK.endFx=null;if(fx)setTimeout(fx,250)}
 function tkHist(){return TK.c?TK.c.history({verbose:true}):[]}
-function tkDraw(){const b=q('#cb');if(!b||!TK.on||!TK.c)return;if(TK.drag&&TK.drag.moved){TK.later=true;return}TK.later=false;
+function tkDraw(){const b=q('#cbtk');if(!b||!TK.on||!TK.c)return;if(TK.drag&&TK.drag.moved){TK.later=true;return}TK.later=false;
  const c=TK.c,H=tkHist(),last=H[H.length-1],turn=c.turn(),over=tkOver(),inCheck=c.inCheck();
  const legal=TK.sel&&!over?c.moves({square:TK.sel,verbose:true}):[];
  const topDid=isTop(G.white_did,G.mode)?'w':isTop(G.black_did,G.mode)?'b':'';
@@ -262,7 +263,11 @@ function tkDraw(){const b=q('#cb');if(!b||!TK.on||!TK.c)return;if(TK.drag&&TK.dr
   if(last&&(sq===last.from||sq===last.to))cls.push('last');if(TK.sel===sq)cls.push('sel');if(TK.marks.has(sq))cls.push('mark');
   if(inCheck&&p&&p.type==='k'&&p.color===turn)cls.push('chk');const mv=legal.find(m=>m.to===sq);if(mv)cls.push(p?'mvcap':'mvdot');
   h+=`<div class="${cls.join(' ')}" data-sq="${sq}">${y===7?`<i class="cf">${sq[0]}</i>`:''}${x===0?`<i class="cr">${sq[1]}</i>`:''}${p?PZ.svg(p.color,p.type,{staskys:p.type==='k'&&p.color===topDid}):''}</div>`}
- b.innerHTML=h;b.classList.add('mine');b.classList.remove('premode');drawArrows()}
+ if(b.__h!==h){b.innerHTML=h;b.__h=h}b.classList.add('mine');b.classList.remove('premode');tkArrows()}
+function tkArrows(){const s=q('#carrtk');if(!s)return;let h='<defs><marker id="aht" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="rgba(255,120,40,.85)"/></marker></defs>';
+ const line=(a,b)=>{const [x1,y1]=sqXY(a),[x2,y2]=sqXY(b),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ex=x2+.5-dx/L*.38,ey=y2+.5-dy/L*.38;
+  return`<line x1="${x1+.5}" y1="${y1+.5}" x2="${ex}" y2="${ey}" stroke="rgba(255,120,40,.8)" stroke-width=".17" stroke-linecap="round" marker-end="url(#aht)"/>`};
+ TK.arrows.forEach(([a,b])=>h+=line(a,b));s.innerHTML=h}
 function tkFx(m){if(m.captured)SND.capture(1);else if(m.flags.includes('k')||m.flags.includes('q'))SND.castle();else SND.move();if(m.san.includes('+')&&!m.san.includes('#'))setTimeout(SND.check,120)}
 function tkAll(){tkDraw();drawBars();tkPanel()}
 function tkTry(from,to){if(!TK.on||tkOver())return false;const c=TK.c,L=c.moves({square:from,verbose:true}).filter(m=>m.to===to);if(!L.length)return false;
@@ -296,10 +301,10 @@ function tkPanel(){const b=q('#ctkpane');if(!b||!TK.on||!TK.c)return;const H=tkH
  q('#ctku',b).onclick=()=>tkNav('prev');q('#ctkr',b).onclick=()=>tkNav('next');q('#ctkn',b).onclick=tkRestart;q('#ctkx',b).onclick=tkExit;
  qa('[data-tkj]',b).forEach(x=>x.onclick=()=>tkJump(+x.dataset.tkj))}
 /* gestione puntatore della scacchiera di prova: registrata PRIMA di boardEvents(), così quando il Thinking è acceso i gestori della partita vera non ricevono nulla */
-function tkBind(){const b=q('#cb');if(!b)return;
+function tkBind(){const b=q('#cbtk');if(!b)return;
  b.addEventListener('pointerdown',e=>{if(!TK.on)return;e.stopImmediatePropagation();if(promoAsk||e.__promoClosed)return;const sq=sqFromEvent(e);if(!sq)return;SND.unlock();
   if(e.button===2){TK.rdown=sq;return}if(e.button!==0)return;
-  if(TK.marks.size||TK.arrows.length){TK.marks.clear();TK.arrows=[];drawArrows();qa('.csq.mark',b).forEach(x=>x.classList.remove('mark'))}
+  if(TK.marks.size||TK.arrows.length){TK.marks.clear();TK.arrows=[];tkArrows();qa('.csq.mark',b).forEach(x=>x.classList.remove('mark'))}
   const c=TK.c,p=c.get(sq);if(TK.sel&&TK.sel!==sq&&tkTry(TK.sel,sq))return;
   if(p&&p.color===c.turn()&&!tkOver()){TK.sel=sq;tkDraw();const el=q(`[data-sq="${sq}"] svg`,b);if(el){TK.drag={sq,el,x0:e.clientX,y0:e.clientY,moved:false};b.setPointerCapture&&b.setPointerCapture(e.pointerId)}}
   else{TK.sel=null;tkDraw()}});
@@ -308,7 +313,7 @@ function tkBind(){const b=q('#cb');if(!b)return;
   if(d.moved&&!d.raf)d.raf=requestAnimationFrame(()=>{d.raf=0;const el=d.el;if(el&&el.isConnected&&TK.drag===d)el.style.transform=`translate3d(${d.dx}px,${d.dy}px,0) scale(1.12)`})},{passive:true});
  const up=e=>{if(!TK.on)return;e.stopImmediatePropagation();
   if(e.button===2&&TK.rdown){const sq=sqFromEvent(e);if(sq){if(sq===TK.rdown){TK.marks.has(sq)?TK.marks.delete(sq):TK.marks.add(sq);const el=q(`[data-sq="${sq}"]`,b);if(el)el.classList.toggle('mark')}
-    else{const i=TK.arrows.findIndex(a=>a[0]===TK.rdown&&a[1]===sq);i>=0?TK.arrows.splice(i,1):TK.arrows.push([TK.rdown,sq]);drawArrows()}}TK.rdown=null;return}
+    else{const i=TK.arrows.findIndex(a=>a[0]===TK.rdown&&a[1]===sq);i>=0?TK.arrows.splice(i,1):TK.arrows.push([TK.rdown,sq]);tkArrows()}}TK.rdown=null;return}
   const d=TK.drag;if(!d)return;TK.drag=null;if(d.raf)cancelAnimationFrame(d.raf);b.classList.remove('dragging');if(d.el&&d.el.parentNode)d.el.parentNode.style.zIndex='';
   const sq=e.type==='pointercancel'?null:sqFromEvent(e);
   if(d.moved&&sq&&sq!==d.sq){if(!tkTry(d.sq,sq))tkDraw()}else if(d.moved){tkDraw()}else if(TK.later)tkDraw()};
@@ -363,7 +368,7 @@ function navKey(e){if(view!=='game'||/INPUT|TEXTAREA|SELECT/.test(document.activ
  if(TK.on&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){tkNav(e.key==='ArrowLeft'?'prev':'next');e.preventDefault();return}
  if(e.key==='Escape'){if(TK.on){TK.sel=null;tkDraw()}if(pre){pre=null;sel=null;drawBoard()}const g=q('#cgame');if(g&&g.classList.contains('cfs-fb'))exitFull()}
  if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){toggleFull();e.preventDefault();return}if(e.key==='ArrowLeft'){nav('prev');e.preventDefault()}if(e.key==='ArrowRight'){nav('next');e.preventDefault()}}
-function nav(k){if(k==='full'){toggleFull();return}if(k==='flip'){flip=!flip;drawBoard();drawBars();return}if(TK.on){tkNav(k);return}pvMode=null;const n=HIST.length;const was=ply;ply=k==='first'?0:k==='prev'?Math.max(0,ply-1):k==='next'?Math.min(n,ply+1):n;sel=null;if(k==='next'&&ply===was+1&&HIST[ply-1])anim=HIST[ply-1];drawBoard();drawMoves();drawAnal();
+function nav(k){if(k==='full'){toggleFull();return}if(k==='flip'){flip=!flip;drawBoard();if(TK.on)tkDraw();drawBars();return}if(TK.on){tkNav(k);return}pvMode=null;const n=HIST.length;const was=ply;ply=k==='first'?0:k==='prev'?Math.max(0,ply-1):k==='next'?Math.min(n,ply+1):n;sel=null;if(k==='next'&&ply===was+1&&HIST[ply-1])anim=HIST[ply-1];drawBoard();drawMoves();drawAnal();
  if(k==='next'&&ply>0){const m=HIST[ply-1];m.captured?SND.capture(1):SND.move()}}
 
 
@@ -456,7 +461,7 @@ function playAnim(b,m){if(fast||!m)return;const k=m.from+m.to+'@'+ply;if(animDon
  if(m.flags&&(m.flags.includes('k')||m.flags.includes('q'))){const r=m.from[1];m.flags.includes('k')?mv('h'+r,'f'+r):mv('a'+r,'d'+r)}
  if(m.captured){const sqEl=q(`[data-sq="${m.to}"]`,b);if(sqEl){const fx=document.createElement('i');fx.className='cburst';fx.innerHTML='<b></b><b></b><b></b><b></b><b></b><b></b>';sqEl.appendChild(fx);setTimeout(()=>fx.remove(),520)}}}
 let drawLater=false;
-function drawBoard(){const b=q('#cb');if(!b)return;if(TK.on){tkDraw();return}if(drag&&drag.moved){drawLater=true;return}drawLater=false;const c=pvMode?pvMode.c:posAt(ply),last=pvMode?pvMode.last:HIST[ply-1],inCheck=c.inCheck(),turn=c.turn();
+function drawBoard(){const b=q('#cb');if(!b)return;if(drag&&drag.moved){drawLater=true;return}drawLater=false;const c=pvMode?pvMode.c:posAt(ply),last=pvMode?pvMode.last:HIST[ply-1],inCheck=c.inCheck(),turn=c.turn();
  const live=!pvMode&&ply===HIST.length&&G.status==='active'&&myColor()===turn&&now()>=Date.parse(G.turn_since);
  const pm=preOn(c);if(!pm&&!live&&pre&&G.status!=='active')pre=null;
  const legal=sel&&live?c.moves({square:sel,verbose:true}):sel&&pm?preLegal(sel):[];
@@ -465,16 +470,16 @@ function drawBoard(){const b=q('#cb');if(!b)return;if(TK.on){tkDraw();return}if(
   const cls=['csq',dark?'d':'l'];if(last&&(sq===last.from||sq===last.to))cls.push('last');if(sel===sq)cls.push('sel');if(marks.has(sq))cls.push('mark');if(pre&&(sq===pre.from||sq===pre.to))cls.push('pre');
   if(inCheck&&p&&p.type==='k'&&p.color===turn)cls.push('chk');if(mateFx&&ply===HIST.length&&!pvMode){if(sq===mateFx.lose)cls.push('cmate-lose'+(mateFx.settled?' cmate-settled':''));if(sq===mateFx.win)cls.push('cmate-win'+(mateFx.settled?' cmate-settled':''))}const mv=legal.find(m=>m.to===sq);if(mv)cls.push(p?'mvcap':'mvdot');
   h+=`<div class="${cls.join(' ')}" data-sq="${sq}">${y===7?`<i class="cf">${sq[0]}</i>`:''}${x===0?`<i class="cr">${sq[1]}</i>`:''}${p?PZ.svg(p.color,p.type,{staskys:p.type==='k'&&p.color===topDid}):''}</div>`}
- b.innerHTML=h;b.classList.toggle('mine',live||pm);if(q('#cstat')&&G.status==='active')drawStatus();b.classList.toggle('premode',pm);
+ if(b.__h!==h){b.innerHTML=h;b.__h=h}b.classList.toggle('mine',live||pm);if(q('#cstat')&&G.status==='active')drawStatus();b.classList.toggle('premode',pm);
  if(anim&&!pvMode){const a=anim;anim=null;if(last&&a.from===last.from&&a.to===last.to)playAnim(b,a)}
  drawArrows()}
-function drawArrows(){const s=q('#carr');if(!s)return;let h='<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="rgba(255,120,40,.85)"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="rgba(34,197,94,.9)"/></marker></defs>';
+function drawArrows(){const s=q('#carr');if(!s||TK.on)return;let h='<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="rgba(255,120,40,.85)"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="rgba(34,197,94,.9)"/></marker></defs>';
  const line=(a,b,g)=>{const [x1,y1]=sqXY(a),[x2,y2]=sqXY(b),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ex=x2+.5-dx/L*.38,ey=y2+.5-dy/L*.38;
   return`<line x1="${x1+.5}" y1="${y1+.5}" x2="${ex}" y2="${ey}" stroke="${g?'rgba(34,197,94,.85)':'rgba(255,120,40,.8)'}" stroke-width=".17" stroke-linecap="round" marker-end="url(#${g?'ahg':'ah'})"/>`};
- (TK.on?TK.arrows:arrows).forEach(([a,b])=>h+=line(a,b));
- const an=TK.on?null:bestArrow();if(an)h+=line(an[0],an[1],true);
+ arrows.forEach(([a,b])=>h+=line(a,b));
+ const an=bestArrow();if(an)h+=line(an[0],an[1],true);
  s.innerHTML=h}
-function sqFromEvent(e){const b=q('#cb').getBoundingClientRect(),x=Math.floor((e.clientX-b.left)/b.width*8),y=Math.floor((e.clientY-b.top)/b.height*8);return x<0||y<0||x>7||y>7?null:xySq(x,y)}
+function sqFromEvent(e){const b=((e&&e.currentTarget&&e.currentTarget.classList&&e.currentTarget.classList.contains('cboard'))?e.currentTarget:q('#cb')).getBoundingClientRect(),x=Math.floor((e.clientX-b.left)/b.width*8),y=Math.floor((e.clientY-b.top)/b.height*8);return x<0||y<0||x>7||y>7?null:xySq(x,y)}
 function boardEvents(){const b=q('#cb'),w=q('.cbwrap');w.addEventListener('contextmenu',e=>e.preventDefault());
  b.addEventListener('pointerdown',e=>{if(promoAsk||e.__promoClosed)return;const sq=sqFromEvent(e);if(!sq)return;SND.unlock();
   if(e.button===2){if(pre||(sel&&preOn(posAt(ply)))){pre=null;sel=null;drawBoard();rdown=null;return}rdown=sq;return}

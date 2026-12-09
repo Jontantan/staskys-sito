@@ -435,3 +435,11 @@ body.cbtema-dark .cgame.cthinking{--sq-l:#3c5a66;--sq-d:#0e2229}
 }
 .cptabs .cptab.ctktab{display:inline-flex;align-items:center;justify-content:center;min-height:2.1rem;height:auto}
 .cptabs .cptab.ctktab[hidden]{display:none}
+/* THINKING: due scacchiere sovrapposte (live + simulazione): il cambio di modalità è solo mostra/nascondi, senza ricostruire la scacchiera */
+#cb,#carr{transition:none!important}
+#cbtk,#carrtk{position:absolute;inset:0;visibility:hidden;pointer-events:none;z-index:1}
+#carrtk{z-index:3}
+.cgame.cthinking #cbtk{visibility:visible;pointer-events:auto}
+.cgame.cthinking #carrtk{visibility:visible}
+.cgame.cthinking #cb,.cgame.cthinking #carr{visibility:hidden;pointer-events:none}
+.cgame.cthinking #cover{display:none!important}
