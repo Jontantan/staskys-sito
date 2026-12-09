@@ -374,3 +374,64 @@ body:not(.cplaying) #ctoast{bottom:6rem}
  .cmain{flex:1}
 }
 .cptane .cmoves{align-content:start}
+
+/* ===== THINKING: scacchiera di prova (solo locale) ===== */
+.ctkbar{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.35rem .5rem .35rem .8rem;border-radius:12px;background:linear-gradient(90deg,rgba(95,211,234,.22),rgba(95,211,234,.1));border:1px dashed #5fd3ea;color:#d9f6fb}
+.ctkbar[hidden]{display:none}
+.ctklab{font-size:.85rem;letter-spacing:.02em;white-space:nowrap}.ctklab b{letter-spacing:.12em}
+.ctkexit{border:0;cursor:pointer;font:inherit;font-weight:800;font-size:.9rem;padding:.55rem 1rem;border-radius:999px;background:#5fd3ea;color:#04222a;white-space:nowrap}
+.ctkexit:hover{filter:brightness(1.08)}
+.cgame.cthinking{--sq-l:#d3edf2;--sq-d:#5d9fb2}
+body.cbtema-dark .cgame.cthinking{--sq-l:#3c5a66;--sq-d:#0e2229}
+.cgame.cthinking .cbwrap{outline:3px dashed #5fd3ea;outline-offset:5px;border-radius:10px}
+.cgame.cthinking .cboard{box-shadow:0 0 0 1px rgba(95,211,234,.5),0 0 38px -6px rgba(95,211,234,.55)}
+.cgame.cthinking .cboard.mine .csq{cursor:pointer}
+.cptab.ctktab{color:#5fd3ea;font-weight:800}
+.cptab.ctktab:hover{background:rgba(95,211,234,.12);color:#8fe4f4}
+.cptab.ctktab.on{color:#04222a;background:#5fd3ea;box-shadow:none}
+.cptab.ctktab.live::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:.4rem;background:#5fd3ea;box-shadow:0 0 0 0 rgba(95,211,234,.7);animation:ctkdot 1.6s infinite}
+.cptab.ctktab.on.live::after{background:#04222a}
+@keyframes ctkdot{0%{box-shadow:0 0 0 0 rgba(95,211,234,.6)}100%{box-shadow:0 0 0 8px rgba(95,211,234,0)}}
+.tsm{display:none}
+.ctkchoose{left:.6rem;right:.6rem;top:calc(100% + 6px);width:auto}
+.ctkchoose .chip.on{border-color:#5fd3ea;background:rgba(95,211,234,.15)}
+.ctkpane{gap:.7rem}
+.ctkh b{font-size:1rem;color:#5fd3ea}.ctkh p{margin:.3rem 0 0}
+.ctkst{padding:.55rem .75rem;border-radius:10px;background:var(--soft);border:1px solid var(--line);font-size:.95rem}
+.ctkend{color:#5fd3ea}
+.ctkmv{display:flex;flex-wrap:wrap;align-items:center;gap:.15rem .25rem;max-height:34vh;min-height:90px;overflow:auto;padding:.4rem;border-radius:10px;border:1px solid var(--line)}
+.ctkmv .mn{color:var(--mut);font-size:.82rem;margin-left:.35rem}.ctkmv .mv{padding:.2rem .45rem}
+.ctkbtns{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}.ctkbtns .btn:disabled{opacity:.4;cursor:not-allowed}.ctkwide{grid-column:1/-1}
+.ctkbig{width:100%;padding:.85rem 1rem;font-size:1rem;font-weight:800;background:#5fd3ea;color:#04222a;border:0}
+.ctkbig:hover{filter:brightness(1.08)}
+/* avvisi in alto, sopra a tutto */
+#ctkban{position:fixed;top:4.6rem;left:50%;transform:translateX(-50%);z-index:95;width:min(580px,calc(100vw - 1.2rem));display:flex;flex-direction:column;gap:.5rem;pointer-events:none}
+.ctkb{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding:.65rem .75rem .65rem 1rem;border-radius:16px;background:#14121c;border:1px solid rgba(200,108,245,.7);box-shadow:0 14px 40px rgba(0,0,0,.55);color:#fff;animation:ctkin .22s ease-out}
+.ctkbt{display:flex;flex-direction:column;min-width:0;font-size:.85rem;color:#cfc8de}.ctkbt b:first-child{font-size:1rem;color:#fff}.ctkbt>span{overflow-wrap:anywhere}
+.ctkb .btn{flex:none;white-space:nowrap}
+.ctkb.info{border-color:#5fd3ea}.ctkb.end{border-color:#ff5fa2}
+.ctkb.urgent{background:#7f1111;border-color:#ff6b6b;animation:ctkin .22s ease-out,ctkurg 1s ease-in-out infinite}
+.ctkb.urgent .ctkbt{color:#ffe1e1}
+@keyframes ctkin{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes ctkurg{0%,100%{box-shadow:0 14px 40px rgba(0,0,0,.55),0 0 0 0 rgba(255,80,80,.7)}50%{box-shadow:0 14px 40px rgba(0,0,0,.55),0 0 0 7px rgba(255,80,80,0)}}
+@media(prefers-reduced-motion:reduce){.ctkb,.ctkb.urgent,.cptab.ctktab.live::after{animation:none!important}}
+@media(max-width:560px){
+ .tlg{display:none}.tsm{display:inline}
+ .cptab{padding:.5rem .55rem;font-size:.86rem}
+ .ctklab{font-size:.74rem;white-space:normal;line-height:1.15}.ctkexit{padding:.5rem .75rem;font-size:.82rem}
+ .ctkbar{padding:.3rem .4rem .3rem .65rem}
+ #ctkban{top:4.3rem}.ctkb{padding:.55rem .6rem .55rem .8rem}.ctkb .btn{padding:.45rem .65rem;font-size:.78rem}
+}
+/* THINKING: i tab devono stare sempre in una riga */
+.cptabs{gap:.15rem}
+.cptabs .cptab{padding:.45rem .5rem;font-size:.88rem}
+.cptabs:has(.ctktab:not([hidden])) .tlg{display:none}
+.cptabs:has(.ctktab:not([hidden])) .tsm{display:inline}
+.cptabs .cptab{flex:0 0 auto;white-space:nowrap;width:auto;min-width:max-content}
+@media(max-width:560px){
+ .cptabs{padding:.35rem .35rem;gap:.1rem}
+ .cptabs .cptab{padding:.42rem .5rem;font-size:.82rem}
+ .cptab.ctktab.live::after{margin-left:.25rem}
+}
+.cptabs .cptab.ctktab{display:inline-flex;align-items:center;justify-content:center;min-height:2.1rem;height:auto}
+.cptabs .cptab.ctktab[hidden]{display:none}

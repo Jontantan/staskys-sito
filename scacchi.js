@@ -28,7 +28,7 @@ async function copyText(t){try{await navigator.clipboard.writeText(t);return tru
 async function copyLink(id){const u=linkUrl(id);const ok=await copyText(u);toast(ok?'Link copiato! Mandalo a chi vuoi.':'Copia questo link: '+u,!ok);return u}
 async function shareOrCopy(id){const u=await copyLink(id);if(navigator.share)try{await navigator.share({title:'Sfida a scacchi · Staskys',text:'Ti sfido a scacchi su Staskys!',url:u})}catch(e){}}
 
-async function rpc(fn,args){const t0=Date.now();const r=await A.sb.rpc(fn,args);if(r.error)throw r.error;const d=r.data;
+async function rpc(fn,args,cap){if(fn==='chess_move'&&TK.on&&cap!==TK_CAP)throw new Error('Thinking attivo: nessuna mossa viene inviata');const t0=Date.now();const r=await A.sb.rpc(fn,args);if(r.error)throw r.error;const d=r.data;
  if(d&&d.now){const t1=Date.now();off=Date.parse(d.now)-(t0+t1)/2}return d}
 
 /* ---------- ELO / classifiche ---------- */
@@ -168,13 +168,14 @@ async function openGame(id){stopGame();view='game';document.body.classList.add('
   /* PATCH 5.1: ogni 5 secondi al massimo (serve anche a dire al server "ci sono": chi sparisce per 75 s perde) */
   const every=quick?3:st==='active'?(G.mode==='live'?(rt?20:mine?10:4):40):0;
   if(every&&n%every===0)poll()},250)}
-function stopGame(){stopMateOverlay();mateFx=null;matePlayed='';clearInterval(timer);if(chan){try{A.sb.removeChannel(chan)}catch(e){}chan=null}hideLofi(true)}
+function stopGame(){tkReset(true);stopMateOverlay();mateFx=null;matePlayed='';clearInterval(timer);if(chan){try{A.sb.removeChannel(chan)}catch(e){}chan=null}hideLofi(true)}
 let polling=false,pollN=0;async function poll(){if(polling||!G)return;polling=true;try{apply(await rpc('chess_get',{p_id:G.id}));if(me&&!(chan&&chan.state==='joined')&&++pollN%2===0)loadChat(true)}catch(e){}polling=false}
 function buildGame(){const pl=isPlayer();
  /* DESIGN: un solo pannello a destra con schede Mosse · Chat · Spettatori; suoni e impostazioni in un menu ⚙ */
  root.innerHTML=`<div class="cgame" id="cgame">
   <div class="cboard-col">
    <div class="cbar top" id="pbTop"></div>
+   <div class="ctkbar" id="ctkbar" hidden><span class="ctklab">🧠 <b>THINKING</b> — simulazione</span><button type="button" class="ctkexit" id="ctkback">↩ Torna alla partita</button></div>
    <div class="cbwrap"><div class="cevalbar" id="ceval" hidden><i></i><b></b></div><div class="cboard" id="cb"></div><svg class="carrows" id="carr" viewBox="0 0 8 8" preserveAspectRatio="none"></svg><div class="cover" id="cover" hidden></div></div>
    <div class="cbar bot" id="pbBot"></div>
    <div class="cnav"><button data-nav="first" title="Inizio">⏮</button><button data-nav="prev" title="Indietro">◀</button><button data-nav="next" title="Avanti">▶</button><button data-nav="last" title="Ultima mossa">⏭</button><button data-nav="flip" title="Gira la scacchiera">⇅</button><button data-nav="full" id="cfull" title="Schermo intero (F)">⛶</button><button type="button" id="ctema" title="Tema scuro della scacchiera" aria-pressed="false"><span class="ctema-ico" aria-hidden="true"></span></button></div>
@@ -184,7 +185,8 @@ function buildGame(){const pl=isPlayer();
     <div class="cptabs" role="tablist">
      <button type="button" class="cptab" data-ptab="mosse" role="tab">Mosse</button>
      <button type="button" class="cptab" data-ptab="chat" role="tab" ${me?'':'hidden'}>Chat <i class="cbdg" id="cbdg" hidden></i></button>
-     <button type="button" class="cptab" data-ptab="watch" role="tab" hidden>Spettatori <i class="cptn" id="cptn" hidden></i></button>
+     <button type="button" class="cptab" data-ptab="watch" role="tab" hidden><span class="tlg">Spettatori</span><span class="tsm">👀</span> <i class="cptn" id="cptn" hidden></i></button>
+     <button type="button" class="cptab ctktab" data-ptab="think" id="ctktab" role="tab" hidden>🧠 Thinking</button>
      <div class="cpmenuw"><button type="button" class="cpgear" id="cpgear" title="Suoni e impostazioni" aria-label="Suoni e impostazioni" aria-expanded="false">⚙</button>
       <div class="cpmenu" id="cpmenu" hidden>
        <p class="cpmt">🔊 Suoni</p>
@@ -202,9 +204,10 @@ function buildGame(){const pl=isPlayer();
     </section>
     <section class="cptane cchat" id="cchat" data-pane="chat" hidden><div class="chead"><h4 id="cchath">Chat della partita</h4><button class="chip" id="cmute"></button></div><div class="ctabs" id="ctabs" hidden></div><div class="cmsgs" id="cmsgs"></div><form id="cform"><input id="cin" maxlength="300" placeholder="${pl?"Scrivi all'avversario…":'Scrivi…'}" autocomplete="off"><button class="btn sm">Invia</button></form><div id="ctalk"></div></section>
     <section class="cptane cwatch" id="cwatch" data-pane="watch" hidden></section>
+    <section class="cptane ctkpane" id="ctkpane" data-pane="think" hidden></section>
    </div>
   </aside></div>`;
- bindPanelTabs();
+ bindPanelTabs();tkBind();q('#ctkback').onclick=tkExit;
  q('#cback').onclick=e=>{e.preventDefault();exitFull();history.replaceState(null,'','/scacchi');lobby()};
  qa('.cnav [data-nav]').forEach(b=>b.onclick=()=>nav(b.dataset.nav));applyBoardTheme();q('#ctema').onclick=toggleBoardTheme;
  const sndL=()=>{const v=SND.muted?0:SND.vol;q('#csnd').textContent=SND.muted?'🔇':v<.34?'🔈':v<.67?'🔉':'🔊';paintRange(q('#cvol'),SND.muted?0:SND.vol)};sndL();
@@ -219,14 +222,125 @@ function buildGame(){const pl=isPlayer();
  boardEvents();
  document.onfullscreenchange=()=>{const g=q('#cgame');if(g)g.classList.toggle('cfs',!!document.fullscreenElement||g.classList.contains('cfs-fb'))};
  if(!buildGame.k){buildGame.k=1;addEventListener('keydown',navKey)}}
+/* ---------- THINKING: scacchiera di prova, SOLO nel tuo browser ----------
+   Non chiama mai il server: nessuna mossa, nessuna pre-mossa, nessuna chat. La partita vera continua sotto (orologi, mosse
+   dell'avversario, avvisi). Le uniche funzioni che toccano la partita vera sono send() e moveRetry(), e send() esce subito
+   se il Thinking è acceso; rpc() rifiuta 'chess_move' se non arriva da moveRetry (chiave privata TK_CAP). */
+const TK={on:false,c:null,base:'',baseLen:0,redo:[],arrows:[],marks:new Set(),sel:null,mem:null,drag:null,later:false,rdown:null,endFx:null,subSig:'',sig:'',last:null};
+const TK_CAP={};
+const tkOver=()=>!!TK.c&&(TK.c.isCheckmate()||TK.c.isStalemate()||TK.c.isInsufficientMaterial());
+const tkSide=s=>s==='w'?'il Bianco':'il Nero';
+function tkReset(silent){const was=TK.on;TK.on=false;TK.mem=null;TK.c=null;TK.drag=null;TK.endFx=null;TK.subSig='';TK.sig='';
+ const b=q('#ctkban');if(b)b.remove();const c=q('#ctkchoose');if(c)c.remove();
+ if(was&&!silent){tkUi(false)}}
+function tkUi(on){const g=q('#cgame');if(g)g.classList.toggle('cthinking',on);const r=q('#ctkbar');if(r)r.hidden=!on;
+ const tab=q('#ctktab');if(tab)tab.classList.toggle('live',on)}
+function tkSync(){const tab=q('#ctktab');if(!tab||!G)return;tab.hidden=!(G.status==='active'||TK.on);if(TK.on){const sg=[(TK.c&&TK.c.history().length),TK.redo.length,HIST.length,G.status].join('|');if(sg!==TK.sig)tkPanel()}}
+function tkTab(){if(TK.on){setPanelTab('think');return}if(!G||G.status!=='active'){toast('Il Thinking si usa durante una partita in corso');return}
+ if(TK.mem){tkChoose();return}tkEnter('new')}
+function tkChoose(){const old=q('#ctkchoose');if(old){old.remove();return}const bar=q('.cptabs');if(!bar)return;const n=TK.mem.c.history().length,behind=HIST.length-TK.mem.baseLen;
+ const d=document.createElement('div');d.id='ctkchoose';d.className='cpmenu ctkchoose';
+ d.innerHTML=`<p class="cpmt">🧠 Hai una simulazione salvata</p><p class="muted small">${n} ${n===1?'mossa':'mosse'} provate${behind>0?` · la partita è andata avanti di ${behind} ${behind===1?'mossa':'mosse'}`:''}</p><button class="chip on" data-c="resume">▶ Riprendi simulazione</button><button class="chip" data-c="new">✨ Nuova dalla posizione attuale</button>`;
+ bar.appendChild(d);d.onclick=e=>e.stopPropagation();qa('[data-c]',d).forEach(b=>b.onclick=()=>{d.remove();tkEnter(b.dataset.c)});
+ setTimeout(()=>document.addEventListener('pointerdown',function f(e){if(!d.contains(e.target)){d.remove()}document.removeEventListener('pointerdown',f,true)},true),0)}
+function tkFresh(){const p=posAt(HIST.length);TK.c=new Chess(p.fen());TK.base=p.fen();TK.baseLen=HIST.length;TK.redo=[];TK.last=null}
+function tkEnter(mode){if(!G||G.status!=='active'||TK.on)return;closePromo(null);pre=null;sel=null;drag=null;
+ if(mode==='resume'&&TK.mem){TK.c=TK.mem.c;TK.base=TK.mem.base;TK.baseLen=TK.mem.baseLen;TK.redo=TK.mem.redo}else tkFresh();
+ TK.mem=null;TK.sel=null;TK.arrows=[];TK.marks.clear();TK.drag=null;TK.rdown=null;TK.endFx=null;TK.on=true;
+ const mine=(G.subs||[]).filter(r=>(r.by_spec&&r.player===myDid&&isPlayer())||(!r.by_spec&&r.spec===myDid)).map(r=>r.id).join(',');TK.subSig=mine;
+ tkUi(true);setPanelTab('think');drawBars();tkDraw();tkPanel()}
+function tkExit(){if(!TK.on)return;closePromo(null);TK.drag=null;const c=q('#cb');if(c)c.classList.remove('dragging');
+ const keep=TK.c&&(TK.c.history().length||TK.redo.length);TK.mem=keep?{c:TK.c,base:TK.base,baseLen:TK.baseLen,redo:TK.redo}:null;
+ TK.on=false;TK.sel=null;const b=q('#ctkban');if(b)b.remove();tkUi(false);if(panelTab==='think')setPanelTab('mosse');
+ drawAll();const fx=TK.endFx;TK.endFx=null;if(fx)setTimeout(fx,250)}
+function tkHist(){return TK.c?TK.c.history({verbose:true}):[]}
+function tkDraw(){const b=q('#cb');if(!b||!TK.on||!TK.c)return;if(TK.drag&&TK.drag.moved){TK.later=true;return}TK.later=false;
+ const c=TK.c,H=tkHist(),last=H[H.length-1],turn=c.turn(),over=tkOver(),inCheck=c.inCheck();
+ const legal=TK.sel&&!over?c.moves({square:TK.sel,verbose:true}):[];
+ const topDid=isTop(G.white_did,G.mode)?'w':isTop(G.black_did,G.mode)?'b':'';
+ let h='';for(let y=0;y<8;y++)for(let x=0;x<8;x++){const sq=xySq(x,y),p=c.get(sq),dark=(x+y)%2===1,cls=['csq',dark?'d':'l'];
+  if(last&&(sq===last.from||sq===last.to))cls.push('last');if(TK.sel===sq)cls.push('sel');if(TK.marks.has(sq))cls.push('mark');
+  if(inCheck&&p&&p.type==='k'&&p.color===turn)cls.push('chk');const mv=legal.find(m=>m.to===sq);if(mv)cls.push(p?'mvcap':'mvdot');
+  h+=`<div class="${cls.join(' ')}" data-sq="${sq}">${y===7?`<i class="cf">${sq[0]}</i>`:''}${x===0?`<i class="cr">${sq[1]}</i>`:''}${p?PZ.svg(p.color,p.type,{staskys:p.type==='k'&&p.color===topDid}):''}</div>`}
+ b.innerHTML=h;b.classList.add('mine');b.classList.remove('premode');drawArrows()}
+function tkFx(m){if(m.captured)SND.capture(1);else if(m.flags.includes('k')||m.flags.includes('q'))SND.castle();else SND.move();if(m.san.includes('+')&&!m.san.includes('#'))setTimeout(SND.check,120)}
+function tkAll(){tkDraw();drawBars();tkPanel()}
+function tkTry(from,to){if(!TK.on||tkOver())return false;const c=TK.c,L=c.moves({square:from,verbose:true}).filter(m=>m.to===to);if(!L.length)return false;
+ if(L.length>1||L[0].promotion){askPromo(from,to,pp=>{if(pp&&TK.on)tkPlay(from,to,pp);else{TK.sel=null;tkDraw()}},c.turn());return true}
+ tkPlay(from,to);return true}
+function tkPlay(from,to,pp){if(!TK.on)return;let m;try{m=TK.c.move({from,to,promotion:pp})}catch(e){TK.sel=null;tkDraw();return}
+ TK.redo=[];TK.sel=null;tkFx(m);tkAll()}
+function tkUndo(){if(!TK.on)return false;const m=TK.c.undo();if(!m)return false;TK.redo.push({from:m.from,to:m.to,promotion:m.promotion});TK.sel=null;return true}
+function tkRedo(){if(!TK.on||!TK.redo.length)return false;const r=TK.redo.pop();let m;try{m=TK.c.move(r)}catch(e){TK.redo=[];return false}TK.sel=null;tkFx(m);return true}
+function tkNav(k){if(!TK.on)return;closePromo(null);
+ if(k==='prev')tkUndo();else if(k==='next')tkRedo();else if(k==='first'){while(tkUndo());}else if(k==='last'){while(tkRedo());}tkAll()}
+function tkJump(n){if(!TK.on)return;closePromo(null);while(TK.c.history().length>n&&tkUndo());while(TK.c.history().length<n&&tkRedo());tkAll()}
+function tkRestart(){if(!TK.on||!G)return;closePromo(null);tkFresh();TK.sel=null;TK.arrows=[];TK.marks.clear();tkAll()}
+function tkStatus(){const c=TK.c,t=c.turn();
+ if(c.isCheckmate())return`<b class="ctkend">Scacco matto!</b> Vince ${tkSide(t==='w'?'b':'w')}`;
+ if(c.isStalemate())return'<b class="ctkend">Stallo</b> · patta';
+ if(c.isInsufficientMaterial())return'<b class="ctkend">Patta</b> · materiale insufficiente';
+ let s=`Tocca ${tkSide(t)}`;if(c.inCheck())s+=' · <em class="cchk">Scacco!</em>';
+ if(c.isThreefoldRepetition())s+=' · <small class="muted">triplice ripetizione (qui puoi continuare)</small>';else if(c.isDrawByFiftyMoves&&c.isDrawByFiftyMoves())s+=' · <small class="muted">50 mosse (qui puoi continuare)</small>';
+ return s}
+function tkPanel(){const b=q('#ctkpane');if(!b||!TK.on||!TK.c)return;const H=tkHist(),behind=Math.max(0,HIST.length-TK.baseLen);
+ TK.sig=[H.length,TK.redo.length,HIST.length,G.status].join('|');
+ let mv='';H.forEach((m,i)=>{const wh=m.color==='w',num=+m.before.split(' ')[5];if(wh)mv+=`<span class="mn">${num}.</span>`;else if(i===0)mv+=`<span class="mn">${num}…</span>`;
+  mv+=`<button class="mv${i===H.length-1?' cur':''}" data-tkj="${i+1}">${E(m.san)}</button>`});
+ b.innerHTML=`<div class="ctkh"><b>🧠 THINKING — simulazione</b><p class="muted small">Muovi i pezzi di tutti e due i colori per provare le tue idee. <b>Non viene inviato niente</b> alla partita vera.</p></div>
+  <div class="ctkst">${tkStatus()}</div>
+  <div class="ctkmv">${mv||'<span class="muted small">Muovi un pezzo per iniziare la simulazione.</span>'}</div>
+  <div class="ctkbtns"><button class="btn ghost sm" id="ctku" ${H.length?'':'disabled'}>↶ Annulla</button><button class="btn ghost sm" id="ctkr" ${TK.redo.length?'':'disabled'}>↷ Ripeti</button><button class="btn ghost sm ctkwide" id="ctkn">🔄 Ricomincia dalla posizione attuale</button></div>
+  <button class="btn ctkbig" id="ctkx">↩ Torna alla partita</button>
+  <p class="muted tiny">Partenza: dopo la mossa ${TK.baseLen} della partita${behind?` · <b>la partita è andata avanti di ${behind} ${behind===1?'mossa':'mosse'}</b>`:''}. Gli orologi in alto continuano a scorrere.</p>`;
+ q('#ctku',b).onclick=()=>tkNav('prev');q('#ctkr',b).onclick=()=>tkNav('next');q('#ctkn',b).onclick=tkRestart;q('#ctkx',b).onclick=tkExit;
+ qa('[data-tkj]',b).forEach(x=>x.onclick=()=>tkJump(+x.dataset.tkj))}
+/* gestione puntatore della scacchiera di prova: registrata PRIMA di boardEvents(), così quando il Thinking è acceso i gestori della partita vera non ricevono nulla */
+function tkBind(){const b=q('#cb');if(!b)return;
+ b.addEventListener('pointerdown',e=>{if(!TK.on)return;e.stopImmediatePropagation();if(promoAsk||e.__promoClosed)return;const sq=sqFromEvent(e);if(!sq)return;SND.unlock();
+  if(e.button===2){TK.rdown=sq;return}if(e.button!==0)return;
+  if(TK.marks.size||TK.arrows.length){TK.marks.clear();TK.arrows=[];drawArrows();qa('.csq.mark',b).forEach(x=>x.classList.remove('mark'))}
+  const c=TK.c,p=c.get(sq);if(TK.sel&&TK.sel!==sq&&tkTry(TK.sel,sq))return;
+  if(p&&p.color===c.turn()&&!tkOver()){TK.sel=sq;tkDraw();const el=q(`[data-sq="${sq}"] svg`,b);if(el){TK.drag={sq,el,x0:e.clientX,y0:e.clientY,moved:false};b.setPointerCapture&&b.setPointerCapture(e.pointerId)}}
+  else{TK.sel=null;tkDraw()}});
+ b.addEventListener('pointermove',e=>{if(!TK.on)return;e.stopImmediatePropagation();const d=TK.drag;if(!d)return;
+  d.dx=e.clientX-d.x0;d.dy=e.clientY-d.y0;if(!d.moved&&Math.abs(d.dx)+Math.abs(d.dy)>3){d.moved=true;const el=d.el;if(el&&el.isConnected){el.style.transition='none';el.style.willChange='transform';el.style.zIndex=9;el.parentNode.style.zIndex=5;b.classList.add('dragging')}}
+  if(d.moved&&!d.raf)d.raf=requestAnimationFrame(()=>{d.raf=0;const el=d.el;if(el&&el.isConnected&&TK.drag===d)el.style.transform=`translate3d(${d.dx}px,${d.dy}px,0) scale(1.12)`})},{passive:true});
+ const up=e=>{if(!TK.on)return;e.stopImmediatePropagation();
+  if(e.button===2&&TK.rdown){const sq=sqFromEvent(e);if(sq){if(sq===TK.rdown){TK.marks.has(sq)?TK.marks.delete(sq):TK.marks.add(sq);const el=q(`[data-sq="${sq}"]`,b);if(el)el.classList.toggle('mark')}
+    else{const i=TK.arrows.findIndex(a=>a[0]===TK.rdown&&a[1]===sq);i>=0?TK.arrows.splice(i,1):TK.arrows.push([TK.rdown,sq]);drawArrows()}}TK.rdown=null;return}
+  const d=TK.drag;if(!d)return;TK.drag=null;if(d.raf)cancelAnimationFrame(d.raf);b.classList.remove('dragging');if(d.el&&d.el.parentNode)d.el.parentNode.style.zIndex='';
+  const sq=e.type==='pointercancel'?null:sqFromEvent(e);
+  if(d.moved&&sq&&sq!==d.sq){if(!tkTry(d.sq,sq))tkDraw()}else if(d.moved){tkDraw()}else if(TK.later)tkDraw()};
+ b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)}
+/* ---------- avvisi mentre sei nel Thinking: turno, fine partita, patta, sostituzione ---------- */
+function tkBan(key,html,cls){let box=q('#ctkban');if(!box){box=document.createElement('div');box.id='ctkban';box.setAttribute('role','alert');document.body.appendChild(box)}
+ let el=q(`[data-k="${key}"]`,box);if(!el){el=document.createElement('div');el.dataset.k=key;box.appendChild(el)}
+ el.className='ctkb '+(cls||'');el.innerHTML=`<div class="ctkbt">${html}</div><button type="button" class="btn sm" data-tkback>↩ Torna alla partita</button>`;qa('[data-tkback]',el).forEach(b=>b.onclick=tkExit)}
+function tkBanTick(){if(!TK.on)return;const el=q('#ctkban [data-k="turn"]');if(!el)return;const mc=myColor();if(!mc){return}
+ if(G.status!=='active'||G.fen.split(' ')[1]!==mc){el.remove();return}
+ const ms=clockMs(mc),urg=ms!=null&&ms<20000;el.classList.toggle('urgent',urg);const sp=q('#ctkms',el);if(sp)sp.textContent=urg?` · ⏱ ti restano ${Math.max(0,Math.ceil(ms/1000))}s!`:''}
+function tkEndText(){const r=G.result;return G.status==='aborted'?'Partita annullata':r==='1/2-1/2'?`Patta ${E(REASON[G.reason]||'')}`:`Vince <b>${E(nameOf(r==='1-0'?G.white_did:G.black_did))}</b> ${E(REASON[G.reason]||'')}`}
+function tkLiveEvent(prevMoves,prevStatus,prevDraw){if(!TK.on||!G)return;const n=(G.moves||[]).length,mc=myColor();
+ if(G.status==='active'&&n>prevMoves){const m=HIST[n-1],san=m?E(m.san):'';
+  if(mc&&m&&m.color!==mc&&G.fen.split(' ')[1]===mc)tkBan('turn',`<b>🔔 È il tuo turno</b><span>${E(nameOf(mc==='w'?G.black_did:G.white_did))} ha giocato <b>${san}</b><span id="ctkms"></span></span>`,'');
+  else if(!mc&&m)tkBan('move',`<b>👀 Nuova mossa: ${san}</b><span>Tocca ${G.fen.split(' ')[1]==='w'?'al Bianco':'al Nero'}</span>`,'info');
+  tkBanTick()}
+ if((G.status==='over'||G.status==='aborted')&&prevStatus!=='over'&&prevStatus!=='aborted'){const t=q('#ctkban [data-k="turn"]');if(t)t.remove();tkBan('end',`<b>🏁 Partita finita</b><span>${tkEndText()}</span>`,'end');SND.notify()}
+ if(G.status==='active'&&G.draw_offer&&me&&G.draw_offer!==me.id&&G.draw_offer!==prevDraw){tkBan('draw',`<b>🤝 Proposta di patta</b><span>${E(nameOf(mc==='w'?G.black_did:G.white_did))} propone la patta</span>`,'info');SND.notify()}
+ const mine=(G.subs||[]).filter(r=>(r.by_spec&&r.player===myDid&&isPlayer())||(!r.by_spec&&r.spec===myDid)).map(r=>r.id).join(',');
+ if(mine&&mine!==TK.subSig){const r=(G.subs||[]).find(x=>String(x.id)===mine.split(',')[0]);tkBan('sub',`<b>🔄 Richiesta di sostituzione</b><span>${r&&r.by_spec?E(nameOf(r.spec))+' vuole giocare al tuo posto':'Ti offrono un posto in partita'}</span>`,'info');SND.notify()}
+ if(!mine){const s=q('#ctkban [data-k="sub"]');if(s)s.remove()}
+ TK.subSig=mine;if(G.status==='active'&&!G.draw_offer){const d=q('#ctkban [data-k="draw"]');if(d)d.remove()}
+ tkPanel()}
 /* DESIGN: schede del pannello (Mosse · Chat · Spettatori) e menu ⚙ delle impostazioni */
 let panelTab='mosse',chatUnread=0;
-function setPanelTab(k){panelTab=k;const g=q('#cgame');if(!g)return;
+function setPanelTab(k){if(k==='think'&&!TK.on)k='mosse';panelTab=k;const g=q('#cgame');if(!g)return;
  qa('.cptab',g).forEach(b=>{const on=b.dataset.ptab===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
  qa('.cptane',g).forEach(s=>{s.hidden=s.dataset.pane!==k});
  if(k==='chat'){chatUnread=0;const b=q('#cbdg');if(b)b.hidden=true}}
 function bindPanelTabs(){const g=q('#cgame');if(!g)return;
- qa('.cptab',g).forEach(b=>b.onclick=()=>setPanelTab(b.dataset.ptab));
+ qa('.cptab',g).forEach(b=>b.onclick=()=>{if(b.dataset.ptab==='think')tkTab();else setPanelTab(b.dataset.ptab)});
  const gear=q('#cpgear',g),menu=q('#cpmenu',g);
  gear.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;gear.setAttribute('aria-expanded',!menu.hidden);gear.classList.toggle('on',!menu.hidden)};
  menu.onclick=e=>e.stopPropagation();
@@ -246,9 +360,10 @@ function toggleFull(){const g=q('#cgame');if(!g)return;if(document.fullscreenEle
  if(g.requestFullscreen)g.requestFullscreen().catch(()=>{g.classList.add('cfs','cfs-fb')});else g.classList.add('cfs','cfs-fb')}
 function exitFull(){const g=q('#cgame');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(g)g.classList.remove('cfs','cfs-fb')}
 function navKey(e){if(view!=='game'||/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName||''))return;
- if(e.key==='Escape'){if(pre){pre=null;sel=null;drawBoard()}const g=q('#cgame');if(g&&g.classList.contains('cfs-fb'))exitFull()}
+ if(TK.on&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){tkNav(e.key==='ArrowLeft'?'prev':'next');e.preventDefault();return}
+ if(e.key==='Escape'){if(TK.on){TK.sel=null;tkDraw()}if(pre){pre=null;sel=null;drawBoard()}const g=q('#cgame');if(g&&g.classList.contains('cfs-fb'))exitFull()}
  if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){toggleFull();e.preventDefault();return}if(e.key==='ArrowLeft'){nav('prev');e.preventDefault()}if(e.key==='ArrowRight'){nav('next');e.preventDefault()}}
-function nav(k){if(k==='full'){toggleFull();return}if(k==='flip'){flip=!flip;drawBoard();drawBars();return}pvMode=null;const n=HIST.length;const was=ply;ply=k==='first'?0:k==='prev'?Math.max(0,ply-1):k==='next'?Math.min(n,ply+1):n;sel=null;if(k==='next'&&ply===was+1&&HIST[ply-1])anim=HIST[ply-1];drawBoard();drawMoves();drawAnal();
+function nav(k){if(k==='full'){toggleFull();return}if(k==='flip'){flip=!flip;drawBoard();drawBars();return}if(TK.on){tkNav(k);return}pvMode=null;const n=HIST.length;const was=ply;ply=k==='first'?0:k==='prev'?Math.max(0,ply-1):k==='next'?Math.min(n,ply+1):n;sel=null;if(k==='next'&&ply===was+1&&HIST[ply-1])anim=HIST[ply-1];drawBoard();drawMoves();drawAnal();
  if(k==='next'&&ply>0){const m=HIST[ply-1];m.captured?SND.capture(1):SND.move()}}
 
 
@@ -292,18 +407,19 @@ function defaultMatePlay(ctx){const wrap=q('.cbwrap');if(!wrap)return;
 }
 /* applica lo stato del server */
 function apply(g,first){if(!g||!G||g.id!==G.id)return;
- if(g.status==='voting'&&g.vote&&!g.vote.dl&&isPlayer()&&!(g.vote.ready||{})[me.id]&&readySent!==g.id){readySent=g.id;rpc('chess_ready',{p_id:g.id}).then(apply,()=>{readySent=''})}const prevMoves=(G.moves||[]).length,prevStatus=G.status;
+ if(g.status==='voting'&&g.vote&&!g.vote.dl&&isPlayer()&&!(g.vote.ready||{})[me.id]&&readySent!==g.id){readySent=g.id;rpc('chess_ready',{p_id:g.id}).then(apply,()=>{readySent=''})}const prevMoves=(G.moves||[]).length,prevStatus=G.status,prevDraw=G.draw_offer;
  if(!first&&Date.parse(g.updated_at)<Date.parse(G.updated_at))return;
  const hadColors=!!G.white_did;G={...G,...g};const n=(G.moves||[]).length;if(!hadColors&&G.white_did&&myColor())flip=myColor()==='b';
  if(n!==HIST.length||first){const atEnd=ply>=HIST.length;HIST=rebuild();if(atEnd||first)ply=HIST.length;
   if(!first&&n>prevMoves)afterMoveFx(HIST[n-1],n-1)}
  if(!first&&prevStatus!=='over'&&G.status==='over'){const mc=myColor(),win=G.result==='1/2-1/2'?null:(G.result==='1-0')===(mc==='w');
-  if(G.reason==='scaccomatto')playWinAnim(mc?win:null);else SND.end(mc?win:null);loadRatings(true).then(drawBars)}
+  const endFx=()=>{if(G.reason==='scaccomatto')playWinAnim(mc?win:null);else SND.end(mc?win:null)};if(TK.on)TK.endFx=endFx;else endFx();loadRatings(true).then(drawBars)}
  if(G.status==='active'&&startPlayed!==G.id&&now()>=Date.parse(G.turn_since)-200&&prevStatus!=='active'&&!first){startPlayed=G.id;SND.start()}
  /* PATCH 5.1: sostituzione giocatore ⇄ spettatore: se il mio ruolo cambia ricostruisco la pagina */
- const rk=roleKey();if(!first&&rk!==lastRole){const was=lastRole;lastRole=rk;sel=null;pre=null;if(myColor())flip=myColor()==='b';buildGame();if(me)loadChat();
+ const rk=roleKey();if(!first&&rk!==lastRole){const was=lastRole;lastRole=rk;tkReset(true);sel=null;pre=null;if(myColor())flip=myColor()==='b';buildGame();if(me)loadChat();
   if(was.startsWith('s')&&isPlayer()){SND.notify();toast('🔄 Ora giochi tu!')}else if(was.startsWith('p')&&!isPlayer())toast('🔄 Ora guardi la partita da spettatore')}
  if(G.status!=='active')pre=null;
+ if(TK.on)tkLiveEvent(prevMoves,prevStatus,prevDraw);
  drawAll();
  /* PATCH 5.1: pre-mossa: parte appena tocca a te, se è ancora valida */
  if(pre&&G.status==='active'&&myColor()===G.fen.split(' ')[1]&&ply===HIST.length&&now()>=Date.parse(G.turn_since)){const pm=pre;pre=null;
@@ -313,7 +429,7 @@ function afterMoveFx(m,i,noAnim){if(!m)return;const side=m.color;if(!noAnim)anim
  if(m.san.includes('+'))setTimeout(SND.check,120)}
 function comboFx(n,sq){const b=q('#cb');if(!b||fast)return;const el=document.createElement('div');el.className='ccombo l'+Math.min(n,5);el.textContent=['','','DOPPIA!','TRIPLA!','QUADRUPLA!','MASSACRO!'][Math.min(n,5)]+(n>5?' ×'+n:'');
  const [x,y]=sqXY(sq);el.style.left=(x+.5)*12.5+'%';el.style.top=(y+.5)*12.5+'%';b.appendChild(el);setTimeout(()=>el.remove(),1400)}
-function drawAll(){drawBars();drawBoard();drawMoves();drawStatus();drawActs();drawOverlay();drawAnal();drawWatch();if(me&&G){const t=JSON.stringify([G.spec_talk_off||{},G.status,G.white]);if(t!==drawAll.t){drawAll.t=t;renderChat()}}}
+function drawAll(){drawBars();drawBoard();drawMoves();drawStatus();drawActs();drawOverlay();drawAnal();drawWatch();tkSync();if(me&&G){const t=JSON.stringify([G.spec_talk_off||{},G.status,G.white]);if(t!==drawAll.t){drawAll.t=t;renderChat()}}}
 
 /* ---------- scacchiera ---------- */
 const FILES='abcdefgh';
@@ -340,7 +456,7 @@ function playAnim(b,m){if(fast||!m)return;const k=m.from+m.to+'@'+ply;if(animDon
  if(m.flags&&(m.flags.includes('k')||m.flags.includes('q'))){const r=m.from[1];m.flags.includes('k')?mv('h'+r,'f'+r):mv('a'+r,'d'+r)}
  if(m.captured){const sqEl=q(`[data-sq="${m.to}"]`,b);if(sqEl){const fx=document.createElement('i');fx.className='cburst';fx.innerHTML='<b></b><b></b><b></b><b></b><b></b><b></b>';sqEl.appendChild(fx);setTimeout(()=>fx.remove(),520)}}}
 let drawLater=false;
-function drawBoard(){const b=q('#cb');if(!b)return;if(drag&&drag.moved){drawLater=true;return}drawLater=false;const c=pvMode?pvMode.c:posAt(ply),last=pvMode?pvMode.last:HIST[ply-1],inCheck=c.inCheck(),turn=c.turn();
+function drawBoard(){const b=q('#cb');if(!b)return;if(TK.on){tkDraw();return}if(drag&&drag.moved){drawLater=true;return}drawLater=false;const c=pvMode?pvMode.c:posAt(ply),last=pvMode?pvMode.last:HIST[ply-1],inCheck=c.inCheck(),turn=c.turn();
  const live=!pvMode&&ply===HIST.length&&G.status==='active'&&myColor()===turn&&now()>=Date.parse(G.turn_since);
  const pm=preOn(c);if(!pm&&!live&&pre&&G.status!=='active')pre=null;
  const legal=sel&&live?c.moves({square:sel,verbose:true}):sel&&pm?preLegal(sel):[];
@@ -355,8 +471,8 @@ function drawBoard(){const b=q('#cb');if(!b)return;if(drag&&drag.moved){drawLate
 function drawArrows(){const s=q('#carr');if(!s)return;let h='<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="rgba(255,120,40,.85)"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="rgba(34,197,94,.9)"/></marker></defs>';
  const line=(a,b,g)=>{const [x1,y1]=sqXY(a),[x2,y2]=sqXY(b),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ex=x2+.5-dx/L*.38,ey=y2+.5-dy/L*.38;
   return`<line x1="${x1+.5}" y1="${y1+.5}" x2="${ex}" y2="${ey}" stroke="${g?'rgba(34,197,94,.85)':'rgba(255,120,40,.8)'}" stroke-width=".17" stroke-linecap="round" marker-end="url(#${g?'ahg':'ah'})"/>`};
- arrows.forEach(([a,b])=>h+=line(a,b));
- const an=bestArrow();if(an)h+=line(an[0],an[1],true);
+ (TK.on?TK.arrows:arrows).forEach(([a,b])=>h+=line(a,b));
+ const an=TK.on?null:bestArrow();if(an)h+=line(an[0],an[1],true);
  s.innerHTML=h}
 function sqFromEvent(e){const b=q('#cb').getBoundingClientRect(),x=Math.floor((e.clientX-b.left)/b.width*8),y=Math.floor((e.clientY-b.top)/b.height*8);return x<0||y<0||x>7||y>7?null:xySq(x,y)}
 function boardEvents(){const b=q('#cb'),w=q('.cbwrap');w.addEventListener('contextmenu',e=>e.preventDefault());
@@ -389,7 +505,7 @@ let promoAsk=null;
 function closePromo(v){const a=promoAsk;if(!a)return;promoAsk=null;const el=q('#cpromo');if(el)el.remove();removeEventListener('keydown',promoKey,true);document.removeEventListener('pointerdown',promoOut,true);a.cb(v||null)}
 function promoKey(e){if(!promoAsk)return;const k=e.key==='Escape'?'':{q:'q',d:'q',r:'r',t:'r',b:'b',a:'b',n:'n',c:'n'}[(e.key||'').toLowerCase()];if(k===undefined)return;e.preventDefault();e.stopPropagation();closePromo(k)}
 function promoOut(e){const el=q('#cpromo .cpcol');if(promoAsk&&el&&!el.contains(e.target)){e.__promoClosed=true;closePromo(null)}}
-function askPromo(from,to,cb){closePromo(null);const w=q('.cbwrap');if(!w){cb(null);return}const mc=myColor()||(to[1]==='8'?'w':'b'),[x,y]=sqXY(to),down=y<4;
+function askPromo(from,to,cb,col){closePromo(null);const w=q('.cbwrap');if(!w){cb(null);return}const mc=col||myColor()||(to[1]==='8'?'w':'b'),[x,y]=sqXY(to),down=y<4;
  const T={q:'Regina',r:'Torre',b:'Alfiere',n:'Cavallo'},el=document.createElement('div');el.id='cpromo';
  el.innerHTML=`<div class="cpcol${down?'':' up'}" style="left:${x*12.5}%;${down?'top:'+y*12.5:'bottom:'+(7-y)*12.5}%">${['q','r','b','n'].map(t=>`<button type="button" data-pp="${t}" title="${T[t]}" aria-label="Promuovi a ${T[t]}">${PZ.svg(mc,t)}</button>`).join('')}<button type="button" class="x" data-pp="" title="Annulla (Esc)" aria-label="Annulla">✕</button></div>`;
  w.appendChild(el);promoAsk={from,to,cb};qa('[data-pp]',el).forEach(b=>b.onclick=ev=>{ev.stopPropagation();closePromo(b.dataset.pp)});
@@ -400,7 +516,7 @@ function placePre(from,to,pp){sel=null;const c=posAt(ply);
  const h=posAt(HIST.length);if(ply===HIST.length&&G.status==='active'&&myColor()===h.turn()&&now()>=Date.parse(G.turn_since)){const ok=h.moves({square:from,verbose:true}).find(m=>m.to===to);if(ok&&!(ok.promotion&&!pp)){send(from+to+(ok.promotion?pp:''));return}}
  drawBoard()}
 let dragDrop=false;
-async function send(uci){sel=null;const nd=dragDrop;const c=posAt(HIST.length);let m;try{m=c.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]})}catch(e){return}
+async function send(uci){if(TK.on)return;sel=null;const nd=dragDrop;const c=posAt(HIST.length);let m;try{m=c.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]})}catch(e){return}
  /* subito sulla scacchiera, poi conferma del server */
  const keep=G;G={...G,moves:[...G.moves,uci],fen:c.fen(),turn_since:new Date(now()).toISOString()};HIST.push(m);ply=HIST.length;afterMoveFx(m,0,nd);if(nd)animDone=m.from+m.to+'@'+ply;drawAll();
  try{const r=await moveRetry(keep,uci);G=keep;apply(r,false);HIST=rebuild();ply=HIST.length;drawAll()}
@@ -410,7 +526,7 @@ function isTransient(e){const c=String(e&&e.code||''),m=String(e&&e.message||'')
  return c==='40P01'||c==='40001'||c==='57014'||/deadlock|could not serialize|serialization|timeout|failed to fetch|networkerror|network request failed|load failed|bad gateway|service unavailable|gateway/i.test(m)}
 async function moveRetry(g,uci){const wait=[150,350,700,1300];let last;
  for(let i=0;i<=wait.length;i++){
-  try{return await rpc('chess_move',{p_id:g.id,p_uci:uci})}
+  try{return await rpc('chess_move',{p_id:g.id,p_uci:uci},TK_CAP)}
   catch(e){last=e;
    /* se un invio precedente era già arrivato al server, la mossa c'è: la si prende da lì */
    if(i>0){try{const s=await rpc('chess_get',{p_id:g.id});if((s.moves||[])[(g.moves||[]).length]===uci)return s}catch(x){}}
@@ -430,7 +546,7 @@ function discLeft(side){if(!G||G.mode!=='live'||G.status!=='active'||(G.moves||[
 const fmtMs=ms=>{if(ms==null)return'';const s=ms/1000;if(s<60)return s.toFixed(1).replace('.',',')+' s';const m=Math.floor(s/60);return m+':'+String(Math.floor(s%60)).padStart(2,'0')};
 const fmtClock=ms=>{if(ms==null)return'';const s=ms/1000;if(s<10)return s.toFixed(1);const m=Math.floor(s/60),r=Math.floor(s%60);return m+':'+String(r).padStart(2,'0')};
 function corrLeft(){const left=Date.parse(G.turn_since)+3*864e5-now();if(left<=0)return'scaduto';const d=Math.floor(left/864e5),h=Math.floor(left%864e5/36e5),m=Math.floor(left%36e5/6e4);return d?`${d}g ${h}h`:h?`${h}h ${m}m`:`${m}m`}
-function drawBars(){if(!q('#pbTop'))return;const bottom=flip?'b':'w',top=bottom==='w'?'b':'w',c=posAt(ply),mat=material(c);
+function drawBars(){if(!q('#pbTop'))return;const bottom=flip?'b':'w',top=bottom==='w'?'b':'w',c=TK.on?TK.c:posAt(ply),mat=material(c);
  const bar=(side,el)=>{let did=side==='w'?G.white_did:G.black_did;if(!G.white_did){did=side===top?(G.challenger===(me&&me.id)?G.opponent_did:G.challenger_did):(me&&isPlayer()?myDid:G.opponent_did)}if(!did){el.innerHTML='';return}const turn=G.status==='active'&&G.fen.split(' ')[1]===side;
   const lost=side==='w'?mat.lostB:mat.lostW,adv=side==='w'?mat.diff:-mat.diff,d=G.elo&&G.elo[side];
   el.innerHTML=`${av(did)}<span class="cpn"><b>${E(nameOf(did))}${isTop(did,G.mode)?' '+kingIco():''}</b><small>${G.ranked?E(String(eloOf(did,G.mode))):'Amichevole'}${d&&d.delta!=null?` <em class="${d.delta>=0?'up':'down'}">${d.delta>=0?'+':''}${d.delta}</em>`:''}</small>
@@ -440,7 +556,7 @@ function drawBars(){if(!q('#pbTop'))return;const bottom=flip?'b':'w',top=bottom=
  bar(top,q('#pbTop'));bar(bottom,q('#pbBot'));tickExtra()}
 function tickExtra(){qa('[data-disc]').forEach(el=>{const l=discLeft(el.dataset.disc);el.hidden=l==null;if(l!=null)el.textContent=`⚠️ Disconnesso · perde tra ${Math.ceil(l/1000)}s`});
  const f=q('#cfirst');if(f){const l=firstLeft();if(l==null)f.remove();else f.textContent=Math.max(0,Math.ceil(l/1000))+'s'}}
-function tickClock(){if(!G||view!=='game')return;if(++ping%4===0){tickExtra();const fl=firstLeft();if(fl!=null&&fl<-1500&&ping%8===0)poll();const dl=[discLeft('w'),discLeft('b')].filter(x=>x!=null);if(dl.some(x=>x===0)&&ping%8===0)poll()}qa('.cclock').forEach(el=>{const s=el.dataset.side;if(G.mode==='live'){const ms=clockMs(s);el.textContent=fmtClock(ms);el.classList.toggle('low',ms!=null&&ms<20000);
+function tickClock(){if(!G||view!=='game')return;tkBanTick();if(++ping%4===0){tickExtra();const fl=firstLeft();if(fl!=null&&fl<-1500&&ping%8===0)poll();const dl=[discLeft('w'),discLeft('b')].filter(x=>x!=null);if(dl.some(x=>x===0)&&ping%8===0)poll()}qa('.cclock').forEach(el=>{const s=el.dataset.side;if(G.mode==='live'){const ms=clockMs(s);el.textContent=fmtClock(ms);el.classList.toggle('low',ms!=null&&ms<20000);
   if(G.status==='active'&&ms===0)poll();if(s===myColor()&&ms!=null&&ms<20000&&!lowWarned&&G.status==='active'&&G.fen.split(' ')[1]===s){lowWarned=true;SND.low()}}});
  const ov=q('#cover');if(ov&&!ov.hidden){const bar=q('.cdl i',ov);if(bar){const dl=+bar.dataset.dl,tot=+bar.dataset.tot;const left=Math.max(0,dl-now());bar.style.width=(left/tot*100)+'%';const t=q('.cdl b',ov);if(t)t.textContent=Math.ceil(left/1000)+'s'}
   if(G.coin&&G.coin.res&&ovSig==='coinres'+G.coin.res&&now()>=Date.parse(G.coin.at)+3800)drawOverlay();const cd=q('[data-start]',ov);if(cd){const left=Date.parse(G.turn_since)-now();if(left<=0)drawOverlay();else cd.textContent=Math.ceil(left/1000)}}}
@@ -611,7 +727,7 @@ function isSacrifice(cAfter,m){/* il pezzo appena mosso può essere mangiato per
  const cheapest=Math.min(...opp.map(x=>VAL[x.piece]||0)),v=VAL[m.piece]+(0);const gained=m.captured?VAL[m.captured]:0;
  const defended=(()=>{const c2=new Chess(cAfter.fen());const t=opp[0];try{c2.move(t)}catch(e){return false}return c2.moves({verbose:true}).some(x=>x.to===m.to)})();
  return v-gained>=2&&(!defended||cheapest<v)}
-async function runAnalysis(){const box=q('#canal');box.hidden=false;const b=q('#cana');if(b)b.disabled=true;
+async function runAnalysis(){if(TK.on){toast('Chiudi il Thinking per analizzare la partita',true);return}const box=q('#canal');box.hidden=false;const b=q('#cana');if(b)b.disabled=true;
  const n=HIST.length,depth=n>90?10:12;box.innerHTML=`<h4>Analisi di Stockfish</h4><div class="cprog"><i style="width:0"></i></div><p class="muted small" id="caprog">Stockfish gira sul tuo computer: ci vuole un po'…</p>`;
  const c=new Chess(G.start_fen),fens=[c.fen()];HIST.forEach(m=>{c.move(m.san);fens.push(c.fen())});
  const ev=[];for(let i=0;i<fens.length;i++){const cc=new Chess(fens[i]);if(cc.isGameOver()){ev.push({best:null,e:cc.isCheckmate()?{mate:0}:{cp:0},e2:{}});continue}
