@@ -368,8 +368,20 @@ let dragDrop=false;
 async function send(uci){sel=null;const nd=dragDrop;const c=posAt(HIST.length);let m;try{m=c.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]})}catch(e){return}
  /* subito sulla scacchiera, poi conferma del server */
  const keep=G;G={...G,moves:[...G.moves,uci],fen:c.fen(),turn_since:new Date(now()).toISOString()};HIST.push(m);ply=HIST.length;afterMoveFx(m,0,nd);if(nd)animDone=m.from+m.to+'@'+ply;drawAll();
- try{const r=await rpc('chess_move',{p_id:keep.id,p_uci:uci});G=keep;apply(r,false);HIST=rebuild();ply=HIST.length;drawAll()}
- catch(e){toast(errMsg(e),true);G=keep;HIST=rebuild();ply=HIST.length;drawAll();poll()}}
+ try{const r=await moveRetry(keep,uci);G=keep;apply(r,false);HIST=rebuild();ply=HIST.length;drawAll()}
+ catch(e){toast(isTransient(e)?'Mossa non salvata, riprova':errMsg(e),true);G=keep;HIST=rebuild();ply=HIST.length;drawAll();poll()}}
+/* errori passeggeri (deadlock 40P01, serializzazione 40001, rete): la mossa si rimanda da sola prima di annullarla */
+function isTransient(e){const c=String(e&&e.code||''),m=String(e&&e.message||'');
+ return c==='40P01'||c==='40001'||c==='57014'||/deadlock|could not serialize|serialization|timeout|failed to fetch|networkerror|network request failed|load failed|bad gateway|service unavailable|gateway/i.test(m)}
+async function moveRetry(g,uci){const wait=[150,350,700,1300];let last;
+ for(let i=0;i<=wait.length;i++){
+  try{return await rpc('chess_move',{p_id:g.id,p_uci:uci})}
+  catch(e){last=e;
+   /* se un invio precedente era già arrivato al server, la mossa c'è: la si prende da lì */
+   if(i>0){try{const s=await rpc('chess_get',{p_id:g.id});if((s.moves||[])[(g.moves||[]).length]===uci)return s}catch(x){}}
+   if(!isTransient(e)||i===wait.length)throw e;
+   await new Promise(ok=>setTimeout(ok,wait[i]))}}
+ throw last}
 
 /* ---------- barre giocatori, orologi, materiale ---------- */
 function material(c){const cnt={w:{},b:{}};let s=0;c.board().flat().forEach(p=>{if(!p)return;cnt[p.color][p.type]=(cnt[p.color][p.type]||0)+1;s+=(p.color==='w'?1:-1)*VAL[p.type]});
