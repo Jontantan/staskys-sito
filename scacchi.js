@@ -374,8 +374,11 @@ function toggleBoardTheme(){boardDark=!boardDark;localStorage.chess_board=boardD
 applyBoardTheme();
 /* PATCH 5.1: schermo intero (tasto ⛶ o F, Esc per uscire) */
 function toggleFull(){const g=q('#cgame');if(!g)return;if(document.fullscreenElement||g.classList.contains('cfs-fb')){exitFull();return}
- if(g.requestFullscreen)g.requestFullscreen().catch(()=>{g.classList.add('cfs','cfs-fb')});else g.classList.add('cfs','cfs-fb')}
-function exitFull(){const g=q('#cgame');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(g)g.classList.remove('cfs','cfs-fb')}
+ const fb=()=>{g.classList.add('cfs','cfs-fb');document.body.classList.add('cfsbody');fsExitBtn(true)};
+ if(!document.fullscreenEnabled||!g.requestFullscreen||/iP(hone|ad|od)/.test(navigator.platform)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)){fb();return}
+ try{const r=g.requestFullscreen();if(r&&r.then)r.then(()=>{if(!document.fullscreenElement)fb()}).catch(fb);else setTimeout(()=>{if(!document.fullscreenElement)fb()},300)}catch(e){fb()}}
+function exitFull(){const g=q('#cgame');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(g)g.classList.remove('cfs','cfs-fb');document.body.classList.remove('cfsbody');fsExitBtn(false)}
+function fsExitBtn(on){let b=q('#cfsx');if(!on){if(b)b.remove();return}if(b)return;b=document.createElement('button');b.id='cfsx';b.type='button';b.setAttribute('aria-label','Esci dallo schermo intero');b.textContent='✕';b.onclick=exitFull;document.body.appendChild(b)}
 function navKey(e){if(view!=='game'||/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName||''))return;
  if(TK.on&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){tkNav(e.key==='ArrowLeft'?'prev':'next');e.preventDefault();return}
  if(e.key==='Escape'){if(TK.on){TK.sel=null;tkDraw()}if(pre){pre=null;sel=null;drawBoard()}const g=q('#cgame');if(g&&g.classList.contains('cfs-fb'))exitFull()}

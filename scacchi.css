@@ -480,3 +480,20 @@ body.cbtema-dark .cgame.cthinking{--sq-l:#3c5a66;--sq-d:#0e2229}
  .cbar.top:has(.cmsww.below){grid-template-areas:"av name clock" "av disc clock" "sw sw sw"}
  .cbar.top .cmsww.below{grid-area:sw;justify-self:center}
 }
+/* TELEFONO: la scacchiera usa tutta la larghezza (niente più rimpicciolimento in base all'altezza dello schermo) */
+@media(max-width:760px){
+ .cboard-col .cbwrap{width:100%!important;max-width:none;margin-inline:0}
+ .cboard-col{gap:.35rem}
+ .cbar{padding:.3rem .5rem;min-height:0}
+ .cbar .cav{width:36px;height:36px}
+ .cbar .cclock{font-size:1.15rem;padding:.2rem .55rem;min-width:4.2rem}
+}
+/* schermo intero "finto" (iPhone/Safari non ha la Fullscreen API sugli elementi) */
+#cfsx{position:fixed;top:max(.5rem,env(safe-area-inset-top));right:.5rem;z-index:260;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(10,8,16,.85);color:#fff;font-size:1.2rem;font-weight:800;cursor:pointer}
+body.cfsbody{overflow:hidden}
+.cgame.cfs-fb{position:fixed!important;inset:0;width:100vw;height:100vh;height:100dvh;z-index:250;background:var(--bg);overflow:auto;padding:.4rem .4rem calc(.4rem + env(safe-area-inset-bottom));margin:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:.35rem}
+.cgame.cfs-fb .cside{display:none}
+.cgame.cfs-fb .cboard-col{width:100%;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:.35rem}
+.cgame.cfs-fb .cbwrap{width:min(100vw - .8rem,100dvh - 17rem)!important;margin-inline:auto}
+.cgame.cfs-fb .cbar{width:min(100vw - .8rem,100dvh - 17rem);padding:.25rem .5rem}
+.cgame.cfs-fb{padding-top:3.3rem}
