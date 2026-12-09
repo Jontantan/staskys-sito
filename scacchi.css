@@ -443,3 +443,40 @@ body.cbtema-dark .cgame.cthinking{--sq-l:#3c5a66;--sq-d:#0e2229}
 .cgame.cthinking #carrtk{visibility:visible}
 .cgame.cthinking #cb,.cgame.cthinking #carr{visibility:hidden;pointer-events:none}
 .cgame.cthinking #cover{display:none!important}
+/* TAB: la riga Mosse · Chat · 👀 · Thinking · ⚙ sta sempre dentro il pannello (spettatori compresi) */
+.cptabs{container-type:inline-size;min-width:0;flex-wrap:nowrap}
+.cptabs .cpmenuw{flex:0 0 auto;margin-left:auto}
+.cptabs .cptab{min-width:0}
+@container (max-width:420px){
+ .cptabs .cptab{padding:.42rem .42rem;font-size:.84rem}
+ .cptabs{gap:.1rem;padding-left:.35rem;padding-right:.35rem}
+ .cptabs .tlg{display:none}.cptabs .tsm{display:inline}
+}
+@container (max-width:372px){
+ .cptabs .ctktab .tkt{display:none}
+ .cptabs .cptab{padding:.4rem .36rem;font-size:.82rem}
+ .cptabs .cpgear{width:34px;height:34px}
+}
+@container (max-width:290px){
+ .cptabs .cptab{padding:.38rem .3rem;font-size:.78rem}
+ .cptabs .cbdg,.cptabs .cptn{padding:.02rem .28rem;margin-left:.12rem}
+}
+/* SWITCH ♟ Partita | 🧠 Thinking nella barra del giocatore in alto */
+.cmsww{display:flex;align-items:center;gap:.45rem;flex:0 0 auto;margin:0 .2rem}
+.cmsww[hidden]{display:none}
+.cmsw{display:inline-flex;align-items:center;padding:3px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid var(--line);gap:2px}
+.cmsb{border:0;background:none;color:var(--mut);font:inherit;font-weight:800;font-size:.8rem;padding:.32rem .7rem;border-radius:999px;cursor:pointer;white-space:nowrap;line-height:1.2}
+.cmsb.on[data-m="live"]{color:#fff;background:linear-gradient(135deg,rgba(255,95,162,.55),rgba(200,108,245,.6))}
+.cmsb.on[data-m="think"]{color:#04222a;background:#5fd3ea}
+.cmshint{font-size:.7rem;font-weight:700;color:#5fd3ea;white-space:nowrap}
+.cmshint[hidden]{display:none}
+.cmsww.below{flex-basis:100%;justify-content:center;margin:.1rem 0 0;max-height:34px}
+.cmsww.below .cmsb{padding:.22rem .7rem;font-size:.78rem}
+.cptane.tkhide{display:none!important}
+#ctkbar{display:none!important}
+@media(max-width:560px){
+ .cbar.top:not(:has(.cmsww.below)):has(.cmsww:not([hidden])){grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"av name sw clock" "av disc sw clock"}
+ .cbar.top .cmsww:not(.below){grid-area:sw;align-self:center}
+ .cbar.top:has(.cmsww.below){grid-template-areas:"av name clock" "av disc clock" "sw sw sw"}
+ .cbar.top .cmsww.below{grid-area:sw;justify-self:center}
+}

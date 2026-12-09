@@ -175,7 +175,7 @@ function buildGame(){const pl=isPlayer();
  root.innerHTML=`<div class="cgame" id="cgame">
   <div class="cboard-col">
    <div class="cbar top" id="pbTop"></div>
-   <div class="ctkbar" id="ctkbar" hidden><span class="ctklab">🧠 <b>THINKING</b> — simulazione</span><button type="button" class="ctkexit" id="ctkback">↩ Torna alla partita</button></div>
+   <div class="cmsww" id="cmsww" hidden><div class="cmsw" id="cmsw" role="tablist" aria-label="Partita o Thinking"><button type="button" class="cmsb on" data-m="live" role="tab">♟ Partita</button><button type="button" class="cmsb" data-m="think" role="tab">🧠 Thinking</button></div><span class="cmshint" id="cmshint" hidden>simulazione</span></div>
    <div class="cbwrap"><div class="cevalbar" id="ceval" hidden><i></i><b></b></div><div class="cboard" id="cb"></div><svg class="carrows" id="carr" viewBox="0 0 8 8" preserveAspectRatio="none"></svg><div class="cboard cbtk" id="cbtk" aria-hidden="true"></div><svg class="carrows carrtk" id="carrtk" viewBox="0 0 8 8" preserveAspectRatio="none"></svg><div class="cover" id="cover" hidden></div></div>
    <div class="cbar bot" id="pbBot"></div>
    <div class="cnav"><button data-nav="first" title="Inizio">⏮</button><button data-nav="prev" title="Indietro">◀</button><button data-nav="next" title="Avanti">▶</button><button data-nav="last" title="Ultima mossa">⏭</button><button data-nav="flip" title="Gira la scacchiera">⇅</button><button data-nav="full" id="cfull" title="Schermo intero (F)">⛶</button><button type="button" id="ctema" title="Tema scuro della scacchiera" aria-pressed="false"><span class="ctema-ico" aria-hidden="true"></span></button></div>
@@ -186,8 +186,7 @@ function buildGame(){const pl=isPlayer();
      <button type="button" class="cptab" data-ptab="mosse" role="tab">Mosse</button>
      <button type="button" class="cptab" data-ptab="chat" role="tab" ${me?'':'hidden'}>Chat <i class="cbdg" id="cbdg" hidden></i></button>
      <button type="button" class="cptab" data-ptab="watch" role="tab" hidden><span class="tlg">Spettatori</span><span class="tsm">👀</span> <i class="cptn" id="cptn" hidden></i></button>
-     <button type="button" class="cptab ctktab" data-ptab="think" id="ctktab" role="tab" hidden>🧠 Thinking</button>
-     <div class="cpmenuw"><button type="button" class="cpgear" id="cpgear" title="Suoni e impostazioni" aria-label="Suoni e impostazioni" aria-expanded="false">⚙</button>
+          <div class="cpmenuw"><button type="button" class="cpgear" id="cpgear" title="Suoni e impostazioni" aria-label="Suoni e impostazioni" aria-expanded="false">⚙</button>
       <div class="cpmenu" id="cpmenu" hidden>
        <p class="cpmt">🔊 Suoni</p>
        <div class="cvolw"><button class="cvico" id="csnd" title="Suoni"></button><input type="range" class="crange" id="cvol" min="0" max="1" step=".05" value="${SND.vol}" aria-label="Volume suoni"></div>
@@ -207,7 +206,7 @@ function buildGame(){const pl=isPlayer();
     <section class="cptane ctkpane" id="ctkpane" data-pane="think" hidden></section>
    </div>
   </aside></div>`;
- bindPanelTabs();tkBind();q('#ctkback').onclick=tkExit;
+ bindPanelTabs();tkBind();cmsBind();
  q('#cback').onclick=e=>{e.preventDefault();exitFull();history.replaceState(null,'','/scacchi');lobby()};
  qa('.cnav [data-nav]').forEach(b=>b.onclick=()=>nav(b.dataset.nav));applyBoardTheme();q('#ctema').onclick=toggleBoardTheme;
  const sndL=()=>{const v=SND.muted?0:SND.vol;q('#csnd').textContent=SND.muted?'🔇':v<.34?'🔈':v<.67?'🔉':'🔊';paintRange(q('#cvol'),SND.muted?0:SND.vol)};sndL();
@@ -233,11 +232,27 @@ const tkSide=s=>s==='w'?'il Bianco':'il Nero';
 function tkReset(silent){const was=TK.on;TK.on=false;TK.mem=null;TK.c=null;TK.drag=null;TK.endFx=null;TK.subSig='';TK.sig='';
  const b=q('#ctkban');if(b)b.remove();const c=q('#ctkchoose');if(c)c.remove();
  if(was&&!silent){tkUi(false)}}
-function tkUi(on){const g=q('#cgame');if(g)g.classList.toggle('cthinking',on);const r=q('#ctkbar');if(r)r.hidden=!on;
- const tab=q('#ctktab');if(tab)tab.classList.toggle('live',on);
- }
-function tkSync(){const tab=q('#ctktab');if(!tab||!G)return;tab.hidden=!(G.status==='active'||TK.on);if(TK.on){const sg=[(TK.c&&TK.c.history().length),TK.redo.length,HIST.length,G.status].join('|');if(sg!==TK.sig)tkPanel()}}
-function tkTab(){if(TK.on){setPanelTab('think');return}if(!G||G.status!=='active'){toast('Il Thinking si usa durante una partita in corso');return}
+function tkUi(on){const g=q('#cgame');if(g)g.classList.toggle('cthinking',on);
+ const w=q('#cmsww');if(w){qa('.cmsb',w).forEach(b=>{const t=b.dataset.m==='think';b.classList.toggle('on',t===on);b.setAttribute('aria-selected',t===on)});const h=q('#cmshint');if(h)h.hidden=!on}
+ cmsPlace();tkPaneVis()}
+function tkPaneVis(){const pane=q('#ctkpane'),mv=q('.cptane[data-pane="mosse"]');if(!pane||!mv)return;
+ const show=TK.on&&panelTab==='mosse';pane.hidden=!show;mv.classList.toggle('tkhide',show)}
+const cmsPlace=()=>{const w=q('#cmsww'),top=q('#pbTop'),col=top&&top.parentNode;if(!w||!top||!G)return;
+ const show=G.status==='active'||TK.on;w.hidden=!show;if(!show){if(w.parentNode===top)col.insertBefore(w,top.nextSibling);return}
+ const clock=q('.cclock',top);
+ if(w.parentNode!==top){if(clock)top.insertBefore(w,clock);else top.appendChild(w)}
+ else if(clock&&w.nextSibling!==clock)top.insertBefore(w,clock);
+ w.classList.remove('below');
+ const name=q('.cpn',top);let tight=false,b=null;
+ if(name){b=q('b',name);tight=name.scrollWidth>name.clientWidth+1||(b&&b.scrollWidth>b.clientWidth+1)}
+ const rc=clock?clock.getBoundingClientRect():null,rw=w.getBoundingClientRect(),rn=name?name.getBoundingClientRect():null;
+ if(b&&rn&&rw.left<b.getBoundingClientRect().right-1)tight=true;
+ if(rc&&rw.right>rc.left-2)tight=true;if(rn&&rw.left<rn.right-1)tight=true;
+ if(tight){w.classList.add('below');if(w.previousSibling!==top)col.insertBefore(w,top.nextSibling)}};
+function tkSync(){if(!G)return;if(TK.on){const sg=[(TK.c&&TK.c.history().length),TK.redo.length,HIST.length,G.status].join('|');if(sg!==TK.sig)tkPanel()}}
+function cmsBind(){const w=q('#cmsw');if(!w)return;qa('.cmsb',w).forEach(b=>b.onclick=()=>{if(b.dataset.m==='think'){if(!TK.on)tkTab()}else if(TK.on)tkExit()});
+ if(!cmsBind.r){cmsBind.r=1;let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(G&&view==='game')cmsPlace()},120)})}}
+function tkTab(){if(!G||G.status!=='active'){toast('Il Thinking si usa durante una partita in corso');return}
  tkEnter()}
 function tkFresh(){const p=posAt(HIST.length);TK.c=new Chess(p.fen());TK.base=p.fen();TK.baseLen=HIST.length;TK.redo=[];TK.last=null}
 function tkEnter(){if(!G||G.status!=='active'||TK.on)return;closePromo(null);pre=null;sel=null;drag=null;
@@ -246,10 +261,10 @@ function tkEnter(){if(!G||G.status!=='active'||TK.on)return;closePromo(null);pre
  else{tkFresh();TK.arrows=[];TK.marks=new Set()}
  TK.mem=null;TK.sel=null;TK.drag=null;TK.rdown=null;TK.endFx=null;TK.on=true;
  const mine=(G.subs||[]).filter(r=>(r.by_spec&&r.player===myDid&&isPlayer())||(!r.by_spec&&r.spec===myDid)).map(r=>r.id).join(',');TK.subSig=mine;
- tkUi(true);setPanelTab('think');drawBars();tkDraw();tkPanel()}
+ tkUi(true);setPanelTab('mosse');drawBars();tkDraw();tkPanel()}
 function tkExit(){if(!TK.on)return;closePromo(null);TK.drag=null;const c=q('#cbtk');if(c)c.classList.remove('dragging');
  const keep=TK.c&&(TK.c.history().length||TK.redo.length);TK.mem=keep?{c:TK.c,base:TK.base,baseLen:TK.baseLen,redo:TK.redo,arrows:TK.arrows.slice(),marks:new Set(TK.marks),flip}:null;
- TK.on=false;TK.sel=null;const b=q('#ctkban');if(b)b.remove();tkUi(false);if(panelTab==='think')setPanelTab('mosse');
+ TK.on=false;TK.sel=null;const b=q('#ctkban');if(b)b.remove();tkUi(false);
  drawAll();const fx=TK.endFx;TK.endFx=null;if(fx)setTimeout(fx,250)}
 function tkHist(){return TK.c?TK.c.history({verbose:true}):[]}
 function tkDraw(){const b=q('#cbtk');if(!b||!TK.on||!TK.c)return;if(TK.drag&&TK.drag.moved){TK.later=true;return}TK.later=false;
@@ -289,13 +304,12 @@ function tkPanel(){const b=q('#ctkpane');if(!b||!TK.on||!TK.c)return;const H=tkH
  TK.sig=[H.length,TK.redo.length,HIST.length,G.status].join('|');
  let mv='';H.forEach((m,i)=>{const wh=m.color==='w',num=+m.before.split(' ')[5];if(wh)mv+=`<span class="mn">${num}.</span>`;else if(i===0)mv+=`<span class="mn">${num}…</span>`;
   mv+=`<button class="mv${i===H.length-1?' cur':''}" data-tkj="${i+1}">${E(m.san)}</button>`});
- b.innerHTML=`<div class="ctkh"><b>🧠 THINKING — simulazione</b><p class="muted small">Muovi i pezzi di tutti e due i colori per provare le tue idee. <b>Non viene inviato niente</b> alla partita vera.</p></div>
+ b.innerHTML=`<div class="ctkh"><b>🧠 Simulazione</b><p class="muted small">Muovi i pezzi di tutti e due i colori per provare le tue idee. <b>Non viene inviato niente</b> alla partita vera.</p></div>
   <div class="ctkst">${tkStatus()}</div>
   <div class="ctkmv">${mv||'<span class="muted small">Muovi un pezzo per iniziare la simulazione.</span>'}</div>
   <div class="ctkbtns"><button class="btn ghost sm" id="ctku" ${H.length?'':'disabled'}>↶ Annulla</button><button class="btn ghost sm" id="ctkr" ${TK.redo.length?'':'disabled'}>↷ Ripeti</button><button class="btn ghost sm ctkwide" id="ctkn">🔄 Ricomincia dalla posizione attuale</button></div>
-  <button class="btn ctkbig" id="ctkx">↩ Torna alla partita</button>
   <p class="muted tiny">Partenza: dopo la mossa ${TK.baseLen} della partita${behind?` · <b>la partita è andata avanti di ${behind} ${behind===1?'mossa':'mosse'}</b>`:''}. Gli orologi in alto continuano a scorrere.</p>`;
- q('#ctku',b).onclick=()=>tkNav('prev');q('#ctkr',b).onclick=()=>tkNav('next');q('#ctkn',b).onclick=tkRestart;q('#ctkx',b).onclick=tkExit;
+ q('#ctku',b).onclick=()=>tkNav('prev');q('#ctkr',b).onclick=()=>tkNav('next');q('#ctkn',b).onclick=tkRestart;
  qa('[data-tkj]',b).forEach(x=>x.onclick=()=>tkJump(+x.dataset.tkj))}
 /* gestione puntatore della scacchiera di prova: registrata PRIMA di boardEvents(), così quando il Thinking è acceso i gestori della partita vera non ricevono nulla */
 function tkBind(){const b=q('#cbtk');if(!b)return;
@@ -337,12 +351,13 @@ function tkLiveEvent(prevMoves,prevStatus,prevDraw){if(!TK.on||!G)return;const n
  tkPanel()}
 /* DESIGN: schede del pannello (Mosse · Chat · Spettatori) e menu ⚙ delle impostazioni */
 let panelTab='mosse',chatUnread=0;
-function setPanelTab(k){if(k==='think'&&!TK.on)k='mosse';panelTab=k;const g=q('#cgame');if(!g)return;
+function setPanelTab(k){if(k==='think')k='mosse';panelTab=k;const g=q('#cgame');if(!g)return;
  qa('.cptab',g).forEach(b=>{const on=b.dataset.ptab===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
  qa('.cptane',g).forEach(s=>{s.hidden=s.dataset.pane!==k});
- if(k==='chat'){chatUnread=0;const b=q('#cbdg');if(b)b.hidden=true}}
+ if(k==='chat'){chatUnread=0;const b=q('#cbdg');if(b)b.hidden=true}
+ tkPaneVis()}
 function bindPanelTabs(){const g=q('#cgame');if(!g)return;
- qa('.cptab',g).forEach(b=>b.onclick=()=>{if(b.dataset.ptab==='think')tkTab();else setPanelTab(b.dataset.ptab)});
+ qa('.cptab',g).forEach(b=>b.onclick=()=>setPanelTab(b.dataset.ptab));
  const gear=q('#cpgear',g),menu=q('#cpmenu',g);
  gear.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;gear.setAttribute('aria-expanded',!menu.hidden);gear.classList.toggle('on',!menu.hidden)};
  menu.onclick=e=>e.stopPropagation();
@@ -555,7 +570,8 @@ function drawBars(){if(!q('#pbTop'))return;const bottom=flip?'b':'w',top=bottom=
    <span class="ccap">${lost.map(t=>`<i>${PZ.svg(side==='w'?'b':'w',t)}</i>`).join('')}${adv>0?`<em>+${adv}</em>`:''}</span></span>
    <span class="cdisc" data-disc="${side}" hidden></span><span class="cclock${turn?' on':''}" data-side="${side}">${G.mode==='live'?fmtClock(clockMs(side)):turn?'⏳ '+corrLeft():''}</span>`;
   el.classList.toggle('turn',turn)};
- bar(top,q('#pbTop'));bar(bottom,q('#pbBot'));tickExtra()}
+ const sw=q('#cmsww'),tp=q('#pbTop');if(sw&&tp&&sw.parentNode===tp)tp.parentNode.insertBefore(sw,tp.nextSibling);
+ bar(top,q('#pbTop'));bar(bottom,q('#pbBot'));cmsPlace();tickExtra()}
 function tickExtra(){qa('[data-disc]').forEach(el=>{const l=discLeft(el.dataset.disc);el.hidden=l==null;if(l!=null)el.textContent=`⚠️ Disconnesso · perde tra ${Math.ceil(l/1000)}s`});
  const f=q('#cfirst');if(f){const l=firstLeft();if(l==null)f.remove();else f.textContent=Math.max(0,Math.ceil(l/1000))+'s'}}
 function tickClock(){if(!G||view!=='game')return;tkBanTick();if(++ping%4===0){tickExtra();const fl=firstLeft();if(fl!=null&&fl<-1500&&ping%8===0)poll();const dl=[discLeft('w'),discLeft('b')].filter(x=>x!=null);if(dl.some(x=>x===0)&&ping%8===0)poll()}qa('.cclock').forEach(el=>{const s=el.dataset.side;if(G.mode==='live'){const ms=clockMs(s);el.textContent=fmtClock(ms);el.classList.toggle('low',ms!=null&&ms<20000);
