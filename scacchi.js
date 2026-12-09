@@ -238,20 +238,17 @@ function tkUi(on){const g=q('#cgame');if(g)g.classList.toggle('cthinking',on);co
  }
 function tkSync(){const tab=q('#ctktab');if(!tab||!G)return;tab.hidden=!(G.status==='active'||TK.on);if(TK.on){const sg=[(TK.c&&TK.c.history().length),TK.redo.length,HIST.length,G.status].join('|');if(sg!==TK.sig)tkPanel()}}
 function tkTab(){if(TK.on){setPanelTab('think');return}if(!G||G.status!=='active'){toast('Il Thinking si usa durante una partita in corso');return}
- if(TK.mem){tkChoose();return}tkEnter('new')}
-function tkChoose(){const old=q('#ctkchoose');if(old){old.remove();return}const bar=q('.cptabs');if(!bar)return;const n=TK.mem.c.history().length,behind=HIST.length-TK.mem.baseLen;
- const d=document.createElement('div');d.id='ctkchoose';d.className='cpmenu ctkchoose';
- d.innerHTML=`<p class="cpmt">🧠 Hai una simulazione salvata</p><p class="muted small">${n} ${n===1?'mossa':'mosse'} provate${behind>0?` · la partita è andata avanti di ${behind} ${behind===1?'mossa':'mosse'}`:''}</p><button class="chip on" data-c="resume">▶ Riprendi simulazione</button><button class="chip" data-c="new">✨ Nuova dalla posizione attuale</button>`;
- bar.appendChild(d);d.onclick=e=>e.stopPropagation();qa('[data-c]',d).forEach(b=>b.onclick=()=>{d.remove();tkEnter(b.dataset.c)});
- setTimeout(()=>document.addEventListener('pointerdown',function f(e){if(!d.contains(e.target)){d.remove()}document.removeEventListener('pointerdown',f,true)},true),0)}
+ tkEnter()}
 function tkFresh(){const p=posAt(HIST.length);TK.c=new Chess(p.fen());TK.base=p.fen();TK.baseLen=HIST.length;TK.redo=[];TK.last=null}
-function tkEnter(mode){if(!G||G.status!=='active'||TK.on)return;closePromo(null);pre=null;sel=null;drag=null;
- if(mode==='resume'&&TK.mem){TK.c=TK.mem.c;TK.base=TK.mem.base;TK.baseLen=TK.mem.baseLen;TK.redo=TK.mem.redo}else tkFresh();
- TK.mem=null;TK.sel=null;TK.arrows=[];TK.marks.clear();TK.drag=null;TK.rdown=null;TK.endFx=null;TK.on=true;
+function tkEnter(){if(!G||G.status!=='active'||TK.on)return;closePromo(null);pre=null;sel=null;drag=null;
+ const m=TK.mem;
+ if(m&&m.baseLen===HIST.length&&m.base===posAt(HIST.length).fen()){TK.c=m.c;TK.base=m.base;TK.baseLen=m.baseLen;TK.redo=m.redo;TK.arrows=m.arrows;TK.marks=m.marks;flip=m.flip}
+ else{tkFresh();TK.arrows=[];TK.marks=new Set()}
+ TK.mem=null;TK.sel=null;TK.drag=null;TK.rdown=null;TK.endFx=null;TK.on=true;
  const mine=(G.subs||[]).filter(r=>(r.by_spec&&r.player===myDid&&isPlayer())||(!r.by_spec&&r.spec===myDid)).map(r=>r.id).join(',');TK.subSig=mine;
  tkUi(true);setPanelTab('think');drawBars();tkDraw();tkPanel()}
 function tkExit(){if(!TK.on)return;closePromo(null);TK.drag=null;const c=q('#cbtk');if(c)c.classList.remove('dragging');
- const keep=TK.c&&(TK.c.history().length||TK.redo.length);TK.mem=keep?{c:TK.c,base:TK.base,baseLen:TK.baseLen,redo:TK.redo}:null;
+ const keep=TK.c&&(TK.c.history().length||TK.redo.length);TK.mem=keep?{c:TK.c,base:TK.base,baseLen:TK.baseLen,redo:TK.redo,arrows:TK.arrows.slice(),marks:new Set(TK.marks),flip}:null;
  TK.on=false;TK.sel=null;const b=q('#ctkban');if(b)b.remove();tkUi(false);if(panelTab==='think')setPanelTab('mosse');
  drawAll();const fx=TK.endFx;TK.endFx=null;if(fx)setTimeout(fx,250)}
 function tkHist(){return TK.c?TK.c.history({verbose:true}):[]}
