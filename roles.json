@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10T20:33:34.226689+00:00",
+ "updated": "2026-12-10T20:38:37.488778+00:00",
  "groups": {
   "staff": [
    {
@@ -110,7 +110,7 @@
    {
     "name": "Member",
     "color": null,
-    "members": 1951,
+    "members": 1950,
     "how": "Si ottiene completando la verifica."
    }
   ],
@@ -262,7 +262,7 @@
    {
     "name": "Bianco",
     "color": "#ffffff",
-    "members": 163,
+    "members": 162,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -338,7 +338,7 @@
    {
     "name": "Events",
     "color": null,
-    "members": 356,
+    "members": 355,
     "how": "Scegli da Canali & Ruoli."
    },
    {
