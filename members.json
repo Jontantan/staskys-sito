@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09T12:38:11.130759+00:00",
+ "updated": "2026-12-10T03:35:18.287391+00:00",
  "members": {
   "1101442673769992204": {
    "in_server": true,
@@ -64,8 +64,8 @@
    "in_server": true,
    "nick": "77",
    "username": "euroshit.",
-   "avatar": "https://cdn.discordapp.com/avatars/1401912289996701726/02cc56bffe1da69ac2661769f6a07cf3.png?size=256",
-   "global_avatar": "https://cdn.discordapp.com/avatars/1401912289996701726/02cc56bffe1da69ac2661769f6a07cf3.png?size=256",
+   "avatar": "https://cdn.discordapp.com/avatars/1401912289996701726/f7165000cf2417d9969bd249c30c70b1.png?size=256",
+   "global_avatar": "https://cdn.discordapp.com/avatars/1401912289996701726/f7165000cf2417d9969bd249c30c70b1.png?size=256",
    "banner": "",
    "joined": "2026-07-19"
   },
@@ -128,6 +128,15 @@
     "Manager"
    ]
   },
+  "578221202053791775": {
+   "in_server": true,
+   "nick": "Temporalwar5",
+   "username": "cia9",
+   "avatar": "https://cdn.discordapp.com/avatars/578221202053791775/534e8c08c41e4382da2233b51fb3e6ce.png?size=256",
+   "global_avatar": "https://cdn.discordapp.com/avatars/578221202053791775/534e8c08c41e4382da2233b51fb3e6ce.png?size=256",
+   "banner": "",
+   "joined": "2025-01-04"
+  },
   "605799325716578317": {
    "in_server": true,
    "nick": "⛄ cle luky hoho NATALE",
@@ -155,6 +164,22 @@
    "banner": "",
    "joined": "2024-08-19"
   },
+  "737016085076770932": {
+   "in_server": true,
+   "nick": "⛄lumel | il natale si secca",
+   "username": "automatonghost",
+   "avatar": "https://cdn.discordapp.com/avatars/737016085076770932/b882f0f06d5ceb2a685f98be3acf65c6.png?size=256",
+   "global_avatar": "https://cdn.discordapp.com/avatars/737016085076770932/b882f0f06d5ceb2a685f98be3acf65c6.png?size=256",
+   "banner": "",
+   "joined": "2024-09-03",
+   "role": "Supervisor",
+   "role_color": "",
+   "role_names": [
+    "Supervisor",
+    "Social Manager",
+    "Events Manager"
+   ]
+  },
   "759785861155520543": {
    "in_server": true,
    "nick": "andrezzz",
@@ -169,7 +194,7 @@
    "nick": "cerco ragazza estiva di staskys",
    "username": "wirelessheadphones",
    "avatar": "https://cdn.discordapp.com/guilds/1244253666295283713/users/760448374196404236/avatars/bd28e9c3a4eac7c3968518a599a826a6.png?size=256",
-   "global_avatar": "https://cdn.discordapp.com/avatars/760448374196404236/460ec36e42bed4316db0a83ff8596590.png?size=256",
+   "global_avatar": "https://cdn.discordapp.com/avatars/760448374196404236/c259a841de0f607a29f2c86156ae1ca2.png?size=256",
    "banner": "https://cdn.discordapp.com/guilds/1244253666295283713/users/760448374196404236/banners/894b54f4bbb139e54b816ef195bf885d.png?size=600",
    "joined": "2025-02-27",
    "role": "Trusted",
@@ -198,8 +223,8 @@
    "in_server": true,
    "nick": "🤶NemiClaus",
    "username": "14maggio",
-   "avatar": "https://cdn.discordapp.com/avatars/873157498629132319/649bf0e09477510d6281deb39bd4bf3c.png?size=256",
-   "global_avatar": "https://cdn.discordapp.com/avatars/873157498629132319/649bf0e09477510d6281deb39bd4bf3c.png?size=256",
+   "avatar": "https://cdn.discordapp.com/avatars/873157498629132319/690b2cbae58cf051294d17b3279acc0d.png?size=256",
+   "global_avatar": "https://cdn.discordapp.com/avatars/873157498629132319/690b2cbae58cf051294d17b3279acc0d.png?size=256",
    "banner": "",
    "joined": "2024-06-12",
    "role": "Co-owner",
@@ -207,6 +232,20 @@
    "role_names": [
     "Co-owner",
     "Events Manager"
+   ]
+  },
+  "901188763143766047": {
+   "in_server": true,
+   "nick": "𝕹𝖎𝖇𝖇𝖎𝖔 𝕹𝖆𝖙𝖆𝖑𝖊",
+   "username": "chiesa2317",
+   "avatar": "https://cdn.discordapp.com/avatars/901188763143766047/a_a2058d47415f2fe088dd4871123b6170.gif?size=256",
+   "global_avatar": "https://cdn.discordapp.com/avatars/901188763143766047/a_a2058d47415f2fe088dd4871123b6170.gif?size=256",
+   "banner": "",
+   "joined": "2026-10-28",
+   "role": "Mod",
+   "role_color": "",
+   "role_names": [
+    "Mod"
    ]
   },
   "909544773730304081": {
