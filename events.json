@@ -1,14 +1,14 @@
 {
- "updated": "2026-12-11T15:40:56.111317+00:00",
+ "updated": "2026-12-11T15:43:15.028549+00:00",
  "events": [
   {
    "id": "1580971380592087071",
    "name": "Evento: Contest Alberi Natalizi 🎄",
-   "description": "Vuoi sfoggiare il tuo albero? Bene, partecipa al contest natalizio! \nPer tutte le informazioni necessarie controlla il primo messaggio **__FISSATO__** nel canale #canale.\nVai in #eventsper il nostro calendario dell'Avvento in collab.",
+   "description": "Vuoi sfoggiare il tuo albero? Bene, partecipa al contest natalizio! \nPer tutte le informazioni necessarie controlla il primo messaggio **__FISSATO__** nel canale #canale, per qualsiasi problema contatta lo Staff!",
    "start": "2026-12-11T19:00:00+00:00",
    "end": "2026-12-21T19:00:00+00:00",
    "live": false,
-   "location": "https://discord.com/channels/1244253666295283713/1580947243383660666",
+   "location": "Si svolgerà testualmente nei canali indicati!",
    "interested": 1,
    "image": null,
    "url": "https://discord.com/events/1244253666295283713/1580971380592087071"
