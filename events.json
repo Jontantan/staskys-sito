@@ -1,4 +1,17 @@
 {
- "updated": "2026-12-11T15:30:52.365006+00:00",
- "events": []
+ "updated": "2026-12-11T15:35:56.843483+00:00",
+ "events": [
+  {
+   "id": "1580971380592087071",
+   "name": "Contest Alberi Natalizi 🎄",
+   "description": "Vai in <#",
+   "start": "2026-12-11T16:00:00+00:00",
+   "end": "2026-12-21T19:00:00+00:00",
+   "live": false,
+   "location": "https://discord.com/channels/1244253666295283713/1580947243383660666",
+   "interested": 1,
+   "image": null,
+   "url": "https://discord.com/events/1244253666295283713/1580971380592087071"
+  }
+ ]
 }
