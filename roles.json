@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T20:51:11.633956+00:00",
+ "updated": "2026-12-14T20:53:54.777736+00:00",
  "groups": {
   "staff": [
    {
@@ -110,7 +110,7 @@
    {
     "name": "Member",
     "color": null,
-    "members": 1950,
+    "members": 1949,
     "how": "Si ottiene completando la verifica."
    }
   ],
@@ -136,7 +136,7 @@
    {
     "name": "Viola",
     "color": "#aa60c8",
-    "members": 272,
+    "members": 271,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -350,13 +350,13 @@
    {
     "name": "Revival Chat",
     "color": null,
-    "members": 554,
+    "members": 553,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Revival Vocal",
     "color": null,
-    "members": 463,
+    "members": 462,
     "how": "Scegli da Canali & Ruoli."
    },
    {
