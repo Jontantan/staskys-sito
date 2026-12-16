@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16T20:18:15.651688+00:00",
+ "updated": "2026-12-16T20:22:00.990319+00:00",
  "groups": {
   "staff": [
    {
@@ -104,7 +104,7 @@
    {
     "name": "Server Booster",
     "color": "#850154",
-    "members": 7,
+    "members": 6,
     "how": "Boosta il server una volta."
    },
    {
@@ -320,7 +320,7 @@
    {
     "name": "Polls",
     "color": null,
-    "members": 432,
+    "members": 431,
     "how": "Scegli da Canali & Ruoli."
    },
    {
