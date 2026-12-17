@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17T20:24:03.650442+00:00",
+ "updated": "2026-12-17T20:26:46.346018+00:00",
  "groups": {
   "staff": [
    {
@@ -256,7 +256,7 @@
    {
     "name": "Nero",
     "color": "#070707",
-    "members": 386,
+    "members": 387,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -282,7 +282,7 @@
    {
     "name": "Valorant",
     "color": null,
-    "members": 48,
+    "members": 49,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -294,7 +294,7 @@
    {
     "name": "Overwatch",
     "color": null,
-    "members": 31,
+    "members": 32,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -312,7 +312,7 @@
    {
     "name": "Fortnite",
     "color": null,
-    "members": 66,
+    "members": 67,
     "how": "Scegli da Canali & Ruoli."
    }
   ],
@@ -344,7 +344,7 @@
    {
     "name": "Mini events",
     "color": "#95a5a6",
-    "members": 100,
+    "members": 101,
     "how": "Scegli da Canali & Ruoli."
    },
    {
