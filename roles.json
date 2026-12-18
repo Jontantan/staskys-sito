@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T00:47:10.006355+00:00",
+ "updated": "2026-12-18T00:50:52.243581+00:00",
  "groups": {
   "staff": [
    {
@@ -110,7 +110,7 @@
    {
     "name": "Member",
     "color": null,
-    "members": 1945,
+    "members": 1944,
     "how": "Si ottiene completando la verifica."
    }
   ],
@@ -256,7 +256,7 @@
    {
     "name": "Nero",
     "color": "#070707",
-    "members": 387,
+    "members": 386,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -433,7 +433,7 @@
   {
    "level": 5,
    "name": "Livello 5",
-   "members": 532
+   "members": 531
   },
   {
    "level": 10,
