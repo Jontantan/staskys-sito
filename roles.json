@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T23:02:09.613752+00:00",
+ "updated": "2026-12-19T23:06:56.591574+00:00",
  "groups": {
   "staff": [
    {
@@ -35,13 +35,13 @@
    {
     "name": "Supervisor",
     "color": null,
-    "members": 2,
+    "members": 1,
     "how": "Candidature staff o promozione interna."
    },
    {
     "name": "Mod",
     "color": null,
-    "members": 1,
+    "members": 2,
     "how": "Candidature staff o promozione interna."
    },
    {
