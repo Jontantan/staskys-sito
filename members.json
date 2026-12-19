@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T01:41:42.217242+00:00",
+ "updated": "2026-12-19T01:46:42.642492+00:00",
  "members": {
   "1101442673769992204": {
    "in_server": true,
@@ -268,13 +268,7 @@
    ]
   },
   "928776903857426533": {
-   "in_server": true,
-   "nick": "˹𝓐𝓼𝓾˼",
-   "username": "solo_asu",
-   "avatar": "https://cdn.discordapp.com/avatars/928776903857426533/dcd7a06a56cd9a0e53affc9131848667.png?size=256",
-   "global_avatar": "https://cdn.discordapp.com/avatars/928776903857426533/dcd7a06a56cd9a0e53affc9131848667.png?size=256",
-   "banner": "",
-   "joined": "2026-09-04"
+   "in_server": false
   },
   "966401666276536416": {
    "in_server": true,
