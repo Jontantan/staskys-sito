@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T10:57:38.621429+00:00",
+ "updated": "2026-12-19T11:02:19.262175+00:00",
  "groups": {
   "staff": [
    {
@@ -98,7 +98,7 @@
    {
     "name": "Double Booster",
     "color": "#850154",
-    "members": 8,
+    "members": 7,
     "how": "Boosta il server due volte."
    },
    {
