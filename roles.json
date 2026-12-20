@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20T21:45:44.147355+00:00",
+ "updated": "2026-12-20T21:50:45.325725+00:00",
  "groups": {
   "staff": [
    {
@@ -110,7 +110,7 @@
    {
     "name": "Member",
     "color": null,
-    "members": 1939,
+    "members": 1940,
     "how": "Si ottiene completando la verifica."
    }
   ],
@@ -130,7 +130,7 @@
    {
     "name": "Rosa scuro",
     "color": "#ac1754",
-    "members": 45,
+    "members": 46,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -320,7 +320,7 @@
    {
     "name": "Polls",
     "color": null,
-    "members": 430,
+    "members": 431,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -344,19 +344,19 @@
    {
     "name": "Mini events",
     "color": "#95a5a6",
-    "members": 102,
+    "members": 103,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Revival Chat",
     "color": null,
-    "members": 550,
+    "members": 551,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Revival Vocal",
     "color": null,
-    "members": 459,
+    "members": 460,
     "how": "Scegli da Canali & Ruoli."
    },
    {
