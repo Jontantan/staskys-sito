@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20T02:17:44.800856+00:00",
+ "updated": "2026-12-20T02:19:30.803469+00:00",
  "groups": {
   "staff": [
    {
@@ -47,7 +47,7 @@
    {
     "name": "Helper",
     "color": null,
-    "members": 2,
+    "members": 1,
     "how": "Candidature staff o promozione interna."
    },
    {
