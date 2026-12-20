@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20T09:47:21.832119+00:00",
+ "updated": "2026-12-20T09:52:19.919009+00:00",
  "members": {
   "1101442673769992204": {
    "in_server": true,
@@ -145,11 +145,11 @@
    "global_avatar": "https://cdn.discordapp.com/avatars/605799325716578317/84376656a93a64205abee831d2f25207.png?size=256",
    "banner": "https://cdn.discordapp.com/guilds/1244253666295283713/users/605799325716578317/banners/89258cd026db8e915350dced4c73909f.png?size=600",
    "joined": "2024-09-07",
-   "role": "Mod",
+   "role": "Supervisor",
    "role_color": "",
    "role_names": [
-    "Events Manager",
-    "Mod"
+    "Supervisor",
+    "Events Manager"
    ]
   },
   "657629135597993994": {
