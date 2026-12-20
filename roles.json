@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20T14:32:08.711056+00:00",
+ "updated": "2026-12-20T14:36:17.411055+00:00",
  "groups": {
   "staff": [
    {
@@ -130,7 +130,7 @@
    {
     "name": "Rosa scuro",
     "color": "#ac1754",
-    "members": 44,
+    "members": 45,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -338,7 +338,7 @@
    {
     "name": "Events",
     "color": null,
-    "members": 354,
+    "members": 355,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -350,7 +350,7 @@
    {
     "name": "Revival Chat",
     "color": null,
-    "members": 549,
+    "members": 550,
     "how": "Scegli da Canali & Ruoli."
    },
    {
