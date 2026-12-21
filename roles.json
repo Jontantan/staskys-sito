@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T02:04:21.788732+00:00",
+ "updated": "2026-12-21T02:08:07.747312+00:00",
  "groups": {
   "staff": [
    {
@@ -276,13 +276,13 @@
    {
     "name": "Minecraft",
     "color": null,
-    "members": 137,
+    "members": 138,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Valorant",
     "color": null,
-    "members": 49,
+    "members": 50,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -306,7 +306,7 @@
    {
     "name": "Roblox",
     "color": null,
-    "members": 136,
+    "members": 137,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -320,43 +320,43 @@
    {
     "name": "Polls",
     "color": null,
-    "members": 431,
+    "members": 432,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Annunci",
     "color": null,
-    "members": 418,
+    "members": 419,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Giveaways",
     "color": null,
-    "members": 501,
+    "members": 502,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Events",
     "color": null,
-    "members": 355,
+    "members": 356,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Mini events",
     "color": "#95a5a6",
-    "members": 103,
+    "members": 104,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Revival Chat",
     "color": null,
-    "members": 550,
+    "members": 551,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Revival Vocal",
     "color": null,
-    "members": 460,
+    "members": 461,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -374,13 +374,13 @@
    {
     "name": "film",
     "color": null,
-    "members": 74,
+    "members": 75,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "anime・manga",
     "color": null,
-    "members": 85,
+    "members": 86,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -392,13 +392,13 @@
    {
     "name": "formula1",
     "color": null,
-    "members": 33,
+    "members": 34,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "calcio",
     "color": null,
-    "members": 27,
+    "members": 28,
     "how": "Scegli da Canali & Ruoli."
    }
   ],
