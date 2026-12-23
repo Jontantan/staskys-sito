@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T22:43:20.398391+00:00",
+ "updated": "2026-12-23T22:48:02.455604+00:00",
  "groups": {
   "staff": [
    {
@@ -110,7 +110,7 @@
    {
     "name": "Member",
     "color": null,
-    "members": 1938,
+    "members": 1937,
     "how": "Si ottiene completando la verifica."
    }
   ],
@@ -220,7 +220,7 @@
    {
     "name": "Blu",
     "color": "#3674b5",
-    "members": 182,
+    "members": 181,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -276,7 +276,7 @@
    {
     "name": "Minecraft",
     "color": null,
-    "members": 138,
+    "members": 137,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -326,7 +326,7 @@
    {
     "name": "Annunci",
     "color": null,
-    "members": 419,
+    "members": 418,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -380,7 +380,7 @@
    {
     "name": "anime・manga",
     "color": null,
-    "members": 86,
+    "members": 85,
     "how": "Scegli da Canali & Ruoli."
    },
    {
