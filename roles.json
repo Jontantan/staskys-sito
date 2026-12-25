@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T01:43:45.953280+00:00",
+ "updated": "2026-12-25T01:48:45.346450+00:00",
  "groups": {
   "staff": [
    {
@@ -110,7 +110,7 @@
    {
     "name": "Member",
     "color": null,
-    "members": 1938,
+    "members": 1939,
     "how": "Si ottiene completando la verifica."
    }
   ],
@@ -196,7 +196,7 @@
    {
     "name": "Rosso scuro",
     "color": "#7d0a0a",
-    "members": 81,
+    "members": 82,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -356,7 +356,7 @@
    {
     "name": "Revival Vocal",
     "color": null,
-    "members": 464,
+    "members": 465,
     "how": "Scegli da Canali & Ruoli."
    },
    {
