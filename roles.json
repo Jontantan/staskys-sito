@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T19:59:07.010962+00:00",
+ "updated": "2026-12-28T20:04:07.806062+00:00",
  "groups": {
   "staff": [
    {
@@ -104,7 +104,7 @@
    {
     "name": "Server Booster",
     "color": "#850154",
-    "members": 10,
+    "members": 11,
     "how": "Boosta il server una volta."
    },
    {
