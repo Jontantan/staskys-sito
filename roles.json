@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T13:31:40.705299+00:00",
+ "updated": "2026-12-28T13:36:59.104843+00:00",
  "groups": {
   "staff": [
    {
@@ -220,7 +220,7 @@
    {
     "name": "Blu",
     "color": "#3674b5",
-    "members": 181,
+    "members": 182,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -338,7 +338,7 @@
    {
     "name": "Events",
     "color": null,
-    "members": 355,
+    "members": 356,
     "how": "Scegli da Canali & Ruoli."
    },
    {
