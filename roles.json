@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T16:28:26.009188+00:00",
+ "updated": "2026-12-29T16:33:52.981311+00:00",
  "groups": {
   "staff": [
    {
@@ -110,7 +110,7 @@
    {
     "name": "Member",
     "color": null,
-    "members": 1936,
+    "members": 1937,
     "how": "Si ottiene completando la verifica."
    }
   ],
@@ -350,7 +350,7 @@
    {
     "name": "Revival Chat",
     "color": null,
-    "members": 547,
+    "members": 548,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -433,17 +433,17 @@
   {
    "level": 5,
    "name": "Livello 5",
-   "members": 530
+   "members": 531
   },
   {
    "level": 10,
    "name": "Livello 10",
-   "members": 270
+   "members": 271
   },
   {
    "level": 15,
    "name": "Livello 15",
-   "members": 187
+   "members": 188
   },
   {
    "level": 20,
