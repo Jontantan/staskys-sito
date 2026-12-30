@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T01:48:21.969946+00:00",
+ "updated": "2026-12-30T01:53:36.204070+00:00",
  "groups": {
   "staff": [
    {
@@ -110,7 +110,7 @@
    {
     "name": "Member",
     "color": null,
-    "members": 1939,
+    "members": 1938,
     "how": "Si ottiene completando la verifica."
    }
   ],
@@ -232,7 +232,7 @@
    {
     "name": "Blu scuro",
     "color": "#001a6e",
-    "members": 88,
+    "members": 87,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -276,7 +276,7 @@
    {
     "name": "Minecraft",
     "color": null,
-    "members": 138,
+    "members": 137,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -332,7 +332,7 @@
    {
     "name": "Giveaways",
     "color": null,
-    "members": 502,
+    "members": 501,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -368,7 +368,7 @@
    {
     "name": "Confessioni",
     "color": null,
-    "members": 69,
+    "members": 68,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -386,13 +386,13 @@
    {
     "name": "musica",
     "color": null,
-    "members": 97,
+    "members": 96,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "formula1",
     "color": null,
-    "members": 36,
+    "members": 35,
     "how": "Scegli da Canali & Ruoli."
    },
    {
