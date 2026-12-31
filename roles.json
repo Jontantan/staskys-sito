@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T09:22:26.853235+00:00",
+ "updated": "2026-12-31T09:27:32.130165+00:00",
  "groups": {
   "staff": [
    {
@@ -110,7 +110,7 @@
    {
     "name": "Member",
     "color": null,
-    "members": 1936,
+    "members": 1937,
     "how": "Si ottiene completando la verifica."
    }
   ],
@@ -202,7 +202,7 @@
    {
     "name": "Verde",
     "color": "#6ec207",
-    "members": 88,
+    "members": 89,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -320,25 +320,25 @@
    {
     "name": "Polls",
     "color": null,
-    "members": 427,
+    "members": 428,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Annunci",
     "color": null,
-    "members": 414,
+    "members": 415,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Giveaways",
     "color": null,
-    "members": 499,
+    "members": 500,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Events",
     "color": null,
-    "members": 355,
+    "members": 356,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -350,13 +350,13 @@
    {
     "name": "Revival Chat",
     "color": null,
-    "members": 548,
+    "members": 549,
     "how": "Scegli da Canali & Ruoli."
    },
    {
     "name": "Revival Vocal",
     "color": null,
-    "members": 459,
+    "members": 460,
     "how": "Scegli da Canali & Ruoli."
    },
    {
