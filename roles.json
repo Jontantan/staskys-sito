@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T20:25:37.789353+00:00",
+ "updated": "2027-01-01T20:28:59.414998+00:00",
  "groups": {
   "staff": [
    {
@@ -148,7 +148,7 @@
    {
     "name": "Viola scuro",
     "color": "#69247c",
-    "members": 91,
+    "members": 92,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -326,7 +326,7 @@
    {
     "name": "Annunci",
     "color": null,
-    "members": 416,
+    "members": 417,
     "how": "Scegli da Canali & Ruoli."
    },
    {
