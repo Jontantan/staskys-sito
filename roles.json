@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T02:19:53.780800+00:00",
+ "updated": "2027-01-01T02:22:09.677274+00:00",
  "groups": {
   "staff": [
    {
@@ -124,7 +124,7 @@
    {
     "name": "Rosa chiaro",
     "color": "#ff90bb",
-    "members": 90,
+    "members": 89,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -148,7 +148,7 @@
    {
     "name": "Viola scuro",
     "color": "#69247c",
-    "members": 89,
+    "members": 90,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -374,7 +374,7 @@
    {
     "name": "film",
     "color": null,
-    "members": 76,
+    "members": 77,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -386,7 +386,7 @@
    {
     "name": "musica",
     "color": null,
-    "members": 96,
+    "members": 97,
     "how": "Scegli da Canali & Ruoli."
    },
    {
