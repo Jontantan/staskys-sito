@@ -77,7 +77,7 @@ const searchHTML=()=>`<div class="card side-card msearch"><h3>Cerca membri</h3><
  <ul class="sim mres" id="mres"></ul></div>`;
 const badgeHTML=id=>{const d=D.byId[id];return d?`<span class="dbadge ${D.badgeCls(d)}" title="${E(d.nome)} · ${E(D.RARITA[d.rarita])}">${d.icona||'★'}</span>`:''};
 function avatarHTML(u){const t=u.theme,eq=u.equipped;
- return`<span class="avwrap shape-${t.frame}${eq.frame?' fr fr-'+eq.frame:''}"><img class="pass-av" ${A.avAttr(u.did,u.avatar)} alt="">${eq.frame?D.frameHTML(eq.frame):''}</span>`}
+ return`<span class="avwrap shape-${t.frame}${eq.frame?' fr fr-'+eq.frame:''}"><img class="pass-av" ${A.avAttrPx(256,u.did,u.avatar)} alt="">${eq.frame?D.frameHTML(eq.frame):''}</span>`}
 /* banner: 'auto' (mai scelto) = banner del profilo Discord/server se c'è; 'discord' solo se c'è davvero (patch 2.3) */
 const banOf=u=>{const b=u.theme.banner;if(b==='auto'||b==='discord')return u.banner?'discord':'none';return b};
 const banHTML=(u,k)=>k==='discord'?`<div class="pass-ban ban-discord" aria-hidden="true" style="background-image:url('${E(u.banner)}')"></div>`:`<div class="pass-ban ban-${k}" aria-hidden="true"></div>`;

@@ -66,6 +66,9 @@ def head_block(did, m, name_dir):
     desc += ". Punti e streak dei minigiochi, decorazioni e voti su anime, giochi, film e serie."
     title = f"{shown} · Staskys"
     img = m.get("avatar") or m.get("global_avatar") or f"{SITE_URL}/assets/icon.png"
+    # stessa regola di avPx() in app.js: WebP pesa molto meno del PNG (le GIF restano GIF)
+    if re.match(r"https://cdn\.discordapp\.com/(?:avatars|guilds/\d+/users/\d+/avatars)/", img):
+        img = re.sub(r"\.(?:png|jpe?g)$", ".webp", img.split("?")[0]) + "?size=256"
     url = f"{SITE_URL}/u/{name_dir}/"
     color = m.get("role_color") or ""
     if not re.fullmatch(r"#[0-9a-fA-F]{6}", color):

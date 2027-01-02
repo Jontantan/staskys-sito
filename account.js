@@ -25,6 +25,8 @@ const A={sb,READY,E,LOCAL,user:null,
  nameOf(did,fb){const m=A.mem[String(did||'')];return A.clean((m&&m.in_server!==false&&m.nick)||fb||'')},
  /* miniature: per le griglie basta la copertina AniList "medium" (230×325, ~150 KB) invece della "large" (460×650, ~570 KB) */
  thumb(u){return typeof u==='string'?u.replace(/(\/anilistcdn\/media\/(?:anime|manga)\/cover\/)(?:large|extraLarge)\//,'$1medium/'):u},
+ /* righe di classifica (38 px): copertina AniList "small"; se manca si passa da sola alla "medium" */
+ thumbAttr(u){const m=A.thumb(u),s=typeof m==='string'?m.replace(/(\/anilistcdn\/media\/(?:anime|manga)\/cover\/)medium\//,'$1small/'):m;return`src="${E(s)}"${s!==m?` data-av="${E(m)}" data-fb="av"`:''}`},
  /* banner del profilo Discord (prima quello del server) */
  bannerOf(did){const m=A.mem[String(did||'')];return(m&&m.banner)||''},
  /* tu, come ti vedono gli altri (profilo del server); se non ancora caricato, l'ultimo salvato nel browser, poi il login */
@@ -43,7 +45,9 @@ const A={sb,READY,E,LOCAL,user:null,
   const me=A.user&&A.profile(A.user);if(me&&did&&me.discord===did)add(me.avatar);
   if(/^\d+$/.test(did))add(A.defAv(did));add('assets/icon.png');return out},
  /* attributi per <img>: src = miglior avatar, gli altri in data-av come riserva */
- avAttr(did,...extra){const L=A.avList(did,...extra);return`src="${E(L[0])}" data-av="${E(L.slice(1).join(' '))}" data-fb="av"`},
+ avAttr(did,...extra){return A.avAttrPx(128,did,...extra)},
+ /* px: 128 basta per gli avatar piccoli (fino a 64 px), 256 per quelli grandi */
+ avAttrPx(px,did,...extra){const L=A.avList(did,...extra).map(u=>avPx(u,px));return`src="${E(L[0])}" data-av="${E(L.slice(1).join(' '))}" data-fb="av"`},
  avNext(img){const L=(img.dataset.av||'').split(' ').filter(Boolean);if(!L.length){img.removeAttribute('data-fb');return}img.dataset.av=L.slice(1).join(' ');img.src=L[0]},
  /* UPDATE 3: la funzione super-endpoint nuova è già pubblicata? (risponde v:3 a ?type=ping).
     Finché non lo è, le parti che la usano mostrano "In arrivo tra poco ⏳" e si accendono da sole appena è online (controllo ogni 5 min). */

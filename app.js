@@ -13,6 +13,8 @@ const STILL=/[?&]still\b/.test(location.search);if(STILL)document.documentElemen
 const RM=STILL||matchMedia('(prefers-reduced-motion: reduce)').matches,FINE=matchMedia('(hover: hover) and (pointer: fine)').matches;
 /* avatar Discord che non esiste più (cambiato avatar → vecchio indirizzo 404): se l'immagine non ha già un suo ripiego, si mette il logo */
 document.addEventListener('error',e=>{const i=e.target;if(i&&i.tagName==='IMG'&&!i.onerror&&!i.dataset.fb&&/^https:\/\/cdn\.discordapp\.com\//.test(i.currentSrc||i.src)){i.dataset.fb='1';i.src='assets/icon-128.png'}},true);
+/* avatar Discord alla misura giusta: px = misura mostrata ×2 (schermi retina), potenza di 2. WebP pesa molto meno del PNG; le GIF restano GIF */
+window.avPx=(u,px)=>/^https:\/\/cdn\.discordapp\.com\/(?:avatars|guilds\/\d+\/users\/\d+\/avatars)\//.test(u||'')?u.replace(/\?.*$/,'').replace(/\.(?:png|jpe?g)$/,'.webp')+'?size='+px:u;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>Number(n).toLocaleString('it-IT');
 const BAKED=window.STASKYS_DATA||{};
@@ -32,7 +34,7 @@ const ME=(()=>{try{const t=JSON.parse(localStorage['sb-otxtpwojvuyxksrsfpdl-auth
 (function layout(){
  const link=([p,t])=>`<a href="${p==='index'?'/':'/'+p}"${p===PAGE?' class="active" aria-current="page"':''}>${t}</a>`;
  const main=PAGES.slice(0,MAIN_PAGES),more=PAGES.slice(MAIN_PAGES),inMore=more.some(([p])=>p===PAGE);
- const acc=ME?`<a class="me${PAGE==='profilo'?' active':''}" href="/profilo" title="Il mio profilo">${ME.avatar?`<img src="${esc(ME.avatar)}" alt="">`:''}<span>${esc(ME.name)}</span></a>`:`<a class="me login${PAGE==='profilo'?' active':''}" href="/profilo">Accedi</a>`;
+ const acc=ME?`<a class="me${PAGE==='profilo'?' active':''}" href="/profilo" title="Il mio profilo">${ME.avatar?`<img src="${esc(avPx(ME.avatar,64))}" alt="" width="28" height="28">`:''}<span>${esc(ME.name)}</span></a>`:`<a class="me login${PAGE==='profilo'?' active':''}" href="/profilo">Accedi</a>`;
  const ico={index:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',giochi:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M16 11.5h.01M18 13.5h.01"/>',catalogo:'<path d="M4 4h6v16H4zM14 4l6 1.5-3.5 15L11 19"/>',profilo:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',altro:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'};
  const tab=(p,t,href,extra='')=>`<a href="${href}" class="${p===PAGE?'active':''}" ${extra}><svg viewBox="0 0 24 24" aria-hidden="true">${ico[p]}</svg><span>${t}</span></a>`;
  document.body.insertAdjacentHTML('afterbegin',`<div class="progress" id="progress"></div><div class="spot" id="spot"></div>
@@ -106,14 +108,14 @@ function mcStatus(el){const f=()=>$('#s-mc')&&getMC().then(d=>{const on=d.online
 /* ---------- componenti ---------- */
 const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/__(.+?)__/g,'$1').replace(/\*(.+?)\*/g,'<i>$1</i>').replace(/^(&gt;|-#)\s?/gm,'').replace(/^#+\s*/gm,'').replace(/https?:\/\/\S+/g,'').replace(/[~`]/g,'');
 function newsCard(n){return`<article class="reveal">${n.images&&n.images[0]?`<img src="${esc(n.images[0])}" alt="" loading="lazy" data-fb="remove">`:'<div class="ph" aria-hidden="true"><img src="assets/icon.png" alt=""></div>'}<div class="in"><p class="meta">${dateIT(n.date)} · ${esc(n.author)}</p><h3>${esc(n.title)}</h3><a class="open" href="${esc(n.url)}" target="_blank" rel="noopener">Clicca per saperne di più <span>→</span></a></div></article>`}
-function staffCards(list){return list.map(s=>`<div class="member reveal" tabindex="0"><div class="card3d"><img src="${esc(s.avatar)}" alt="" loading="lazy" data-fb="icon"><b>${esc(s.name)}</b><span>${esc(s.role)}</span></div></div>`).join('')}
+function staffCards(list){return list.map(s=>`<div class="member reveal" tabindex="0"><div class="card3d"><img src="${esc(avPx(s.avatar,256))}" alt="" width="88" height="88" loading="lazy" data-fb="icon"><b>${esc(s.name)}</b><span>${esc(s.role)}</span></div></div>`).join('')}
 function tilt(root){if(!FINE||RM)return;$$('.member',root).forEach(m=>{const c=m.firstElementChild;m.addEventListener('pointermove',e=>{const r=m.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`rotateY(${x*14}deg) rotateX(${-y*14}deg)`});m.addEventListener('pointerleave',()=>c.style.transform='')})}
 
 /* ---------- pagine ---------- */
 const INIT={
  index(){liveCounts();
   load('news').then(d=>{const items=(d&&d.items)||[];let shown=3;const g=$('#newsgrid'),r=()=>{g.innerHTML=items.slice(0,shown).map(newsCard).join('')||'<p class="muted">Nessun annuncio al momento.</p>';observe(g);$('#more').hidden=shown>=items.length};r();$('#more').onclick=()=>{shown+=6;r()}});
-  load('guild').then(g=>{if(g&&g.motw){$('#motw').hidden=false;$('#motw-card').innerHTML=`<img src="${esc(g.motw.avatar)}" alt="" data-fb="icon"><div><p class="label">Member of the Week</p><h3 style="font-size:1.6rem">${esc(g.motw.name)}</h3><p class="muted small">Complimenti! Riconoscimento settimanale dello staff.</p></div>`}})},
+  load('guild').then(g=>{if(g&&g.motw){$('#motw').hidden=false;$('#motw-card').innerHTML=`<img src="${esc(avPx(g.motw.avatar,256))}" alt="" width="96" height="96" loading="lazy" data-fb="icon"><div><p class="label">Member of the Week</p><h3 style="font-size:1.6rem">${esc(g.motw.name)}</h3><p class="muted small">Complimenti! Riconoscimento settimanale dello staff.</p></div>`}})},
  server(){liveCounts()},
  minecraft(){mcStatus($('#mcstatus'));$('#copy').onclick=()=>copy(S.MC,$('#copy'),$('#ip'))},
  eventi(){load('events').then(d=>{const ev=((d&&d.events)||[]).filter(e=>!e.end||new Date(e.end)>new Date()||e.live),g=$('#events');
