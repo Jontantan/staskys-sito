@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-02T05:46:09.273335+00:00",
+ "updated": "2027-01-02T05:50:49.725511+00:00",
  "groups": {
   "staff": [
    {
@@ -142,7 +142,7 @@
    {
     "name": "Lila",
     "color": "#d69ade",
-    "members": 36,
+    "members": 37,
     "how": "Scegli da Canali & Ruoli."
    },
    {
@@ -350,7 +350,7 @@
    {
     "name": "Revival Chat",
     "color": null,
-    "members": 549,
+    "members": 550,
     "how": "Scegli da Canali & Ruoli."
    },
    {
