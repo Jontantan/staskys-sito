@@ -24,7 +24,7 @@ const didOf=u=>{const m=(u&&u.user_metadata)||{};return String(m.provider_id||m.
 function renderAuth(){const a=q('#gauth');
  if(!READY){a.innerHTML='<span><b>Giochi in arrivo.</b> <span class="muted">Stiamo preparando le classifiche: torna presto!</span></span>';return}
  if(!inited){a.innerHTML='<span class="muted">Controllo l\'accesso…</span>';return} // finché la sessione salvata non è letta, non mostrare "Accedi"
- if(user){const p=profile(user);a.innerHTML=`<span class="who">${p.avatar?`<img src="${E(p.avatar)}" alt="">`:''}${E(p.name)}</span><button class="btn ghost sm" id="logout">Esci</button>`;q('#logout').onclick=()=>sb.auth.signOut({scope:'local'})} /* patch 4.2: esci solo da questo dispositivo */
+ if(user){const p=profile(user);a.innerHTML=`<span class="who">${p.avatar?`<img src="${E(avPx(p.avatar,64))}" alt="" width="32" height="32">`:''}${E(p.name)}</span><button class="btn ghost sm" id="logout">Esci</button>`;q('#logout').onclick=()=>sb.auth.signOut({scope:'local'})} /* patch 4.2: esci solo da questo dispositivo */
  else a.innerHTML='<span class="muted">Accedi con Discord per giocare e salvare i tuoi punteggi.</span><button class="btn sm" data-login>Accedi con Discord</button>';
  bindLogin(a)}
 function bindLogin(r){qa('[data-login]',r).forEach(b=>b.onclick=()=>{try{sessionStorage.giochi_torna=cur}catch(e){}sb.auth.signInWithOAuth({provider:'discord',options:{redirectTo:location.origin+(location.pathname==='/'||/\.html$/.test(location.pathname)?location.pathname:location.pathname+'.html'),scopes:SP?SP.SCOPES:undefined}})})}
@@ -44,7 +44,7 @@ async function board(game){const g=GAMES[game],lb=q('#lb');q('#bdesc').textConte
  if(game!==cur)return;
  if(error){lb.innerHTML='<li class="muted">Classifica non disponibile al momento.</li>';return}
  if(!data.length){lb.innerHTML='<li class="muted">Ancora nessun punteggio. Sii il primo!</li>';return}
- lb.innerHTML=data.map((r,i)=>`<li data-uid="${E(r.user_id)}" class="${user&&r.user_id===user.id?'me':''}" style="animation-delay:${i*.04}s">${g.lbAvatar?g.lbAvatar(r,E):r.avatar_url?`<img src="${E(r.avatar_url)}" alt="" loading="lazy">`:'<img alt="">'}<span class="n">${E(r.username)}${i===0?' <span class="crown" title="'+E(g.k||'Primo in classifica')+'">👑</span>':''}</span><span class="s">${g.lbScore?g.lbScore(r.score):Number(r.score).toLocaleString('it-IT')} <small class="muted">${g.unit}</small></span></li>`).join('');fixAv(lb)}
+ lb.innerHTML=data.map((r,i)=>`<li data-uid="${E(r.user_id)}" class="${user&&r.user_id===user.id?'me':''}" style="animation-delay:${i*.04}s">${g.lbAvatar?g.lbAvatar(r,E):r.avatar_url?`<img src="${E(avPx(r.avatar_url,64))}" alt="" loading="lazy">`:'<img alt="">'}<span class="n">${E(r.username)}${i===0?' <span class="crown" title="'+E(g.k||'Primo in classifica')+'">👑</span>':''}</span><span class="s">${g.lbScore?g.lbScore(r.score):Number(r.score).toLocaleString('it-IT')} <small class="muted">${g.unit}</small></span></li>`).join('');fixAv(lb)}
 /* ---------- PATCH 4.2 · ANTI-CHEAT ----------
    Ogni partita la apre il SERVER (start_game, al primo tocco/tasto nel gioco) e il punteggio si salva solo con submit_score:
    il server controlla che la partita sia tua, non già usata, e che il punteggio sia possibile nel tempo passato davvero.
@@ -122,14 +122,14 @@ function avMap(){return AVMAP||(AVMAP=Promise.all([
   SP?SP.load(sb):{},
   safe(Promise.resolve(sb.from('rating_people').select('user_id,discord_id,avatar_url,updated_at').order('updated_at',{ascending:false}).limit(5000)).then(r=>r.error?sb.from('media_ratings').select('user_id,discord_id,avatar_url,updated_at').order('updated_at',{ascending:false}).limit(1000):r)),
   safe(sb.from('streaks').select('user_id,avatar_url').limit(5000))
- ]).then(([ids,mem,mr,st])=>{const m={},add=(u,a)=>{if(u&&/^https?:\/\//.test(a||'')&&!(m[u]=m[u]||[]).includes(a))m[u].push(a)},did={};
+ ]).then(([ids,mem,mr,st])=>{const m={},add=(u,a)=>{a=avPx(a,64);if(u&&/^https?:\/\//.test(a||'')&&!(m[u]=m[u]||[]).includes(a))m[u].push(a)},did={};
   ids.forEach(r=>{did[r.user_id]=String(r.discord_id||'')});mr.forEach(r=>{if(r.discord_id&&!did[r.user_id])did[r.user_id]=String(r.discord_id)});Object.assign(DIDS,did);
   Object.entries(did).forEach(([u,d])=>{const x=mem[d];if(x){[x.avatar,x.alt,x.avatar2].forEach(a=>add(u,a));if(x.nick)NM[u]=x.nick}});
   mr.forEach(r=>add(r.user_id,r.avatar_url));st.forEach(r=>add(r.user_id,r.avatar_url));
   if(user)add(user.id,profile(user).avatar);
   Object.entries(did).forEach(([u,d])=>{const a=SP&&SP.defAv(d);a&&add(u,a)});
   return m}))}
-function nextAv(img){const L=img._av||[];if(!L.length){img.onerror=null;img.src='assets/icon.png';return}img.src=L.shift()}
+function nextAv(img){const L=img._av||[];if(!L.length){img.onerror=null;img.src='assets/icon-192.webp';return}img.src=L.shift()}
 async function fixAv(root){if(!READY||!root)return;const m=await avMap().catch(()=>({}));
  /* FIX-04: ogni riga sa chi è (ID Discord) → si apre il passaporto e si vede il look scelto per la classifica */
  root.querySelectorAll('li[data-uid]').forEach(li=>{const d=DIDS[li.dataset.uid];if(d&&/^\d{5,25}$/.test(d))li.dataset.did=d});
@@ -146,7 +146,7 @@ async function loadStreak(){const box=q('#streak');if(!box)return;
  let mine=null;if(user){const m=await sb.from('streaks').select('streak').eq('user_id',user.id).limit(1);if(!m.error)mine=m.data[0]?.streak||0}
  if(error){box.innerHTML='<h3>Streak 🔥</h3><p class="muted small">Streak non disponibili al momento.</p>';return}
  box.innerHTML=`<div class="ghead"><h3>Streak 🔥</h3><p class="muted small">Giorni di fila con almeno una partita</p></div>
- <ol class="lb sk">${data.length?data.map((r,i)=>`<li data-uid="${E(r.user_id)}" class="${user&&r.user_id===user.id?'me':''}" style="animation-delay:${i*.04}s">${r.avatar_url?`<img src="${E(r.avatar_url)}" alt="" loading="lazy">`:'<img alt="">'}<span class="n">${E(r.username)}</span><span class="s">🔥 ${r.streak} <small class="muted">${r.streak===1?'giorno':'giorni'}</small></span></li>`).join(''):'<li class="muted">Nessuna streak attiva. Inizia oggi!</li>'}</ol>
+ <ol class="lb sk">${data.length?data.map((r,i)=>`<li data-uid="${E(r.user_id)}" class="${user&&r.user_id===user.id?'me':''}" style="animation-delay:${i*.04}s">${r.avatar_url?`<img src="${E(avPx(r.avatar_url,64))}" alt="" loading="lazy">`:'<img alt="">'}<span class="n">${E(r.username)}</span><span class="s">🔥 ${r.streak} <small class="muted">${r.streak===1?'giorno':'giorni'}</small></span></li>`).join(''):'<li class="muted">Nessuna streak attiva. Inizia oggi!</li>'}</ol>
  ${user?`<p class="skme">La tua streak: <b>🔥 ${mine||0}</b> ${mine?'':'<span class="muted small">— gioca una partita oggi per iniziarla</span>'}</p>`:''}`;fixAv(box)}
 /* miglior punteggio dell'utente (dalla classifica Supabase, segue l'account Discord) */
 async function myBest(game){if(!READY||!user)return null;const {data,error}=await sb.from('leaderboard').select('score').eq('game',game).eq('user_id',user.id).limit(1);return error||!data.length?null:data[0].score}
@@ -186,7 +186,7 @@ const skinOf=s=>{let t=SKINS[1];for(const k of SKINS)if(s>=k.min&&k.min>0)t=k;re
 .ssw{width:44px;height:14px;border-radius:7px;border:1px solid var(--fg);background:var(--wc)}
 .ssw.w-classico{background:var(--fg)}
 .ssw.w-neon{box-shadow:0 0 8px var(--wc)}`;document.head.appendChild(st)})();
-GAMES.snake.lbAvatar=(r,E)=>{const k=skinOf(Number(r.score)||0);return `<span class="sav w-${k.fx||'solid'}" style="--wc:${k.c}" title="Skin ${E(k.n)}">${r.avatar_url?`<img src="${E(r.avatar_url)}" alt="" loading="lazy">`:'<img alt="">'}</span>`};
+GAMES.snake.lbAvatar=(r,E)=>{const k=skinOf(Number(r.score)||0);return `<span class="sav w-${k.fx||'solid'}" style="--wc:${k.c}" title="Skin ${E(k.n)}">${r.avatar_url?`<img src="${E(avPx(r.avatar_url,64))}" alt="" loading="lazy">`:'<img alt="">'}</span>`};
 function snake(){
  stage.innerHTML='<div class="ghud"><span>Mele <b id="sc">0</b></span><span>Record <b id="rec">'+(+localStorage.snake_best||0)+'</b></span><button class="mute" id="mute" aria-label="Audio"></button></div><canvas id="cv" width="400" height="400" aria-label="Snake"></canvas><div class="pad"><button class="u" data-d="0,-1">↑</button><button class="l" data-d="-1,0">←</button><button class="d" data-d="0,1">↓</button><button class="r" data-d="1,0">→</button></div><button class="btn sm" id="go">Gioca</button><p class="gmsg"></p>'
   +'<div class="wpick"><div class="wpick-h"><b>Personalizza</b><span class="muted small" id="wnote">Skin sbloccate col tuo record di mele</span></div><div class="wlist" id="wlist"></div></div>';

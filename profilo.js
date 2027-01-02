@@ -38,7 +38,7 @@ async function loadUser(did,all,games,profiles,X){
  return{...base,nick:A.clean(m.nick||me?.name||st.name||r0.username||'Membro'),username:m.username||'',avatar:A.avList(did,m.avatar,st.avatar,r0.avatar_url)[0],joined:m.joined||'',banner:A.bannerOf(did),inServer:m.in_server!==false,isMe:!!me,role:m.in_server!==false?m.role||'':'',roleColor:m.role_color||'',roleNames:Array.isArray(m.role_names)?m.role_names:[],gestoreLook:pf.gestore_look||'',gestoreBg:pf.gestore_bg||null}}
 
 /* ---------- pezzi di vista ---------- */
-const cover=(r,cls='')=>`<span class="cv ${cls}">${r.cover?`<img src="${E(A.thumb(r.cover))}" alt="" loading="lazy">`:`<i>${A.KINDS[r.kind]?.icon||''}</i>`}${A.hasR(r)?`<b class="rbadge">${A.fmtR(r.rating)}</b>`:''}</span>`;
+const cover=(r,cls='')=>`<span class="cv ${cls}">${r.cover?`<img ${/\bxs\b/.test(cls)?A.thumbAttr(r.cover):`src="${E(A.thumb(r.cover))}"`} alt="" loading="lazy">`:`<i>${A.KINDS[r.kind]?.icon||''}</i>`}${A.hasR(r)?`<b class="rbadge">${A.fmtR(r.rating)}</b>`:''}</span>`;
 const kindTabs=(cur,id)=>`<div class="seg mini" id="${id}">${KINDS.map(k=>`<button data-k="${k}" class="${k===cur?'active':''}">${A.KINDS[k].icon} ${A.KINDS[k].t}</button>`).join('')}</div>`;
 function starsRow(u,slot){const {list}=S.top10(u.ratings,slot,u.meta),five=list.slice(0,5);
  if(!five.length)return'';
@@ -77,7 +77,7 @@ const searchHTML=()=>`<div class="card side-card msearch"><h3>Cerca membri</h3><
  <ul class="sim mres" id="mres"></ul></div>`;
 const badgeHTML=id=>{const d=D.byId[id];return d?`<span class="dbadge ${D.badgeCls(d)}" title="${E(d.nome)} · ${E(D.RARITA[d.rarita])}">${d.icona||'★'}</span>`:''};
 function avatarHTML(u){const t=u.theme,eq=u.equipped;
- return`<span class="avwrap shape-${t.frame}${eq.frame?' fr fr-'+eq.frame:''}"><img class="pass-av" ${A.avAttr(u.did,u.avatar)} alt="">${eq.frame?D.frameHTML(eq.frame):''}</span>`}
+ return`<span class="avwrap shape-${t.frame}${eq.frame?' fr fr-'+eq.frame:''}"><img class="pass-av" ${A.avAttrPx(256,u.did,u.avatar)} alt="">${eq.frame?D.frameHTML(eq.frame):''}</span>`}
 /* banner: 'auto' (mai scelto) = banner del profilo Discord/server se c'è; 'discord' solo se c'è davvero (patch 2.3) */
 const banOf=u=>{const b=u.theme.banner;if(b==='auto'||b==='discord')return u.banner?'discord':'none';return b};
 const banHTML=(u,k)=>k==='discord'?`<div class="pass-ban ban-discord" aria-hidden="true" style="background-image:url('${E(u.banner)}')"></div>`:`<div class="pass-ban ban-${k}" aria-hidden="true"></div>`;
@@ -449,6 +449,7 @@ async function show(){
  /* patch 4.2: link diretto staskys.it/u/<nome> → profilo.html?u=<nome> (nome utente Discord o nickname) */
  if(did&&!A.DEMO&&!/^\d{5,25}$/.test(did)){did=await findMember(did);if(!did){root.innerHTML=notFound(P.get('u'));return}}
  if(!did){const mem=await A.loadMembers();root.innerHTML=landing(mem);const b=q('#login');b&&(b.onclick=()=>A.login());return}
+ if(q('.attesa',root))root.innerHTML='<section class="pf-wrap attesa" role="status" aria-label="Caricamento…"><div class="pf-main"><div class="pass-attesa skl"></div></div><aside class="pf-side"><div class="side-attesa skl"></div></aside></section>';
  const [all,games,profiles,X,R]=await Promise.all([S.loadAll(),S.loadGames(),S.loadProfiles(),S.loadExtra(),S.siteRoles()]);ROLES=R||{};GMS=games;
  const u=await loadUser(did,all,games,profiles,X);
  const M=S.byUser(all),viewerRows=viewerDid?M.get(viewerDid)||[]:[];

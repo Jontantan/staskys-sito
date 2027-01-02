@@ -68,7 +68,8 @@ function demoRows(){const rows=[];let t=0;
 
 /* ---------- caricamento ---------- */
 /* Supabase dà al massimo 1000 righe per richiesta: si chiede a pagine finché non finiscono */
-async function paged(make,page=1000,max=50000){let out=[];for(let o=0;o<max;o+=page){const r=await make().range(o,o+page-1);if(r.error)return o?{data:out}:r;out=out.concat(r.data||[]);if(!r.data||r.data.length<page)break}return{data:out}}
+/* par = quante pagine chiedere insieme (per le tabelle grandi: meno attese in fila) */
+async function paged(make,page=1000,max=50000,par=1){let out=[];for(let o=0;o<max;o+=page*par){const R=await Promise.all(Array.from({length:par},(_,i)=>make().range(o+i*page,o+(i+1)*page-1))),bad=R.find(r=>r.error);if(bad)return o?{data:out}:bad;R.forEach(r=>{out=out.concat(r.data||[])});if(R.some(r=>!r.data||r.data.length<page))break}return{data:out}}
 /* nomi e avatar dei votanti: UNA riga per persona dalla vista rating_people (FIX-06a).
    Prima si scaricava l'intera tabella dei voti (4.000+ righe, ~2 MB) solo per questo. Se la vista non c'è ancora
    si usa una sola richiesta limitata (le 1000 righe più recenti) invece di tutta la tabella. */
@@ -82,7 +83,7 @@ async function loadAll(){if(cache)return cache;
  if(A.DEMO)return cache=regAv(demoRows());
  if(!A.sb)return cache=[];
  const cols='discord_id,user_id,username,avatar_url,kind,media_id,title,cover,year,rating,status,updated_at';
- const get=c=>paged(()=>A.sb.from('media_ratings').select(c).order('id'));
+ const get=c=>paged(()=>A.sb.from('media_ratings').select(c).order('id'),1000,50000,5);
  let r=await get(cols+',top_pos,episodes,total_episodes');
  if(r.error)r=await get(cols+',top_pos'); /* prima di fase3 */
  if(r.error)r=await get(cols); /* prima di fase2-top10.sql */
