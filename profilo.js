@@ -38,7 +38,7 @@ async function loadUser(did,all,games,profiles,X){
  return{...base,nick:A.clean(m.nick||me?.name||st.name||r0.username||'Membro'),username:m.username||'',avatar:A.avList(did,m.avatar,st.avatar,r0.avatar_url)[0],joined:m.joined||'',banner:A.bannerOf(did),inServer:m.in_server!==false,isMe:!!me,role:m.in_server!==false?m.role||'':'',roleColor:m.role_color||'',roleNames:Array.isArray(m.role_names)?m.role_names:[],gestoreLook:pf.gestore_look||'',gestoreBg:pf.gestore_bg||null}}
 
 /* ---------- pezzi di vista ---------- */
-const cover=(r,cls='')=>`<span class="cv ${cls}">${r.cover?`<img src="${E(A.thumb(r.cover))}" alt="" loading="lazy">`:`<i>${A.KINDS[r.kind]?.icon||''}</i>`}${A.hasR(r)?`<b class="rbadge">${A.fmtR(r.rating)}</b>`:''}</span>`;
+const cover=(r,cls='')=>`<span class="cv ${cls}">${r.cover?`<img ${/\bxs\b/.test(cls)?A.thumbAttr(r.cover):`src="${E(A.thumb(r.cover))}"`} alt="" loading="lazy">`:`<i>${A.KINDS[r.kind]?.icon||''}</i>`}${A.hasR(r)?`<b class="rbadge">${A.fmtR(r.rating)}</b>`:''}</span>`;
 const kindTabs=(cur,id)=>`<div class="seg mini" id="${id}">${KINDS.map(k=>`<button data-k="${k}" class="${k===cur?'active':''}">${A.KINDS[k].icon} ${A.KINDS[k].t}</button>`).join('')}</div>`;
 function starsRow(u,slot){const {list}=S.top10(u.ratings,slot,u.meta),five=list.slice(0,5);
  if(!five.length)return'';

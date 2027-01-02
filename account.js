@@ -24,7 +24,7 @@ const A={sb,READY,E,LOCAL,user:null,
  /* nome da mostrare: nickname nel server se c'è, altrimenti quello salvato */
  nameOf(did,fb){const m=A.mem[String(did||'')];return A.clean((m&&m.in_server!==false&&m.nick)||fb||'')},
  /* miniature: per le griglie basta la copertina AniList "medium" (230×325, ~150 KB) invece della "large" (460×650, ~570 KB) */
- thumb(u){return typeof u==='string'?u.replace(/(\/anilistcdn\/media\/(?:anime|manga)\/cover\/)(?:large|extraLarge)\//,'$1medium/'):u},
+ thumb(u){return typeof u==='string'?u.replace(/(\/anilistcdn\/media\/(?:anime|manga)\/cover\/)(?:large|extraLarge)\//,'$1medium/').replace(/^(https:\/\/[\w-]+\.mzstatic\.com\/.*\/)600x600(bb\.\w+)$/,'$1400x400$2'):u},
  /* righe di classifica (38 px): copertina AniList "small"; se manca si passa da sola alla "medium" */
  thumbAttr(u){const m=A.thumb(u),s=typeof m==='string'?m.replace(/(\/anilistcdn\/media\/(?:anime|manga)\/cover\/)medium\//,'$1small/'):m;return`src="${E(s)}"${s!==m?` data-av="${E(m)}" data-fb="av"`:''}`},
  /* banner del profilo Discord (prima quello del server) */
