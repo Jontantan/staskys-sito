@@ -179,8 +179,8 @@ footer{border-top:1px solid var(--line);margin-top:3rem;background:#050506}
 /* posto del menu finché app.js non lo inserisce */
 body:not(:has(>.nav))::before{content:"";flex:none;height:calc(.7rem + 58px)}
 @media(max-width:860px){body:not(:has(>.nav))::before{height:calc(.5rem + 55px)}}
-/* .wait sta sul segnaposto "Caricamento…": sparisce quando arriva il contenuto vero */
-.wait{min-height:100vh}
+/* .attesa sta sul segnaposto "Caricamento…": sparisce quando arriva il contenuto vero */
+.attesa{min-height:100vh}
 #rank:has(>.rk-list>.sk),#rank:empty,#cgrid:empty{min-height:100vh}
 #events:has(>.muted:only-child){min-height:257px}
 #streak:has(>h3){min-height:149px}
@@ -188,7 +188,7 @@ body:not(:has(>.nav))::before{content:"";flex:none;height:calc(.7rem + 58px)}
 #crank:empty{min-height:555px}#carch:empty{min-height:100vh}
 @media(max-width:860px){#streak:has(>h3){min-height:149px}#crank:empty{min-height:707px}#gstage:empty{min-height:750px}#gdesc:empty{min-height:68px}}
 .skl{background:linear-gradient(100deg,#0e0e10 30%,#18181b 50%,#0e0e10 70%);background-size:300% 100%;animation:skl 1.2s infinite linear}@keyframes skl{to{background-position:-150% 0}}
-.member.wait-m i{display:inline-block;width:88px;height:88px;border-radius:50%;margin-bottom:.8rem;border:1px solid var(--line)}
-.member.wait-m b{width:60%;margin:0 auto;border-radius:6px;color:transparent}.member.wait-m span{visibility:hidden}
-.pass-wait{border-radius:36px;height:min(44rem,90vh)}@media(max-width:860px){.pass-wait{border-radius:28px}}
-.side-wait{border-radius:var(--r);height:26rem}
+.member.attesa-m i{display:inline-block;width:88px;height:88px;border-radius:50%;margin-bottom:.8rem;border:1px solid var(--line)}
+.member.attesa-m b{width:60%;margin:0 auto;border-radius:6px;color:transparent}.member.attesa-m span{visibility:hidden}
+.pass-attesa{border-radius:36px;height:min(44rem,90vh)}@media(max-width:860px){.pass-attesa{border-radius:28px}}
+.side-attesa{border-radius:var(--r);height:26rem}

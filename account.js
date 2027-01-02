@@ -76,7 +76,7 @@ const A={sb,READY,E,LOCAL,user:null,
   const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(i,0,0,24,24);const d=x.getImageData(0,0,24,24).data;
    let best=null,bs=-1;const bins={};for(let k=0;k<d.length;k+=4){if(d[k+3]<128)continue;const r=d[k],g=d[k+1],b=d[k+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),s=mx?(mx-mn)/mx:0,v=mx/255;if(v<.18)continue;const key=(r>>5)+','+(g>>5)+','+(b>>5);const o=bins[key]||(bins[key]={n:0,r:0,g:0,b:0,s:0});o.n++;o.r+=r;o.g+=g;o.b+=b;o.s+=s}
    for(const k in bins){const o=bins[k],sc=o.n*(.35+o.s/o.n);if(sc>bs){bs=sc;best=o}}
-   if(!best)return fb();res(`rgb(${best.r/best.n|0},${best.g/best.n|0},${best.b/best.n|0})`)}catch(e){fb()}};i.onerror=fb;i.src=src})},
+   if(!best)return fb();res(`rgb(${best.r/best.n|0},${best.g/best.n|0},${best.b/best.n|0})`)}catch(e){fb()}};i.onerror=fb;i.src=avPx(src,64)})},
  /* demo: dati finti salvati solo nel browser, per l'anteprima */
  DEMO:/[?&]demo\b/.test(location.search),
  /* copre parole offensive nei nickname (stessa lista di _scripts/members_sync.py) */

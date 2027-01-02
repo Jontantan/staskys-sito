@@ -449,7 +449,7 @@ async function show(){
  /* patch 4.2: link diretto staskys.it/u/<nome> → profilo.html?u=<nome> (nome utente Discord o nickname) */
  if(did&&!A.DEMO&&!/^\d{5,25}$/.test(did)){did=await findMember(did);if(!did){root.innerHTML=notFound(P.get('u'));return}}
  if(!did){const mem=await A.loadMembers();root.innerHTML=landing(mem);const b=q('#login');b&&(b.onclick=()=>A.login());return}
- if(q('.wait',root))root.innerHTML='<section class="pf-wrap wait" role="status" aria-label="Caricamento…"><div class="pf-main"><div class="pass-wait skl"></div></div><aside class="pf-side"><div class="side-wait skl"></div></aside></section>';
+ if(q('.attesa',root))root.innerHTML='<section class="pf-wrap attesa" role="status" aria-label="Caricamento…"><div class="pf-main"><div class="pass-attesa skl"></div></div><aside class="pf-side"><div class="side-attesa skl"></div></aside></section>';
  const [all,games,profiles,X,R]=await Promise.all([S.loadAll(),S.loadGames(),S.loadProfiles(),S.loadExtra(),S.siteRoles()]);ROLES=R||{};GMS=games;
  const u=await loadUser(did,all,games,profiles,X);
  const M=S.byUser(all),viewerRows=viewerDid?M.get(viewerDid)||[]:[];
