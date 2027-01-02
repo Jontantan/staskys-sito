@@ -43,7 +43,7 @@ const A={sb,READY,E,LOCAL,user:null,
   (A.avReg[did]||[]).slice().sort((a,b)=>a.p-b.p||a.i-b.i).forEach(x=>add(x.u));
   extra.forEach(u=>/^https?:\/\//.test(u||'')&&add(u));
   const me=A.user&&A.profile(A.user);if(me&&did&&me.discord===did)add(me.avatar);
-  if(/^\d+$/.test(did))add(A.defAv(did));add('assets/icon.png');return out},
+  if(/^\d+$/.test(did))add(A.defAv(did));add('assets/icon-192.webp');return out},
  /* attributi per <img>: src = miglior avatar, gli altri in data-av come riserva */
  avAttr(did,...extra){return A.avAttrPx(128,did,...extra)},
  /* px: 128 basta per gli avatar piccoli (fino a 64 px), 256 per quelli grandi */

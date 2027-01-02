@@ -129,7 +129,7 @@ function avMap(){return AVMAP||(AVMAP=Promise.all([
   if(user)add(user.id,profile(user).avatar);
   Object.entries(did).forEach(([u,d])=>{const a=SP&&SP.defAv(d);a&&add(u,a)});
   return m}))}
-function nextAv(img){const L=img._av||[];if(!L.length){img.onerror=null;img.src='assets/icon.png';return}img.src=L.shift()}
+function nextAv(img){const L=img._av||[];if(!L.length){img.onerror=null;img.src='assets/icon-192.webp';return}img.src=L.shift()}
 async function fixAv(root){if(!READY||!root)return;const m=await avMap().catch(()=>({}));
  /* FIX-04: ogni riga sa chi è (ID Discord) → si apre il passaporto e si vede il look scelto per la classifica */
  root.querySelectorAll('li[data-uid]').forEach(li=>{const d=DIDS[li.dataset.uid];if(d&&/^\d{5,25}$/.test(d))li.dataset.did=d});

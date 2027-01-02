@@ -1,7 +1,7 @@
 /* Staskys — script comune (vanilla, nessuna libreria) */
 /* FIX-08 (CSP): niente più onerror="..." dentro l'HTML. Le immagini con data-fb si sistemano da sole se non si caricano: remove = sparisce · icon = icona del sito · hide = nascosta · av = prossimo avatar disponibile */
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.dataset||!t.dataset.fb)return;const m=t.dataset.fb;
- if(m==='remove')t.remove();else if(m==='icon'){t.removeAttribute('data-fb');t.src='assets/icon.png'}else if(m==='hide')t.style.visibility='hidden';
+ if(m==='remove')t.remove();else if(m==='icon'){t.removeAttribute('data-fb');t.src='assets/icon-192.webp'}else if(m==='hide')t.style.visibility='hidden';
  else if(m==='av'){if(window.STASKYS&&window.STASKYS.avNext)window.STASKYS.avNext(t);else t.removeAttribute('data-fb')}},true);
 const S={GUILD:'1244253666295283713',INVITE:'T8cR8zMYcw',MC:'minecraft.staskys.it',
  ch:id=>`https://discord.com/channels/1244253666295283713/${id}`,
@@ -12,7 +12,7 @@ const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelecto
 const STILL=/[?&]still\b/.test(location.search);if(STILL)document.documentElement.classList.add('still');
 const RM=STILL||matchMedia('(prefers-reduced-motion: reduce)').matches,FINE=matchMedia('(hover: hover) and (pointer: fine)').matches;
 /* avatar Discord che non esiste più (cambiato avatar → vecchio indirizzo 404): se l'immagine non ha già un suo ripiego, si mette il logo */
-document.addEventListener('error',e=>{const i=e.target;if(i&&i.tagName==='IMG'&&!i.onerror&&!i.dataset.fb&&/^https:\/\/cdn\.discordapp\.com\//.test(i.currentSrc||i.src)){i.dataset.fb='1';i.src='assets/icon-128.png'}},true);
+document.addEventListener('error',e=>{const i=e.target;if(i&&i.tagName==='IMG'&&!i.onerror&&!i.dataset.fb&&/^https:\/\/cdn\.discordapp\.com\//.test(i.currentSrc||i.src)){i.dataset.fb='1';i.src='assets/icon-96.webp'}},true);
 /* avatar Discord alla misura giusta: px = misura mostrata ×2 (schermi retina), potenza di 2. WebP pesa molto meno del PNG; le GIF restano GIF */
 window.avPx=(u,px)=>/^https:\/\/cdn\.discordapp\.com\/(?:avatars|guilds\/\d+\/users\/\d+\/avatars)\//.test(u||'')?u.replace(/\?.*$/,'').replace(/\.(?:png|jpe?g)$/,'.webp')+'?size='+px:u;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -39,7 +39,7 @@ const ME=(()=>{try{const t=JSON.parse(localStorage['sb-otxtpwojvuyxksrsfpdl-auth
  const tab=(p,t,href,extra='')=>`<a href="${href}" class="${p===PAGE?'active':''}" ${extra}><svg viewBox="0 0 24 24" aria-hidden="true">${ico[p]}</svg><span>${t}</span></a>`;
  document.body.insertAdjacentHTML('afterbegin',`<div class="progress" id="progress"></div><div class="spot" id="spot"></div>
  <div id="topbar"></div>
- <header class="nav"><a href="/" class="brand"><img src="assets/icon-128.png" alt="" width="28" height="28">Staskys</a>
+ <header class="nav"><a href="/" class="brand"><img src="assets/icon-96.webp" alt="" width="28" height="28" fetchpriority="high">Staskys</a>
  <nav id="menu">${main.map(link).join('')}<div class="navmore${inMore?' has-active':''}"><button type="button" aria-haspopup="true" aria-expanded="false">Altro <span aria-hidden="true">▾</span></button><div class="more-pop">${more.map(link).join('')}</div></div></nav>
  ${acc}
  <a class="btn sm magnetic join" href="${INVITE_URL}" target="_blank" rel="noopener">Entra</a>
@@ -47,7 +47,7 @@ const ME=(()=>{try{const t=JSON.parse(localStorage['sb-otxtpwojvuyxksrsfpdl-auth
  <div class="sheet" id="sheet" aria-hidden="true"><div class="sheet-in"><p class="label">Tutte le pagine</p><div class="sheet-grid">${PAGES.map(link).join('')}<a href="/profilo"${PAGE==='profilo'?' class="active"':''}>Profilo</a></div><a class="btn" href="${INVITE_URL}" target="_blank" rel="noopener">Entra nel server Discord</a></div></div>
  <nav class="tabbar" aria-label="Navigazione rapida">${tab('index','Home','/')}${tab('giochi','Giochi','/giochi')}${tab('catalogo','Catalogo','/catalogo')}${tab('profilo','Profilo','/profilo')}<button type="button" id="tabmore" class="${inMore?'active':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ico.altro}</svg><span>Altro</span></button></nav>`);
  document.body.insertAdjacentHTML('beforeend',`<footer><div class="foot">
-  <div><a href="/" class="brand"><img src="assets/icon-128.png" alt="" width="28" height="28">Staskys</a><p class="muted small" style="margin-top:.8rem">Chatting · Eventi · Anime. Community italiana su Discord dal 2022.</p>
+  <div><a href="/" class="brand"><img src="assets/icon-96.webp" alt="" width="28" height="28" loading="lazy">Staskys</a><p class="muted small" style="margin-top:.8rem">Chatting · Eventi · Anime. Community italiana su Discord dal 2022.</p>
   <div class="social"><a href="${INVITE_URL}" target="_blank" rel="noopener">Discord</a><a href="https://www.instagram.com/stas.kys" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@stas.kys" target="_blank" rel="noopener">TikTok</a><a href="https://disboard.org/it/server/${S.GUILD}" target="_blank" rel="noopener">Disboard</a></div></div>
   <nav>${PAGES.map(([p,t])=>`<a href="${p==='index'?'/':'/'+p}">${t}</a>`).join('')}<a href="/profilo">Profilo</a></nav>
   <div class="copy"><span>© Staskys</span><span>Non affiliato a Discord Inc.</span></div></div></footer>
@@ -107,7 +107,7 @@ function mcStatus(el){const f=()=>$('#s-mc')&&getMC().then(d=>{const on=d.online
 
 /* ---------- componenti ---------- */
 const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/__(.+?)__/g,'$1').replace(/\*(.+?)\*/g,'<i>$1</i>').replace(/^(&gt;|-#)\s?/gm,'').replace(/^#+\s*/gm,'').replace(/https?:\/\/\S+/g,'').replace(/[~`]/g,'');
-function newsCard(n){return`<article class="reveal">${n.images&&n.images[0]?`<img src="${esc(n.images[0])}" alt="" loading="lazy" data-fb="remove">`:'<div class="ph" aria-hidden="true"><img src="assets/icon.png" alt=""></div>'}<div class="in"><p class="meta">${dateIT(n.date)} · ${esc(n.author)}</p><h3>${esc(n.title)}</h3><a class="open" href="${esc(n.url)}" target="_blank" rel="noopener">Clicca per saperne di più <span>→</span></a></div></article>`}
+function newsCard(n){return`<article class="reveal">${n.images&&n.images[0]?`<img src="${esc(n.images[0])}" alt="" loading="lazy" data-fb="remove">`:'<div class="ph" aria-hidden="true"><img src="assets/icon-192.webp" alt="" width="192" height="192" loading="lazy"></div>'}<div class="in"><p class="meta">${dateIT(n.date)} · ${esc(n.author)}</p><h3>${esc(n.title)}</h3><a class="open" href="${esc(n.url)}" target="_blank" rel="noopener">Clicca per saperne di più <span>→</span></a></div></article>`}
 function staffCards(list){return list.map(s=>`<div class="member reveal" tabindex="0"><div class="card3d"><img src="${esc(avPx(s.avatar,256))}" alt="" width="88" height="88" loading="lazy" data-fb="icon"><b>${esc(s.name)}</b><span>${esc(s.role)}</span></div></div>`).join('')}
 function tilt(root){if(!FINE||RM)return;$$('.member',root).forEach(m=>{const c=m.firstElementChild;m.addEventListener('pointermove',e=>{const r=m.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`rotateY(${x*14}deg) rotateX(${-y*14}deg)`});m.addEventListener('pointerleave',()=>c.style.transform='')})}
 

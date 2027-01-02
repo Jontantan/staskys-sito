@@ -663,7 +663,7 @@ function drawOverlay(){const o=q('#cover');if(!o)return;const st=G.status,mid=me
  on('[data-tbg]',async b=>{try{apply(await rpc('chess_tiebreak',{p_id:G.id,p_what:'game',p_value:b.dataset.tbg}))}catch(e){toast(errMsg(e),true);poll()}});
  on('[data-x]',async b=>{try{const x=b.dataset.x;if(x==='copy'){copyLink(G.id);return}if(x==='login'){A.login();return}if(x==='nclaim'){history.replaceState(null,'','/scacchi');lobby();return}if(x==='claim'){apply(await rpc('chess_claim_link',{p_id:G.id}));return}apply(x==='cancel'?await rpc('chess_cancel',{p_id:G.id}):await rpc('chess_respond',{p_id:G.id,p_accept:x==='acc'}))}catch(e){toast(errMsg(e),true);poll()}})}
 const tcName=k=>(TCS.find(t=>t[0]===k)||[0,k||'—'])[1];
-function coinFace(s){return s==='testa'?'<span class="cface t"><img src="assets/icon.png" alt=""></span>':`<span class="cface c">${PZ.svg('w','k')}</span>`}
+function coinFace(s){return s==='testa'?'<span class="cface t"><img src="assets/icon-192.webp" alt=""></span>':`<span class="cface c">${PZ.svg('w','k')}</span>`}
 
 /* ---------- chat ---------- */
 async function loadChat(quiet){if(!me||!G)return;const {data}=await A.sb.from('chess_chat').select('*').eq('game_id',G.id).order('id').limit(300);const L=data||[];if(quiet&&L.length===chat.length)return;
