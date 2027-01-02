@@ -56,3 +56,11 @@ test('copertina "small" mancante: passa alla "medium"', async ({ page }) => {
   await img.scrollIntoViewIfNeeded();
   await expect(img).toHaveAttribute('src', /\/cover\/medium\//);
 });
+
+test('home: il logo nelle card delle news resta quadrato', async ({ page }) => {
+  await page.goto('/');
+  const img = page.locator('.news .ph img').first();
+  await img.scrollIntoViewIfNeeded();
+  const r = await img.evaluate(e => [e.offsetWidth, e.offsetHeight]);
+  expect(Math.abs(r[0] - r[1])).toBeLessThanOrEqual(1);
+});
