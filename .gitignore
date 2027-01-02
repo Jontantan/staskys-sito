@@ -17,3 +17,8 @@ _supabase/sql/
 
 # Credenziali Crafty Controller (mai committare)
 .env.crafty
+
+# Test Playwright
+node_modules/
+test-results/
+playwright-report/
